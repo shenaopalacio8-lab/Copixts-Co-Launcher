@@ -26,8 +26,15 @@
   button.danger { border-color:var(--bad); color:var(--bad); }
   button.small { padding:6px 10px; font-size:.7rem; }
   .tools { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap; }
-  .switch { display:flex; align-items:center; gap:12px; }
-  .switch input { width:auto; transform:scale(1.4); }
+  .estado { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .pill { display:inline-flex; align-items:center; gap:10px; padding:10px 16px; border-radius:999px; font-weight:800; letter-spacing:1px; font-size:.9rem; }
+  .pill::before { content:""; width:12px; height:12px; border-radius:50%; background:currentColor; box-shadow:0 0 12px currentColor; }
+  .pill.on { color:var(--ok); background:rgba(60,207,122,.12); }
+  .pill.off { color:var(--bad); background:rgba(255,90,90,.12); }
+  .botones { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .botones button { flex:1; min-width:200px; min-height:52px; font-size:.85rem; }
+  .botones button.activo { background:var(--text); color:var(--bg); box-shadow:0 0 22px rgba(255,255,255,.2); }
+  .botones button.activo.bad { background:var(--bad); border-color:var(--bad); color:#fff; box-shadow:0 0 22px rgba(255,90,90,.35); }
   .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:12px 20px; border-radius:10px; font-weight:700; display:none; }
   .toast.bad { background:var(--bad); color:#fff; }
   .login { max-width:380px; margin:12vh auto; text-align:center; }
@@ -59,11 +66,15 @@
   <main>
     <h2>Mantenimiento</h2>
     <div class="card">
-      <div class="switch"><input type="checkbox" id="maint"><b>Launcher en mantenimiento</b></div>
-      <div class="muted" style="margin-top:6px">Si está activo, nadie puede entrar al launcher. Úsalo antes de que empiece el evento.</div>
-      <label>Mensaje</label>
+      <div class="estado"><span class="muted">Estado ahora:</span><span class="pill" id="pill">…</span></div>
+      <div class="botones">
+        <button id="abrir">Launcher abierto</button>
+        <button id="cerrar">En mantenimiento</button>
+      </div>
+      <div class="muted" style="margin-top:10px">Se guarda al pulsar. En mantenimiento, el launcher muestra el mensaje y se cierra solo; los jugadores pueden volver a entrar en cuanto lo abras.</div>
+      <label>Mensaje de mantenimiento</label>
       <input id="maintMsg">
-      <div class="tools"><button class="primary" id="saveConfig">Guardar</button></div>
+      <div class="tools"><button id="saveConfig">Guardar mensaje</button></div>
     </div>
 
     <h2>Noticias</h2>
@@ -137,7 +148,7 @@ function renderNews() {
 async function load() {
   try {
     [config, news] = await Promise.all([api('config'), api('noticias')]);
-    $('#maint').checked = !!config.maintenance;
+    pintarEstado();
     $('#maintMsg').value = (config.maintenance_message || '').replace(/<br>/g, ' ');
     renderNews();
     $('#login').style.display = 'none'; $('#app').style.display = 'block';
@@ -156,13 +167,23 @@ $('#saveNews').onclick = async () => {
   try { await api('noticias', 'PUT', news.filter(n => n.title.trim() || n.content.trim())); toast('Noticias publicadas'); }
   catch (e) { toast(e.message, true); }
 };
-$('#saveConfig').onclick = async () => {
-  try {
-    config.maintenance = $('#maint').checked;
-    config.maintenance_message = $('#maintMsg').value;
-    await api('config', 'PUT', config); toast('Guardado');
-  } catch (e) { toast(e.message, true); }
-};
+function pintarEstado() {
+  const m = !!config.maintenance, pill = $('#pill');
+  pill.textContent = m ? 'EN MANTENIMIENTO' : 'ABIERTO';
+  pill.className = 'pill ' + (m ? 'off' : 'on');
+  $('#abrir').className = m ? '' : 'activo';
+  $('#cerrar').className = m ? 'activo bad' : '';
+}
+async function guardarConfig(cambios, msg) {
+  const antes = { ...config };
+  Object.assign(config, cambios, { maintenance_message: $('#maintMsg').value });
+  pintarEstado();
+  try { await api('config', 'PUT', config); toast(msg); }
+  catch (e) { config = antes; pintarEstado(); toast(e.message, true); }
+}
+$('#abrir').onclick = () => guardarConfig({ maintenance: false }, 'Launcher abierto: ya pueden entrar');
+$('#cerrar').onclick = () => guardarConfig({ maintenance: true }, 'Launcher en mantenimiento');
+$('#saveConfig').onclick = () => guardarConfig({}, 'Mensaje guardado');
 if (KEY) load();
 </script>
 </body>
