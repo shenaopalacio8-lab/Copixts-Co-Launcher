@@ -236,7 +236,14 @@ class Home {
                 path: configClient.java_config.java_path,
             },
 
-            JVM_ARGS:  options.jvm_args ? options.jvm_args : [],
+            // Copixts Co.: recolector de basura afinado para modpacks grandes (menos tirones)
+            JVM_ARGS: [
+                '-XX:+UseG1GC', '-XX:+ParallelRefProcEnabled', '-XX:MaxGCPauseMillis=200',
+                '-XX:+UnlockExperimentalVMOptions', '-XX:+DisableExplicitGC', '-XX:G1NewSizePercent=30',
+                '-XX:G1MaxNewSizePercent=40', '-XX:G1HeapRegionSize=8M', '-XX:G1ReservePercent=20',
+                '-XX:InitiatingHeapOccupancyPercent=15', '-Dfile.encoding=UTF-8',
+                ...(options.jvm_args ? options.jvm_args : [])
+            ],
             // Copixts Co.: al pulsar JUGAR entra directo al servidor del evento (Quick Play de 1.20+)
             GAME_ARGS: [
                 ...(options.game_args ? options.game_args : []),
@@ -255,6 +262,11 @@ class Home {
                 max: `${configClient.java_config.java_memory.max * 1024}M`
             }
         }
+
+        // Copixts Co.: se guardan las últimas líneas del juego para explicar un cierre inesperado
+        const logTail = [];
+        const startedAt = Date.now();
+        const gameDir = require('path').join(opt.path, 'instances', options.name);
 
         launch.Launch(opt);
 
@@ -307,6 +319,8 @@ class Home {
             new logger('Minecraft', '#36b030');
             ipcRenderer.send('main-window-progress-load')
             infoStarting.innerHTML = `Abriendo Minecraft...`
+            for (const line of String(e).split(/\r?\n/)) { if (line.trim()) logTail.push(line); }
+            if (logTail.length > 400) logTail.splice(0, logTail.length - 400);
             console.log(e);
         })
 
@@ -319,15 +333,16 @@ class Home {
             playInstanceBTN.style.display = "flex"
             infoStarting.innerHTML = `Verificando`
             new logger(pkg.name, '#7289da');
-            console.log('Close');
+            console.log('Close', code);
+            if (code !== 0 && code !== null && code !== undefined) mostrarCierreInesperado(code, logTail, gameDir, startedAt);
         });
 
         launch.on('error', err => {
             let popupError = new popup()
 
             popupError.openPopup({
-                title: 'Error',
-                content: err.error,
+                title: 'No se pudo iniciar el juego',
+                content: explicarError(err),
                 color: 'red',
                 options: true
             })
@@ -354,3 +369,86 @@ class Home {
     }
 }
 export default Home;
+
+// ---------- Copixts Co.: errores entendibles ----------
+function textoError(err) {
+    if (!err) return 'Error desconocido';
+    if (typeof err === 'string') return err;
+    const e = err.error ?? err.message ?? err;
+    if (typeof e === 'string') return e;
+    if (e && e.message) return e.message;
+    try { return JSON.stringify(e); } catch { return String(e); }
+}
+const escHTML = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function explicarError(err) {
+    const t = textoError(err);
+    let pista = 'Si sigue pasando, toma una captura de este mensaje y mándasela a Copixts por Discord.';
+    if (/ENOTFOUND|ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|fetch failed|network|socket hang up/i.test(t))
+        pista = 'Parece un problema de conexión: revisa tu internet y vuelve a intentarlo. Si tienes antivirus o VPN, prueba desactivándolo un momento.';
+    else if (/EPERM|EACCES|EBUSY|operation not permitted|permission/i.test(t))
+        pista = 'Windows o el antivirus no dejaron guardar un archivo. Cierra Minecraft si está abierto, añade el launcher como excepción del antivirus y vuelve a intentarlo.';
+    else if (/ENOSPC|no space/i.test(t))
+        pista = 'No queda espacio en el disco. Libera al menos 5 GB y vuelve a intentarlo.';
+    else if (/java/i.test(t))
+        pista = 'Hubo un problema con Java. Cierra el launcher, vuelve a abrirlo y dale a JUGAR otra vez para que lo descargue de nuevo.';
+    return `<div style="text-align:left">${escHTML(pista)}<br><br><small style="opacity:.75">Detalle técnico: ${escHTML(t).slice(0, 600)}</small></div>`;
+}
+
+function diagnosticoCierre(texto) {
+    if (/OutOfMemoryError|Java heap space|GC overhead limit/i.test(texto))
+        return 'Al juego le faltó memoria RAM. Ve a Ajustes y sube la RAM (con este modpack se necesitan 6–8 GB) y cierra otros programas (navegador, Discord, OBS).';
+    if (/Could not reserve enough space|Invalid maximum heap size|Error occurred during initialization of VM/i.test(texto))
+        return 'Le pusiste más RAM de la que tu PC puede dar. Ve a Ajustes y bájala (deja al menos 4 GB libres para Windows).';
+    if (/EXCEPTION_ACCESS_VIOLATION|nvoglv|atio6axx|atioglxx|ig[0-9]*icd|igxelpicd|Pixel format not accelerated|GLFW error|OpenGL/i.test(texto))
+        return 'El fallo viene de la tarjeta de video. Actualiza los drivers de video (NVIDIA, AMD o Intel) y reinicia el PC. Si tienes shaders activados, desactívalos.';
+    if (/Missing or unsupported mandatory dependencies|Mod Loading has failed|ModLoadingException/i.test(texto))
+        return 'Algún mod no cargó bien. Cierra el launcher, vuelve a abrirlo y dale a JUGAR para que revise y repare los archivos.';
+    if (/watermedia|vlc/i.test(texto))
+        return 'Falló el reproductor de video del juego (watermedia/VLC). Avísale a Copixts.';
+    return 'Minecraft se cerró por un error. Pulsa "Copiar informe" y pégaselo a Copixts por Discord para que lo revise.';
+}
+
+function mostrarCierreInesperado(code, logTail, gameDir, startedAt) {
+    const fs = require('fs'), path = require('path');
+    const { clipboard, shell } = require('electron');
+    let crash = '';
+    try {
+        const dir = path.join(gameDir, 'crash-reports');
+        const f = fs.readdirSync(dir).map(n => path.join(dir, n)).filter(p => fs.statSync(p).mtimeMs >= startedAt - 5000)
+            .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+        if (f) crash = fs.readFileSync(f, 'utf8');
+    } catch (e) { /* no hay crash-report */ }
+    let latest = '';
+    try { latest = fs.readFileSync(path.join(gameDir, 'logs', 'latest.log'), 'utf8').split(/\r?\n/).slice(-300).join('\n'); } catch (e) { }
+    const todo = [crash, latest, logTail.join('\n')].join('\n');
+    const pista = diagnosticoCierre(todo);
+    const os = require('os');
+    const informe = [
+        `Informe de Copixts Co. Launcher ${pkg.version} - ${new Date().toLocaleString()}`,
+        `Código de salida: ${code}`,
+        `Sistema: ${os.type()} ${os.release()} | RAM total: ${Math.round(os.totalmem() / 1024 ** 3)} GB | CPU: ${os.cpus()[0]?.model || '?'}`,
+        `Diagnóstico: ${pista}`, '',
+        crash ? '===== CRASH REPORT =====\n' + crash.slice(0, 20000) : '(sin crash report)', '',
+        '===== ÚLTIMAS LÍNEAS DEL JUEGO =====', (latest || logTail.join('\n')).slice(-20000)
+    ].join('\n');
+    const archivo = path.join(gameDir, 'informe-copixts.txt');
+    try { fs.writeFileSync(archivo, informe, 'utf8'); } catch (e) { }
+
+    const p = new popup();
+    p.openPopup({
+        title: 'Minecraft se cerró inesperadamente',
+        color: 'var(--color)',
+        options: true,
+        content: `<div style="text-align:left">${escHTML(pista)}<br><br>
+            <small style="opacity:.75">Código de salida ${escHTML(code)}. El informe se guardó en:<br>${escHTML(archivo)}</small>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+              <button id="copiar-informe" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Copiar informe</button>
+              <button id="abrir-carpeta" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Abrir carpeta</button>
+            </div></div>`
+    });
+    document.getElementById('copiar-informe')?.addEventListener('click', e => {
+        clipboard.writeText(informe); e.target.textContent = '¡Copiado!';
+    });
+    document.getElementById('abrir-carpeta')?.addEventListener('click', () => shell.openPath(gameDir));
+}

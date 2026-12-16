@@ -26,8 +26,11 @@ if (-not (Get-Command npx -ErrorAction SilentlyContinue)) { Salir "Falta Node.js
 if (-not (Test-Path $Instancia)) { Salir "No encuentro la instancia de CurseForge:`n$Instancia" }
 $cdnFile = Join-Path $dir "lista-cdn-$Evento.json"
 if (-not (Test-Path $cdnFile)) { Salir "Falta $cdnFile" }
-$cdn = (Get-Content $cdnFile -Raw -Encoding UTF8 | ConvertFrom-Json).archivos
+$cdnDoc = Get-Content $cdnFile -Raw -Encoding UTF8 | ConvertFrom-Json
+$cdn = $cdnDoc.archivos
 $enCdn = @{}; foreach ($c in $cdn) { $enCdn[$c.path] = $true }
+# mods quitados a propósito (pesados o innecesarios): no se suben aunque estén en la instancia
+$quitados = @{}; foreach ($q in @($cdnDoc.quitados)) { if ($q) { $quitados["mods/$q"] = $true } }
 
 # 1) Comprobar que los enlaces de CurseForge/Modrinth funcionan
 Paso "Comprobando $($cdn.Count) descargas directas (1-2 minutos)"
@@ -60,6 +63,7 @@ foreach ($c in $Carpetas) {
     Get-ChildItem $base -Recurse -File -Force | ForEach-Object {
         $rel = $_.FullName.Substring($Instancia.Length + 1).Replace('\', '/')
         if ($rel -match $NoSubir) { return }
+        if ($quitados.ContainsKey($rel)) { return }
         if ($enCdn.ContainsKey($rel)) { return }
         $propios[$rel] = $_.FullName
     }

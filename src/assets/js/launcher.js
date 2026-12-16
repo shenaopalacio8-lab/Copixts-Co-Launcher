@@ -102,7 +102,7 @@ class Launcher {
                     java_path: null,
                     java_memory: {
                         min: 2,
-                        max: os.totalmem() >= 12 * 1024 ** 3 ? 8 : 6
+                        max: os.totalmem() >= 12 * 1024 ** 3 ? 8 : 5
                     }
                 },
                 game_config: {
@@ -124,6 +124,16 @@ class Launcher {
             if (configClient.java_config.java_memory.max < 8 && os.totalmem() >= 12 * 1024 ** 3) configClient.java_config.java_memory.max = 8;
             configClient.ram_biohazard = true;
             await this.db.updateData('configClient', configClient);
+        }
+        // Nunca dejar al juego con más RAM de la que el PC puede dar (deja ~3 GB para Windows)
+        if (configClient?.java_config?.java_memory) {
+            const totalGB = Math.floor(os.totalmem() / 1024 ** 3);
+            const tope = Math.max(4, totalGB - 3);
+            const mem = configClient.java_config.java_memory;
+            if (mem.max > tope || mem.min > mem.max) {
+                mem.max = Math.min(mem.max, tope); mem.min = Math.min(mem.min, mem.max);
+                await this.db.updateData('configClient', configClient);
+            }
         }
     }
 
