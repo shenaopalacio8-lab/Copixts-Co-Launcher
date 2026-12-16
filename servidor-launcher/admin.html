@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del launcher · Copixts Co.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
+  :root { --bg:#0a0a0c; --panel:#141418; --line:#26262d; --text:#f2f2f2; --muted:#9a9aa3; --ok:#3ccf7a; --bad:#ff5a5a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(circle at 50% -10%, #1d1d24, var(--bg) 60%); color:var(--text); font-family:Montserrat, system-ui, sans-serif; min-height:100vh; }
+  header { display:flex; align-items:center; gap:14px; padding:22px 28px; border-bottom:1px solid var(--line); }
+  header .brand { font-weight:800; letter-spacing:2px; font-size:1.2rem; text-shadow:0 0 18px rgba(255,255,255,.25); }
+  header .brand small { font-weight:400; opacity:.7; letter-spacing:1px; }
+  header .sp { flex:1; }
+  main { max-width:900px; margin:0 auto; padding:28px 20px 80px; }
+  h2 { font-size:.85rem; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin:34px 0 12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
+  input, textarea { width:100%; background:#0d0d10; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit; }
+  textarea { min-height:110px; resize:vertical; }
+  label { display:block; font-size:.75rem; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin:12px 0 6px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:180px; }
+  button { cursor:pointer; font:inherit; font-weight:700; letter-spacing:1px; text-transform:uppercase; font-size:.78rem; border-radius:8px; padding:10px 16px; border:2px solid var(--text); background:transparent; color:var(--text); }
+  button.primary { background:var(--text); color:var(--bg); box-shadow:0 0 22px rgba(255,255,255,.2); }
+  button.danger { border-color:var(--bad); color:var(--bad); }
+  button.small { padding:6px 10px; font-size:.7rem; }
+  .tools { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap; }
+  .switch { display:flex; align-items:center; gap:12px; }
+  .switch input { width:auto; transform:scale(1.4); }
+  .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:12px 20px; border-radius:10px; font-weight:700; display:none; }
+  .toast.bad { background:var(--bad); color:#fff; }
+  .login { max-width:380px; margin:12vh auto; text-align:center; }
+  .login .brand { font-weight:800; font-size:1.6rem; letter-spacing:3px; margin-bottom:6px; text-shadow:0 0 22px rgba(255,255,255,.3); }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .preview { background:#0d0d10; border:1px dashed var(--line); border-radius:10px; padding:14px; margin-top:10px; }
+  .preview .t { font-weight:800; text-decoration:underline; }
+  .preview .d { float:right; color:var(--muted); font-size:.8rem; }
+  .preview p { margin:8px 0 0; color:#d8d8dc; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<div id="login" class="login">
+  <div class="brand">COPIXTS CO.</div>
+  <div class="muted">Panel del launcher</div>
+  <div class="card" style="margin-top:24px;text-align:left">
+    <label>Clave de administrador</label>
+    <input id="key" type="password" autocomplete="current-password" placeholder="Tu ADMIN_KEY">
+    <div class="tools"><button class="primary" id="enter">Entrar</button></div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <div class="brand">COPIXTS CO. <small>· panel del launcher</small></div>
+    <div class="sp"></div>
+    <button class="small" id="logout">Salir</button>
+  </header>
+  <main>
+    <h2>Mantenimiento</h2>
+    <div class="card">
+      <div class="switch"><input type="checkbox" id="maint"><b>Launcher en mantenimiento</b></div>
+      <div class="muted" style="margin-top:6px">Si está activo, nadie puede entrar al launcher. Úsalo antes de que empiece el evento.</div>
+      <label>Mensaje</label>
+      <input id="maintMsg">
+      <div class="tools"><button class="primary" id="saveConfig">Guardar</button></div>
+    </div>
+
+    <h2>Noticias</h2>
+    <div class="muted" style="margin-bottom:12px">La primera de la lista es la que aparece arriba en el launcher. Los jugadores ven los cambios al abrir el launcher.</div>
+    <div id="news"></div>
+    <div class="tools" style="justify-content:space-between">
+      <button id="add">+ Nueva noticia</button>
+      <button class="primary" id="saveNews">Publicar noticias</button>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let KEY = sessionStorage.getItem('copixts-key') || '';
+let news = [], config = {};
+
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600);
+}
+async function api(name, method = 'GET', body) {
+  const res = await fetch('/api/' + name, { method, headers: { 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('Error ' + res.status));
+  return data;
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const toLocalInput = iso => { const d = iso ? new Date(iso) : new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+function renderNews() {
+  const box = $('#news'); box.innerHTML = '';
+  if (!news.length) box.innerHTML = '<div class="card muted">No hay noticias. Pulsa "+ Nueva noticia".</div>';
+  news.forEach((n, i) => {
+    const d = new Date(n.publish_date || Date.now());
+    const el = document.createElement('div'); el.className = 'card';
+    el.innerHTML = `
+      <label>Título</label><input data-f="title" value="${esc(n.title)}">
+      <label>Texto</label><textarea data-f="content">${esc(n.content)}</textarea>
+      <div class="row">
+        <div><label>Autor</label><input data-f="author" value="${esc(n.author || 'Copixts Co.')}"></div>
+        <div><label>Fecha</label><input data-f="publish_date" type="datetime-local" value="${toLocalInput(n.publish_date)}"></div>
+      </div>
+      <div class="preview"><span class="d">${d.getDate()} ${months[d.getMonth()]}</span><span class="t">${esc(n.title) || 'Sin título'}</span><p>${esc(n.content)}</p></div>
+      <div class="tools">
+        <button class="small" data-a="up" ${i === 0 ? 'disabled' : ''}>Subir</button>
+        <button class="small" data-a="down" ${i === news.length - 1 ? 'disabled' : ''}>Bajar</button>
+        <button class="small danger" data-a="del">Borrar</button>
+      </div>`;
+    el.addEventListener('input', e => {
+      const f = e.target.dataset.f; if (!f) return;
+      news[i][f] = f === 'publish_date' ? new Date(e.target.value).toISOString() : e.target.value;
+      const pv = el.querySelector('.preview'); const dd = new Date(news[i].publish_date || Date.now());
+      pv.querySelector('.t').textContent = news[i].title || 'Sin título';
+      pv.querySelector('p').textContent = news[i].content;
+      pv.querySelector('.d').textContent = `${dd.getDate()} ${months[dd.getMonth()]}`;
+    });
+    el.addEventListener('click', e => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (a === 'del' && confirm('¿Borrar esta noticia?')) news.splice(i, 1);
+      if (a === 'up') [news[i - 1], news[i]] = [news[i], news[i - 1]];
+      if (a === 'down') [news[i + 1], news[i]] = [news[i], news[i + 1]];
+      renderNews();
+    });
+    box.appendChild(el);
+  });
+}
+
+async function load() {
+  try {
+    [config, news] = await Promise.all([api('config'), api('noticias')]);
+    $('#maint').checked = !!config.maintenance;
+    $('#maintMsg').value = (config.maintenance_message || '').replace(/<br>/g, ' ');
+    renderNews();
+    $('#login').style.display = 'none'; $('#app').style.display = 'block';
+  } catch (e) {
+    sessionStorage.removeItem('copixts-key'); KEY = '';
+    $('#login').style.display = 'block'; $('#app').style.display = 'none';
+    if (e.message) toast(e.message, true);
+  }
+}
+
+$('#enter').onclick = () => { KEY = $('#key').value.trim(); sessionStorage.setItem('copixts-key', KEY); load(); };
+$('#key').addEventListener('keydown', e => { if (e.key === 'Enter') $('#enter').click(); });
+$('#logout').onclick = () => { sessionStorage.removeItem('copixts-key'); location.reload(); };
+$('#add').onclick = () => { news.unshift({ title: '', content: '', author: 'Copixts Co.', publish_date: new Date().toISOString() }); renderNews(); };
+$('#saveNews').onclick = async () => {
+  try { await api('noticias', 'PUT', news.filter(n => n.title.trim() || n.content.trim())); toast('Noticias publicadas'); }
+  catch (e) { toast(e.message, true); }
+};
+$('#saveConfig').onclick = async () => {
+  try {
+    config.maintenance = $('#maint').checked;
+    config.maintenance_message = $('#maintMsg').value;
+    await api('config', 'PUT', config); toast('Guardado');
+  } catch (e) { toast(e.message, true); }
+};
+if (KEY) load();
+</script>
+</body>
+</html>

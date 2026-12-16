@@ -8,6 +8,8 @@ import Home from './panels/home.js';
 import Settings from './panels/settings.js';
 
 // import modules
+import shaderBackground from './utils/videoBackground.js';
+import { setSkinConfig } from './utils/skins.js';
 import { logger, config, changePanel, database, popup, setBackground, accountSelect, addAccount, pkg } from './utils.js';
 const { AZauth, Microsoft, Mojang } = require('minecraft-java-core');
 
@@ -25,8 +27,11 @@ class Launcher {
         this.initFrame();
         this.config = await config.GetConfig().then(res => res).catch(err => err);
         if (await this.config.error) return this.errorConnect()
+        setSkinConfig(this.config);
         this.db = new database();
         await this.initConfigClient();
+        let configClient = await this.db.readData('configClient');
+        shaderBackground.init(configClient?.launcher_config?.shader || 'on');
         this.createPanels(Login, Home, Settings);
         this.startLauncher();
     }
@@ -97,18 +102,19 @@ class Launcher {
                     java_path: null,
                     java_memory: {
                         min: 2,
-                        max: 4
+                        max: 6
                     }
                 },
                 game_config: {
                     screen_size: {
-                        width: 854,
-                        height: 480
+                        width: 1280,
+                        height: 720
                     }
                 },
                 launcher_config: {
                     download_multi: 5,
-                    theme: 'auto',
+                    theme: 'dark',
+                    shader: 'on',
                     closeLauncher: 'close-launcher',
                     intelEnabledMac: true
                 }
@@ -142,10 +148,10 @@ class Launcher {
                     continue
                 }
                 if (account.meta.type === 'Xbox') {
-                    console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
+                    console.log(`Account Type: ${account.meta.type} | Usuario: ${account.name}`);
                     popupRefresh.openPopup({
-                        title: 'Connexion',
-                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        title: 'Conectando',
+                        content: `Actualizando cuenta. Tipo: ${account.meta.type} | Usuario: ${account.name}`,
                         color: 'var(--color)',
                         background: false
                     });
@@ -167,10 +173,10 @@ class Launcher {
                     await addAccount(refresh_accounts)
                     if (account_ID == account_selected) accountSelect(refresh_accounts)
                 } else if (account.meta.type == 'AZauth') {
-                    console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
+                    console.log(`Account Type: ${account.meta.type} | Usuario: ${account.name}`);
                     popupRefresh.openPopup({
-                        title: 'Connexion',
-                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        title: 'Conectando',
+                        content: `Actualizando cuenta. Tipo: ${account.meta.type} | Usuario: ${account.name}`,
                         color: 'var(--color)',
                         background: false
                     });
@@ -191,10 +197,10 @@ class Launcher {
                     await addAccount(refresh_accounts)
                     if (account_ID == account_selected) accountSelect(refresh_accounts)
                 } else if (account.meta.type == 'Mojang') {
-                    console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
+                    console.log(`Account Type: ${account.meta.type} | Usuario: ${account.name}`);
                     popupRefresh.openPopup({
-                        title: 'Connexion',
-                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        title: 'Conectando',
+                        content: `Actualizando cuenta. Tipo: ${account.meta.type} | Usuario: ${account.name}`,
                         color: 'var(--color)',
                         background: false
                     });

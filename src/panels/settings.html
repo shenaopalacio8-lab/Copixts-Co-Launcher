@@ -1,86 +1,111 @@
 <div class="container">
     <div class="nav-settings">
-        <p>Paramètres</p>
+        <p>Ajustes</p>
         <div class="nav-box">
-            <div id="account" class="nav-settings-btn active-settings-BTN">COMPTES</div>
+            <div id="account" class="nav-settings-btn active-settings-BTN">CUENTAS</div>
+            <div id="skins" class="nav-settings-btn">SKINS</div>
             <div id="java" class="nav-settings-btn">JAVA</div>
-            <div id="resolution" class="nav-settings-btn">RESOLUTION</div>
+            <div id="resolution" class="nav-settings-btn">RESOLUCIÓN</div>
             <div id="launcher" class="nav-settings-btn">LAUNCHER</div>
-            <div id="save" class="nav-settings-btn">ACCUEIL</div>
+            <div id="save" class="nav-settings-btn">INICIO</div>
         </div>
     </div>
 
     <div id="account-tab" class="container-settings active-container-settings">
-        <div class="titre-tab">Comptes joueurs</div>
+        <div class="titre-tab">Cuentas de jugador</div>
 
         <div class="accounts-list content-scroll">
             <div class="account" id="add">
                 <div class="add-profile">
                     <div class="icon-account-add"></div>
                 </div>
-                <div class="add-text-profile">Ajouter un compte</div>
+                <div class="add-text-profile">Añadir cuenta</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="skins-tab" class="container-settings content-scroll">
+        <div class="titre-tab">Tu skin</div>
+        <div class="settings-elements-box skin-box">
+            <div class="skin-preview-wrap">
+                <img class="skin-preview" alt="">
+                <div class="skin-preview-empty">Sin skin</div>
+            </div>
+            <div class="skin-side">
+                <div class="skin-account-name"></div>
+                <div class="skin-badge"></div>
+                <div class="setting-text skin-info"></div>
+                <input type="file" class="skin-file" accept="image/png" style="display:none">
+                <div class="skin-actions skin-actions-free">
+                    <div class="skin-btn skin-choose">Elegir skin (.png)</div>
+                    <div class="skin-model">
+                        <div class="skin-model-btn" data-slim="false">Brazos clásicos</div>
+                        <div class="skin-model-btn" data-slim="true">Brazos finos</div>
+                    </div>
+                    <div class="skin-btn skin-save skin-primary">Guardar skin</div>
+                    <div class="skin-btn skin-remove">Quitar skin</div>
+                </div>
+                <div class="skin-actions skin-actions-premium">
+                    <div class="skin-btn skin-refresh skin-primary">Actualizar mi skin</div>
+                    <div class="skin-btn skin-change">Cambiarla en minecraft.net</div>
+                </div>
             </div>
         </div>
     </div>
 
     <div id="java-tab" class="container-settings content-scroll">
-        <div class="titre-tab">Paramètre de votre RAM</div>
+        <div class="titre-tab">Memoria RAM</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Définition de la RAM alloué à votre jeu, une quantité plus important augmenteras les performances de
-                votre jeu.<br>
-                A noter qu'il faut éviter de mettre une trop grande quantité sinon cela peut provoquer des pertes de
-                performances sur vos autres applications.<br><br>
-                <b>-RAM Maximale:</b> Indique la quantité totale de RAM allouée à votre jeu. Il est recommandé de ne pas
-                dépasser 50% de la quantité totale de RAM présente sur votre PC.<br><br>
-                <b>-RAM Minimale:</b> Indique la quantité minimale de RAM allouée au démarrage de votre jeu. Il est
-                recommandé de ne pas mettre plus de 4Go pour cette valeur.
+                Elige cuánta RAM usa el juego. Con más RAM los mods cargan mejor,<br>
+                pero si pones demasiada, el resto de programas de tu PC puede ir lento.<br><br>
+                <b>-RAM máxima:</b> lo máximo que puede usar el juego. Para Biohazard recomendamos 6 GB<br>
+                y no pasar del 50% de la RAM total de tu PC.<br><br>
+                <b>-RAM mínima:</b> lo que el juego reserva al abrir. No hace falta más de 4 GB.
             </div>
             <div class="settings-elements content-evenly">
                 <div class="memory-slider" min="0.5" max="8" step="0.5">
                     <div class="slider-touch-left">
-                        <span value="0 Go"></span>
+                        <span value="0 GB"></span>
                     </div>
                     <div class="slider-touch-right">
-                        <span value="0 Go"></span>
+                        <span value="0 GB"></span>
                     </div>
                     <div class="slider-line">
                         <span></span>
                     </div>
                 </div>
                 <div class="ram-info-block">
-                    <b>Vous possédez un total de <span id="total-ram">0 Go</span> RAM.</b><br>
-                    <b>Vous possédez un total de <span id="free-ram">0 Go</span> RAM disponible.</b>
+                    <b>Tienes un total de <span id="total-ram">0 GB</span> de RAM.</b><br>
+                    <b>Tienes un total de <span id="free-ram">0 GB</span> de RAM libre.</b>
                 </div>
             </div>
         </div>
 
-        <div class="titre-tab">Emplacement de Java</div>
+        <div class="titre-tab">Ubicación de Java</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Le launcher utilise une version embarquée de Java.<br>
-                Cette version est disponible dans le répertoire :<br><span class="java-path-txt"></span><br>
-                Toutefois, vous pouvez spécifier votre propre exécutable si votre jeu requiert une version de java plus
-                recente.
+                El launcher descarga e instala Java por ti.<br>
+                Está guardado en esta carpeta:<br><span class="java-path-txt"></span><br>
+                Solo cámbialo si sabes lo que haces y necesitas otra versión de Java.
             </div>
             <div class="settings-elements content-evenly">
                 <input type="text" class="java-path-input-text" disabled>
                 <input type="file" class="java-path-input-file" accept="application/octet-stream" />
                 <div class="java-path-box">
-                    <div class="java-path-set java-path-btn">Changer</div>
-                    <div class="java-path-reset java-path-btn">Par defaut</div>
+                    <div class="java-path-set java-path-btn">Cambiar</div>
+                    <div class="java-path-reset java-path-btn">Por defecto</div>
                 </div>
             </div>
         </div>
     </div>
 
     <div id="resolution-tab" class="container-settings">
-        <div class="titre-tab">Paramètres de resolution Minecraft</div>
+        <div class="titre-tab">Resolución de Minecraft</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Définissez une résolution personnalisée afin d'avoir un jeu adapté à votre écran.<br>
-                Par défaut le jeu démarre en 854 X 480,<br>vous pouvez modifier cette valeur pour un confort de jeu
-                optimal. La résolution idéale est de 1280 X 720.
+                Elige el tamaño de la ventana del juego.<br>
+                El botón "Por defecto" la deja en 1280 x 720,<br>un buen tamaño para la mayoría de pantallas.
             </div>
             <div class="settings-elements content-center">
                 <div class="input-size-element">
@@ -88,67 +113,73 @@
                     <div class="size-cross"></div>
                     <input type="number" class="height-size input-resolution">
                 </div>
-                <div class="size-reset size-btn">Par defaut</div>
+                <div class="size-reset size-btn">Por defecto</div>
             </div>
         </div>
     </div>
 
     <div id="launcher-tab" class="container-settings content-scroll">
-        <div class="titre-tab">Paramètre de téléchargement</div>
+        <div class="titre-tab">Descargas</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Ce paramètre détermine le nombre maximum de fichiers pouvant être téléchargés simultanément lors de la
-                mise à jour ou du téléchargement de ressources.<br><br>
-
-                Veuillez noter que la modification de ce paramètre peut affecter les performances de
-                téléchargement.<br>
-                Il est recommandé de ne pas dépasser les limites recommandées par défaut,<br>
-                sauf si vous rencontrez des problèmes spécifiques de connectivité.
+                Cuántos archivos descarga el launcher al mismo tiempo al instalar o actualizar.<br><br>
+                Si tu internet es lento o las descargas fallan, baja este número.<br>
+                Si no tienes problemas, déjalo por defecto.
             </div>
             <div class="settings-elements content-center">
                 <input type="number" class="max-files input-max-files">
-                <p>Fichiers</p>
-                <div class="max-files-reset max-files-btn">Par defaut</div>
+                <p>Archivos</p>
+                <div class="max-files-reset max-files-btn">Por defecto</div>
             </div>
         </div>
 
-        <div class="titre-tab">Thème clair et sombre</div>
+        <div class="titre-tab">Fondo animado</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Choisissez entre le thème clair et le thème sombre pour personnaliser l'apparence du launcher.<br><br>
+                Video en alta calidad detrás del launcher.<br><br>
+                Se pausa solo mientras juegas o tienes el launcher minimizado.<br>
+                Si prefieres una imagen fija, apágalo.
+            </div>
+            <div class="settings-elements content-center shader-box">
+                <div class="theme-btn shader-btn" data-shader="on">Activado</div>
+                <div class="theme-btn shader-btn" data-shader="off">Apagado</div>
+            </div>
+        </div>
 
-                La modification du thème peut influencer la lisibilité et l'expérience visuelle.<br>
-                Sélectionnez celui qui vous convient le mieux en fonction de vos préférences.
+        <div class="titre-tab" style="display:none">Tema claro y oscuro</div>
+        <div class="settings-elements-box" style="display:none">
+            <div class="setting-text">
+                Elige el aspecto del launcher: claro, oscuro o según tu sistema.
             </div>
             <div class="settings-elements content-center theme-box">
-                <div class="theme-btn theme-btn-clair">Clair</div>
-                <div class="theme-btn theme-btn-sombre">Sombre</div>
-                <div class="theme-btn theme-btn-auto">Automatique</div>
+                <div class="theme-btn theme-btn-clair">Claro</div>
+                <div class="theme-btn theme-btn-sombre">Oscuro</div>
+                <div class="theme-btn theme-btn-auto">Automático</div>
             </div>
         </div>
 
-        <div class="titre-tab">Comportement du launcher au démarrage</div>
+        <div class="titre-tab">Qué hacer al abrir el juego</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Vous pouvez choisir si le launcher se ferme automatiquement ou reste ouvert lorsque vous lancez le jeu.
+                Elige si el launcher se cierra solo o sigue abierto cuando empiezas a jugar.
             </div>
 
             <div class="settings-elements content-evenly close-box">
-                <div class="close-launcher close-btn">Fermer le launcher après le démarrage du jeu</div>
-                <div class="close-none close-btn">Garder le launcher ouvert</div>
-                <div class="close-all close-btn">Fermer le jeu si le launcher est fermé</div>
+                <div class="close-launcher close-btn">Cerrar el launcher al abrir el juego</div>
+                <div class="close-none close-btn">Mantener el launcher abierto</div>
+                <div class="close-all close-btn">Cerrar el juego si se cierra el launcher</div>
             </div>
         </div>
 
-        <!-- <div class="titre-tab">Environnement INTEL</div>
+        <!-- <div class="titre-tab">Entorno INTEL</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                pour les jouer avec les proseceurs apple silicon 
+                para jugar con procesadores Apple Silicon 
             </div>
 
             <div class="settings-elements content-evenly close-box">
-                <div class="close-launcher close-btn">Environnement INTEL</div>
-                <div class="close-none close-btn">Environnement SILICON</div>
+                <div class="close-launcher close-btn">Entorno INTEL</div>
+                <div class="close-none close-btn">Entorno SILICON</div>
             </div>
         </div> -->
     </div>

@@ -9,7 +9,7 @@ body {
     padding: 0;
     user-select: none;
     color: var(--color);
-    font-family: 'Poppins';
+    font-family: 'Montserrat';
     font-weight: bolder;
 }
 
@@ -192,4 +192,299 @@ input::-webkit-inner-spin-button {
     opacity: 1;
     z-index: 1;
     pointer-events: all;
+}
+/* ---- Copixts Co. ---- */
+body {
+    overflow: hidden;
+}
+
+.light .login-logo {
+    background: #141519;
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+button {
+    font-family: inherit;
+}
+
+/* ================= Copixts Co.: estilo serio + shaders ================= */
+body {
+    background-color: #0a0a0c;
+    letter-spacing: 0.2px;
+}
+
+#video-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    display: none;
+    background: #0a0a0c;
+}
+
+#shader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.10) 30%, rgba(0,0,0,0.15) 60%, rgba(0,0,0,0.75) 100%),
+        radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.45) 100%);
+}
+
+/* paneles de cristal */
+.status-server,
+.news-block,
+.social-block,
+.sidebar,
+.login-tabs,
+.titre-tab-new,
+.instances-tab,
+.popup-tab,
+.settings-elements-box,
+.titre-tab,
+.nav-settings {
+    backdrop-filter: blur(14px) saturate(1.1);
+    border: 1px solid var(--glass-border);
+}
+
+.sidebar {
+    border-width: 1px 0 0 0;
+}
+
+.home-logo {
+    position: absolute;
+    top: 30px;
+    left: 34px;
+    height: 58px;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.20));
+    z-index: 2;
+}
+
+/* botones: primario blanco, secundario con borde */
+.connect,
+.cancel,
+.popup-button {
+    border-width: 2px !important;
+    border-radius: 8px !important;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+}
+
+.connect-home,
+.connect-offline,
+.popup-button {
+    background: var(--element-color) !important;
+    border-color: var(--element-color) !important;
+    color: var(--on-element) !important;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.40);
+}
+
+.connect:not(.connect-home):not(.connect-offline),
+.cancel {
+    border-color: var(--brand-white) !important;
+}
+
+.play-instance {
+    background: var(--element-color);
+    border: none !important;
+    border-radius: 10px !important;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.45);
+    transition: box-shadow .2s, transform .2s;
+}
+
+.play-instance:hover {
+    box-shadow: 0 0 44px rgba(255, 255, 255, 0.65);
+    transform: translateY(-1px);
+}
+
+.play-btn {
+    color: var(--on-element) !important;
+    font-weight: 800 !important;
+    font-size: 1.6rem !important;
+    letter-spacing: 4px !important;
+}
+
+.instance-select {
+    color: var(--on-element) !important;
+    border: none !important;
+    border-left: 1px solid rgba(0,0,0,0.25) !important;
+    border-radius: 0 10px 10px 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+}
+
+.settings-btn,
+.player-menu {
+    color: #F2F2F2 !important;
+}
+
+/* elementos rellenos con el color de acento: texto oscuro */
+.active-settings-BTN,
+.java-path-btn,
+.size-btn,
+.max-files-btn {
+    color: var(--on-element) !important;
+}
+
+.active-shader {
+    border: 4px solid var(--accent-blue);
+}
+
+/* azul solo en detalles: selección y barra de progreso */
+.active-theme,
+.active-close {
+    border-color: var(--accent-blue) !important;
+}
+
+.progress-bar::-webkit-progress-value {
+    background: var(--element-color) !important;
+}
+
+.news-header .title {
+    text-decoration-color: var(--element-color);
+}
+
+.player-head {
+    border: 2px solid rgba(255,255,255,0.6);
+}
+
+.titre-tab-new,
+.titre-tab {
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: 800;
+}
+
+.news-header .title {
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.news-content p {
+    font-weight: 500;
+}
+
+.settings-elements-box {
+    background: rgba(10, 10, 12, 0.74) !important;
+}
+
+.titre-tab {
+    font-size: 1.35rem !important;
+    background: rgba(10, 10, 12, 0.74) !important;
+}
+
+.nav-settings {
+    background: rgba(10, 10, 12, 0.80) !important;
+}
+
+/* ---------- Skins ---------- */
+.skin-box {
+    display: flex;
+    gap: 40px;
+    align-items: center;
+    padding: 28px 34px !important;
+}
+
+.skin-preview-wrap {
+    flex: 0 0 auto;
+    width: 380px;
+    height: 330px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.25), rgba(0,0,0,0.0) 70%);
+}
+
+.skin-preview {
+    height: 300px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.6));
+}
+
+.skin-preview-empty {
+    display: none;
+    opacity: 0.6;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.skin-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.skin-account-name {
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.skin-badge {
+    align-self: flex-start;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.12);
+}
+
+.skin-badge.premium {
+    background: var(--accent-blue);
+    color: var(--on-element);
+}
+
+.skin-actions {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.skin-btn {
+    cursor: pointer;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 2px solid var(--brand-white);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: transform .15s, filter .15s;
+}
+
+.skin-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+.skin-primary {
+    color: var(--on-element);
+    background: var(--element-color);
+    border-color: var(--element-color);
+    box-shadow: 0 0 18px rgba(255,255,255,0.4);
+}
+
+.skin-model {
+    display: flex;
+    gap: 10px;
+}
+
+.skin-model-btn {
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.25);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.skin-model-btn.active-shader {
+    border-color: var(--accent-blue) !important;
+    background: rgba(255, 255, 255, 0.12);
 }

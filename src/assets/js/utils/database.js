@@ -50,7 +50,7 @@ class database {
     async readData(tableName, key = 1) {
         await this.initStore();
         let tableData = this.store.get(tableName, []);
-        let data = tableData.find(item => item.ID === key);
+        let data = tableData.find(item => String(item.ID) === String(key));
         return data ? data : undefined;
     }
 
@@ -62,7 +62,7 @@ class database {
     async updateData(tableName, data, key = 1) {
         await this.initStore();
         let tableData = this.store.get(tableName, []);
-        const index = tableData.findIndex(item => item.ID === key);
+        const index = tableData.findIndex(item => String(item.ID) === String(key));
 
         if (index !== -1) {
             data.ID = key;
@@ -78,7 +78,7 @@ class database {
     async deleteData(tableName, key = 1) {
         await this.initStore();
         let tableData = this.store.get(tableName, []);
-        tableData = tableData.filter(item => item.ID !== key);
+        tableData = tableData.filter(item => String(item.ID) !== String(key));
         this.store.set(tableName, tableData);
     }
 

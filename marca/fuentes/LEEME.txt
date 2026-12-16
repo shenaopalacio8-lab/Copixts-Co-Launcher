@@ -1,0 +1,2 @@
+marca.py genera el emblema (cubo con la C), el logo con brillo y el icono (Python + Pillow + cairocffi).
+Tipografía: Montserrat (SIL Open Font License 1.1, Google Fonts).

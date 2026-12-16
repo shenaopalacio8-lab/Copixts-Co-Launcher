@@ -13,7 +13,11 @@ class Login {
         this.config = config;
         this.db = new database();
 
-        if (typeof this.config.online == 'boolean') {
+        if (this.config.online === 'both') {
+            // Copixts Co.: premium (Microsoft) y no premium en la misma pantalla
+            this.getMicrosoft();
+            this.getCrack(true);
+        } else if (typeof this.config.online == 'boolean') {
             this.config.online ? this.getMicrosoft() : this.getCrack()
         } else if (typeof this.config.online == 'string') {
             if (this.config.online.match(/^(http|https):\/\/[^ "]+$/)) {
@@ -36,8 +40,8 @@ class Login {
 
         microsoftBtn.addEventListener("click", () => {
             popupLogin.openPopup({
-                title: 'Connexion',
-                content: 'Veuillez patienter...',
+                title: 'Conectando',
+                content: 'Espera un momento...',
                 color: 'var(--color)'
             });
 
@@ -52,7 +56,7 @@ class Login {
 
             }).catch(err => {
                 popupLogin.openPopup({
-                    title: 'Erreur',
+                    title: 'Error',
                     content: err,
                     options: true
                 });
@@ -60,29 +64,44 @@ class Login {
         })
     }
 
-    async getCrack() {
+    async getCrack(withMicrosoft = false) {
         console.log('Initializing offline login...');
         let popupLogin = new popup();
         let loginOffline = document.querySelector('.login-offline');
+        let loginHome = document.querySelector('.login-home');
 
         let emailOffline = document.querySelector('.email-offline');
         let connectOffline = document.querySelector('.connect-offline');
-        loginOffline.style.display = 'block';
+
+        if (withMicrosoft) {
+            // Botón "Jugar sin premium" en la pantalla principal y "Volver" en la de nombre
+            let goOffline = document.querySelector('.connect-go-offline');
+            let backBtn = document.querySelector('.cancel-offline');
+            goOffline.style.display = 'block';
+            backBtn.style.display = 'block';
+            goOffline.addEventListener('click', () => {
+                loginHome.style.display = 'none';
+                loginOffline.style.display = 'block';
+                emailOffline.focus();
+            });
+            backBtn.addEventListener('click', () => {
+                loginOffline.style.display = 'none';
+                loginHome.style.display = 'block';
+            });
+        } else {
+            loginOffline.style.display = 'block';
+        }
+
+        emailOffline.addEventListener('keydown', e => {
+            if (e.key === 'Enter') connectOffline.click();
+        });
 
         connectOffline.addEventListener('click', async () => {
-            if (emailOffline.value.length < 3) {
+            emailOffline.value = emailOffline.value.trim();
+            if (!/^[A-Za-z0-9_]{3,16}$/.test(emailOffline.value)) {
                 popupLogin.openPopup({
-                    title: 'Erreur',
-                    content: 'Votre pseudo doit faire au moins 3 caractères.',
-                    options: true
-                });
-                return;
-            }
-
-            if (emailOffline.value.match(/ /g)) {
-                popupLogin.openPopup({
-                    title: 'Erreur',
-                    content: 'Votre pseudo ne doit pas contenir d\'espaces.',
+                    title: 'Nombre no válido',
+                    content: 'Usa de 3 a 16 caracteres: letras, números o guion bajo (_), sin espacios ni tildes.',
                     options: true
                 });
                 return;
@@ -92,7 +111,7 @@ class Login {
 
             if (MojangConnect.error) {
                 popupLogin.openPopup({
-                    title: 'Erreur',
+                    title: 'Error',
                     content: MojangConnect.message,
                     options: true
                 });
@@ -121,15 +140,15 @@ class Login {
 
         AZauthConnectBTN.addEventListener('click', async () => {
             PopupLogin.openPopup({
-                title: 'Connexion en cours...',
-                content: 'Veuillez patienter...',
+                title: 'Conectando...',
+                content: 'Espera un momento...',
                 color: 'var(--color)'
             });
 
             if (AZauthEmail.value == '' || AZauthPassword.value == '') {
                 PopupLogin.openPopup({
-                    title: 'Erreur',
-                    content: 'Veuillez remplir tous les champs.',
+                    title: 'Error',
+                    content: 'Completa todos los campos.',
                     options: true
                 });
                 return;
@@ -139,7 +158,7 @@ class Login {
 
             if (AZauthConnect.error) {
                 PopupLogin.openPopup({
-                    title: 'Erreur',
+                    title: 'Error',
                     content: AZauthConnect.message,
                     options: true
                 });
@@ -156,15 +175,15 @@ class Login {
 
                 connectAZauthA2F.addEventListener('click', async () => {
                     PopupLogin.openPopup({
-                        title: 'Connexion en cours...',
-                        content: 'Veuillez patienter...',
+                        title: 'Conectando...',
+                        content: 'Espera un momento...',
                         color: 'var(--color)'
                     });
 
                     if (AZauthA2F.value == '') {
                         PopupLogin.openPopup({
-                            title: 'Erreur',
-                            content: 'Veuillez entrer le code A2F.',
+                            title: 'Error',
+                            content: 'Escribe el código de verificación.',
                             options: true
                         });
                         return;
@@ -174,7 +193,7 @@ class Login {
 
                     if (AZauthConnect.error) {
                         PopupLogin.openPopup({
-                            title: 'Erreur',
+                            title: 'Error',
                             content: AZauthConnect.message,
                             options: true
                         });

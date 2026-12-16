@@ -1,0 +1,7 @@
+Copia aquí los archivos del modpack de Biohazard tal como van dentro de .minecraft:
+  mods/           los .jar (los mismos del servidor + los mods solo de cliente)
+  config/         configuraciones de los mods (incluida la de FancyMenu y Drippy)
+  resourcepacks/  el paquete de recursos de Copixts Co.
+  options.txt     (opcional) ajustes por defecto
+Después ejecuta:  node herramientas/generar-archivos.js biohazard https://TU-DOMINIO/launcher
+Este archivo LEEME.txt no se incluye en la lista.

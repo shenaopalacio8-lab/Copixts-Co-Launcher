@@ -376,3 +376,18 @@
 .active-instance {
     background: var(--element-color);
 }
+/* ---- Copixts Co.: la barra de "Jugar" siempre visible en ventanas de 720 px ---- */
+.home .home-bottom {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+}
+
+.home .sidebar {
+    flex: 0 0 90px;
+}
+
+.play-btn {
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}

@@ -3,7 +3,9 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 
-import { changePanel, accountSelect, database, Slider, config, setStatus, popup, appdata, setBackground } from '../utils.js'
+import shaderBackground from '../utils/videoBackground.js';
+import { resolveSkin, isPremium, validateSkin, guessSlim, bodyDataURL, uploadSkin, newToken, hasSkinServer } from '../utils/skins.js';
+import { changePanel, accountSelect, headplayer, database, Slider, config, setStatus, popup, appdata, setBackground } from '../utils.js'
 const { ipcRenderer } = require('electron');
 const os = require('os');
 
@@ -18,6 +20,7 @@ class Settings {
         this.javaPath()
         this.resolution()
         this.launcher()
+        this.skins()
     }
 
     navBTN() {
@@ -42,6 +45,7 @@ class Settings {
 
                 if (activeContainerSettings) activeContainerSettings.classList.toggle('active-container-settings');
                 document.querySelector(`#${id}-tab`).classList.add('active-container-settings');
+                if (id == 'skins') this.loadSkinTab();
             }
         })
     }
@@ -53,8 +57,8 @@ class Settings {
                 let id = e.target.id
                 if (e.target.classList.contains('account')) {
                     popupAccount.openPopup({
-                        title: 'Connexion',
-                        content: 'Veuillez patienter...',
+                        title: 'Conectando',
+                        content: 'Espera un momento...',
                         color: 'var(--color)'
                     })
 
@@ -72,8 +76,8 @@ class Settings {
 
                 if (e.target.classList.contains("delete-profile")) {
                     popupAccount.openPopup({
-                        title: 'Connexion',
-                        content: 'Veuillez patienter...',
+                        title: 'Conectando',
+                        content: 'Espera un momento...',
                         color: 'var(--color)'
                     })
                     await this.db.deleteData('accounts', id);
@@ -127,8 +131,8 @@ class Settings {
         let totalMem = Math.trunc(os.totalmem() / 1073741824 * 10) / 10;
         let freeMem = Math.trunc(os.freemem() / 1073741824 * 10) / 10;
 
-        document.getElementById("total-ram").textContent = `${totalMem} Go`;
-        document.getElementById("free-ram").textContent = `${freeMem} Go`;
+        document.getElementById("total-ram").textContent = `${totalMem} GB`;
+        document.getElementById("free-ram").textContent = `${freeMem} GB`;
 
         let sliderDiv = document.querySelector(".memory-slider");
         sliderDiv.setAttribute("max", Math.trunc((80 * totalMem) / 100));
@@ -149,13 +153,13 @@ class Settings {
         let minSpan = document.querySelector(".slider-touch-left span");
         let maxSpan = document.querySelector(".slider-touch-right span");
 
-        minSpan.setAttribute("value", `${ram.ramMin} Go`);
-        maxSpan.setAttribute("value", `${ram.ramMax} Go`);
+        minSpan.setAttribute("value", `${ram.ramMin} GB`);
+        maxSpan.setAttribute("value", `${ram.ramMax} GB`);
 
         slider.on("change", async (min, max) => {
             let config = await this.db.readData('configClient');
-            minSpan.setAttribute("value", `${min} Go`);
-            maxSpan.setAttribute("value", `${max} Go`);
+            minSpan.setAttribute("value", `${min} GB`);
+            maxSpan.setAttribute("value", `${max} GB`);
             config.java_config.java_memory = { min: min, max: max };
             this.db.updateData('configClient', config);
         });
@@ -187,7 +191,7 @@ class Settings {
                 javaPathInputTxt.value = file;
                 configClient.java_config.java_path = file
                 await this.db.updateData('configClient', configClient);
-            } else alert("Le nom du fichier doit être java ou javaw");
+            } else alert("El archivo debe llamarse java o javaw");
         });
 
         document.querySelector(".java-path-reset").addEventListener("click", async () => {
@@ -223,9 +227,9 @@ class Settings {
 
         resolutionReset.addEventListener("click", async () => {
             let configClient = await this.db.readData('configClient')
-            configClient.game_config.screen_size = { width: '854', height: '480' };
-            width.value = '854';
-            height.value = '480';
+            configClient.game_config.screen_size = { width: '1280', height: '720' };
+            width.value = '1280';
+            height.value = '720';
             await this.db.updateData('configClient', configClient);
         })
     }
@@ -251,8 +255,22 @@ class Settings {
             await this.db.updateData('configClient', configClient);
         })
 
+        // Copixts Co.: calidad del fondo animado
+        let shaderQuality = (configClient?.launcher_config?.shader === 'off') ? 'off' : 'on';
+        document.querySelector(`.shader-btn[data-shader="${shaderQuality}"]`)?.classList.add('active-shader');
+        document.querySelector('.shader-box').addEventListener('click', async e => {
+            let q = e.target.dataset?.shader;
+            if (!q) return;
+            document.querySelector('.active-shader')?.classList.remove('active-shader');
+            e.target.classList.add('active-shader');
+            shaderBackground.setQuality(q);
+            let cfg = await this.db.readData('configClient');
+            cfg.launcher_config.shader = q;
+            await this.db.updateData('configClient', cfg);
+        });
+
         let themeBox = document.querySelector(".theme-box");
-        let theme = configClient?.launcher_config?.theme || "auto";
+        let theme = configClient?.launcher_config?.theme || "dark";
 
         if (theme == "auto") {
             document.querySelector('.theme-btn-auto').classList.add('active-theme');
@@ -322,6 +340,110 @@ class Settings {
                 }
             }
         })
+    }
+
+    // ---------------- Copixts Co.: pestaña de skins ----------------
+    skins() {
+        this.pendingSkin = null;
+        const fileInput = document.querySelector('.skin-file');
+        document.querySelector('.skin-choose').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', async () => {
+            const file = fileInput.files[0];
+            fileInput.value = '';
+            if (!file) return;
+            const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); });
+            try {
+                await validateSkin(data);
+                this.pendingSkin = { data, slim: await guessSlim(data) };
+                this.showSkin(this.pendingSkin, 'Vista previa (aún sin guardar)');
+            } catch (err) {
+                new popup().openPopup({ title: 'Skin no válida', content: err.message, options: true });
+            }
+        });
+        document.querySelector('.skin-model').addEventListener('click', e => {
+            const slim = e.target.dataset?.slim;
+            if (slim === undefined) return;
+            const skin = this.pendingSkin || this.currentSkin;
+            if (!skin) return;
+            skin.slim = slim === 'true';
+            if (!this.pendingSkin) this.pendingSkin = { ...skin };
+            this.showSkin(this.pendingSkin, 'Vista previa (aún sin guardar)');
+        });
+        document.querySelector('.skin-save').addEventListener('click', () => this.saveSkin());
+        document.querySelector('.skin-remove').addEventListener('click', () => this.removeSkin());
+        document.querySelector('.skin-refresh').addEventListener('click', () => this.loadSkinTab(true));
+        document.querySelector('.skin-change').addEventListener('click', () => require('electron').shell.openExternal('https://www.minecraft.net/msaprofile/mygames/editskin'));
+    }
+
+    async selectedAccount() {
+        const cfg = await this.db.readData('configClient');
+        return cfg?.account_selected ? await this.db.readData('accounts', cfg.account_selected) : null;
+    }
+
+    async loadSkinTab(force = false) {
+        const account = await this.selectedAccount();
+        this.pendingSkin = null;
+        const premium = isPremium(account);
+        document.querySelector('.skin-account-name').textContent = account ? account.name : 'Sin cuenta';
+        document.querySelector('.skin-badge').textContent = premium ? 'PREMIUM' : 'NO PREMIUM';
+        document.querySelector('.skin-badge').classList.toggle('premium', premium);
+        document.querySelector('.skin-actions-free').style.display = premium ? 'none' : 'flex';
+        document.querySelector('.skin-actions-premium').style.display = premium ? 'flex' : 'none';
+        document.querySelector('.skin-info').innerHTML = premium
+            ? 'Tu skin se toma de tu cuenta de Minecraft y todos la verán en el evento.<br>Si la cambiaste en minecraft.net, pulsa "Actualizar mi skin".'
+            : `Elige un archivo PNG de 64x64 (el mismo formato de cualquier skin de Minecraft).<br>${hasSkinServer() ? 'Al guardarla, los demás jugadores la verán dentro del juego.' : 'Se guardará en este launcher. Para que otros la vean falta activar el servidor de skins.'}`;
+        if (!account) return this.showSkin(null);
+        if (force && premium && account.profile?.skins) account.profile.skins.forEach(s => s.base64 = null);
+        this.currentSkin = await resolveSkin(account);
+        this.showSkin(this.currentSkin);
+        if (force) await headplayer(account);
+    }
+
+    async showSkin(skin, note) {
+        const img = document.querySelector('.skin-preview');
+        const empty = document.querySelector('.skin-preview-empty');
+        document.querySelectorAll('.skin-model-btn').forEach(b => b.classList.toggle('active-shader', !!skin && String(!!skin.slim) === b.dataset.slim));
+        if (!skin) { img.style.display = 'none'; empty.style.display = 'flex'; return; }
+        img.src = await bodyDataURL(skin.data, skin.slim, 10);
+        img.style.display = 'block'; empty.style.display = 'none';
+        img.title = note || '';
+    }
+
+    async saveSkin() {
+        const account = await this.selectedAccount();
+        if (!account || !this.pendingSkin) {
+            return new popup().openPopup({ title: 'Skins', content: 'Primero elige un archivo PNG.', options: true });
+        }
+        const pop = new popup();
+        pop.openPopup({ title: 'Guardando skin', content: 'Espera un momento...', color: 'var(--color)' });
+        account.customSkin = { data: this.pendingSkin.data, slim: this.pendingSkin.slim };
+        await this.db.updateData('accounts', account, account.ID);
+        let msg = 'Skin guardada en el launcher.';
+        if (hasSkinServer()) {
+            const cfg = await this.db.readData('configClient');
+            cfg.skinTokens = cfg.skinTokens || {};
+            const key = account.name.toLowerCase();
+            if (!cfg.skinTokens[key]) { cfg.skinTokens[key] = newToken(); await this.db.updateData('configClient', cfg); }
+            try {
+                await uploadSkin(account.name, cfg.skinTokens[key], this.pendingSkin.data, this.pendingSkin.slim);
+                msg = '¡Listo! Los demás jugadores verán tu skin en el evento.';
+            } catch (err) {
+                msg = `Se guardó en el launcher, pero no se pudo subir: ${err.message}`;
+            }
+        }
+        this.pendingSkin = null;
+        await headplayer(account);
+        await this.loadSkinTab();
+        pop.openPopup({ title: 'Skins', content: msg, options: true });
+    }
+
+    async removeSkin() {
+        const account = await this.selectedAccount();
+        if (!account) return;
+        delete account.customSkin;
+        await this.db.updateData('accounts', account, account.ID);
+        await headplayer(account);
+        await this.loadSkinTab();
     }
 }
 export default Settings;

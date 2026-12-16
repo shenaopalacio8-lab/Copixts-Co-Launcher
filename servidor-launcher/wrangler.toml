@@ -1,0 +1,9 @@
+name = "copixts-launcher"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Crea el espacio de datos con:  npx wrangler kv namespace create DATOS
+# y pega aquí el id que te devuelve.
+[[kv_namespaces]]
+binding = "DATOS"
+id = "PEGA-AQUI-EL-ID-DEL-KV"

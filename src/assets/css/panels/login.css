@@ -48,3 +48,61 @@
     padding: 0.4rem 1rem;
     margin-top: 10px;
 }
+/* ---- Copixts Co. ---- */
+.login-tabs {
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 178, 46, 0.18);
+    padding: 28px 30px 18px;
+}
+
+.login-logo {
+    width: 300px;
+    max-width: 80%;
+    display: block;
+    margin: 0 auto 14px;
+}
+
+.login-options-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.login-options-column .connect,
+.login-options-column .cancel {
+    width: 320px;
+    padding: 0.45rem 1rem;
+    margin: 7px 0;
+    cursor: pointer;
+}
+
+.connect-home {
+    background: var(--element-color) !important;
+    color: #111216 !important;
+}
+
+.connect,
+.cancel {
+    cursor: pointer;
+    transition: transform .15s, filter .15s;
+}
+
+.connect:hover,
+.cancel:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.1);
+}
+
+.input-login .email,
+.input-login .password,
+.A2F {
+    font-family: inherit;
+    width: 300px;
+    padding: 0.55rem 1rem;
+    text-align: center;
+}
+
+.connect-offline {
+    background: var(--element-color) !important;
+    color: #111216 !important;
+}

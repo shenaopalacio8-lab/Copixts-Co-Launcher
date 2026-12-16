@@ -1,0 +1,9 @@
+{
+    "maintenance": false,
+    "maintenance_message": "El launcher está en mantenimiento.<br>¡Vuelve cuando empiece el evento!",
+    "online": "both",
+    "client_id": "",
+    "dataDirectory": "CopixtsCo",
+    "rss": null,
+    "skinServer": "https://copixts-launcher.shenaopalacio8.workers.dev"
+}

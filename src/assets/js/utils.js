@@ -14,12 +14,13 @@ import logger from './utils/logger.js';
 import popup from './utils/popup.js';
 import { skin2D } from './utils/skin.js';
 import slider from './utils/slider.js';
+import { resolveSkin, headDataURL } from './utils/skins.js';
 
 async function setBackground(theme) {
     if (typeof theme == 'undefined') {
         let databaseLauncher = new database();
         let configClient = await databaseLauncher.readData('configClient');
-        theme = configClient?.launcher_config?.theme || "auto"
+        theme = configClient?.launcher_config?.theme || "dark"
         theme = await ipcRenderer.invoke('is-dark-theme', theme).then(res => res)
     }
     let background
@@ -51,7 +52,8 @@ async function appdata() {
 
 async function addAccount(data) {
     let skin = false
-    if (data?.profile?.skins[0]?.base64) skin = await new skin2D().creatHeadTexture(data.profile.skins[0].base64);
+    let found = await resolveSkin(data);
+    if (found) skin = await headDataURL(found.data).catch(() => false);
     let div = document.createElement("div");
     div.classList.add("account");
     div.id = data.ID;
@@ -74,12 +76,17 @@ async function accountSelect(data) {
 
     if (activeAccount) activeAccount.classList.toggle('account-select');
     account.classList.add('account-select');
-    if (data?.profile?.skins[0]?.base64) headplayer(data.profile.skins[0].base64);
+    await headplayer(data);
 }
 
-async function headplayer(skinBase64) {
-    let skin = await new skin2D().creatHeadTexture(skinBase64);
-    document.querySelector(".player-head").style.backgroundImage = `url(${skin})`;
+// Copixts Co.: cabeza del jugador (premium desde Mojang, no premium desde su skin elegida)
+async function headplayer(account) {
+    let el = document.querySelector(".player-head");
+    let found = await resolveSkin(account);
+    let head = found ? await headDataURL(found.data).catch(() => null) : null;
+    el.style.backgroundImage = head ? `url(${head})` : '';
+    let profile = document.querySelector(`[id="${account.ID}"] .profile-image`);
+    if (profile) profile.style.backgroundImage = head ? `url(${head})` : '';
 }
 
 async function setStatus(opt) {
@@ -89,7 +96,7 @@ async function setStatus(opt) {
 
     if (!opt) {
         statusServerElement.classList.add('red')
-        statusServerElement.innerHTML = `Ferme - 0 ms`
+        statusServerElement.innerHTML = `Cerrado - 0 ms`
         document.querySelector('.status-player-count').classList.add('red')
         playersOnline.innerHTML = '0'
         return
@@ -97,17 +104,22 @@ async function setStatus(opt) {
 
     let { ip, port, nameServer } = opt
     nameServerElement.innerHTML = nameServer
+    // Copixts Co.: direcciones sin puerto (playit, dominios) usan un registro SRV
+    try {
+        const srv = await require('dns').promises.resolveSrv(`_minecraft._tcp.${ip}`);
+        if (srv && srv[0]) { ip = srv[0].name; port = srv[0].port; }
+    } catch (e) { /* sin SRV: se usa el puerto configurado */ }
     let status = new Status(ip, port);
     let statusServer = await status.getStatus().then(res => res).catch(err => err);
 
     if (!statusServer.error) {
         statusServerElement.classList.remove('red')
         document.querySelector('.status-player-count').classList.remove('red')
-        statusServerElement.innerHTML = `En ligne - ${statusServer.ms ? statusServer.ms : 0} ms`
+        statusServerElement.innerHTML = `En línea - ${statusServer.ms ? statusServer.ms : 0} ms`
         playersOnline.innerHTML = statusServer.playersConnect ? statusServer.playersConnect : '0'
     } else {
         statusServerElement.classList.add('red')
-        statusServerElement.innerHTML = `Ferme - 0 ms`
+        statusServerElement.innerHTML = `Cerrado - 0 ms`
         document.querySelector('.status-player-count').classList.add('red')
         playersOnline.innerHTML = '0'
     }
@@ -123,6 +135,7 @@ export {
     popup as popup,
     setBackground as setBackground,
     skin2D as skin2D,
+    headplayer as headplayer,
     addAccount as addAccount,
     accountSelect as accountSelect,
     slider as Slider,

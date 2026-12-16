@@ -24,6 +24,7 @@ class Index {
             if (val.startsWith('--build')) {
                 let buildType = val.split('=')[1]
                 if (buildType == 'platform') return await this.buildPlatform()
+                if (buildType == 'win') return await this.buildPlatform('win')
             }
         });
     }
@@ -57,14 +58,15 @@ class Index {
         }
     }
 
-    async buildPlatform() {
+    async buildPlatform(only) {
         await this.Obfuscate();
         builder.build({
+            ...(only == 'win' ? { targets: builder.Platform.WINDOWS.createTarget(process.platform == 'win32' ? ['nsis', 'portable'] : ['portable'], builder.Arch.x64), publish: 'never' } : {}),
             config: {
                 generateUpdatesFilesForAllChannels: false,
-                appId: preductname,
+                appId: 'com.copixts.launcher',
                 productName: preductname,
-                copyright: `Copyright © 2020-${new Date().getFullYear()} Luuxis`,
+                copyright: `Copyright © ${new Date().getFullYear()} Copixts Co. — basado en Selvania Launcher © Luuxis`,
                 artifactName: "${productName}-${os}-${arch}.${ext}",
                 extraMetadata: { main: 'app/app.js' },
                 files: ["app/**/*", "package.json", "LICENSE.md"],
@@ -82,22 +84,34 @@ class Index {
                     provider: "github",
                     releaseType: 'release',
                 }],
+                afterPack: "./herramientas/icono-exe.js",
                 win: {
                     icon: "./app/assets/images/icon/icon.ico",
+                    signAndEditExecutable: false,
                     target: [{
                         target: "nsis",
                         arch: "x64"
                     },
                     {
-                        target: "nsis",
-                        arch: "arm64"
+                        target: "portable",
+                        arch: "x64"
                     }]
                 },
+                portable: {
+                    artifactName: "CopixtsCo-Launcher-Portable.${ext}"
+                },
                 nsis: {
-                    oneClick: true,
-                    allowToChangeInstallationDirectory: false,
-                    createDesktopShortcut: true,
-                    runAfterFinish: true
+                    artifactName: "CopixtsCo-Launcher-Instalador.${ext}",
+                    shortcutName: "Copixts Co Launcher",
+                    oneClick: false,                          // instalador con pasos (elige carpeta)
+                    perMachine: false,
+                    allowToChangeInstallationDirectory: true,
+                    createDesktopShortcut: false,             // lo pregunta instalador.nsh
+                    createStartMenuShortcut: true,
+                    runAfterFinish: true,
+                    installerLanguages: ["es_ES"],
+                    language: "3082",
+                    include: "herramientas/instalador.nsh"
                 },
                 mac: {
                     icon: "./app/assets/images/icon/icon.icns",
@@ -133,7 +147,7 @@ class Index {
                 }
             }
         }).then(() => {
-            console.log('le build est terminé')
+            console.log('Compilación terminada')
         }).catch(err => {
             console.error('Error during build!', err)
         })

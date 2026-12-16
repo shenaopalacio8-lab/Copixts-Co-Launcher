@@ -1,0 +1,4 @@
+lang:es_es
+darkMojangStudiosBackground:true
+resourcePacks:["vanilla","mod_resources","file/CopixtsCo-Pack.zip"]
+guiScale:3

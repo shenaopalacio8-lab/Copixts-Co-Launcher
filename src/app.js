@@ -105,7 +105,7 @@ autoUpdater.on('update-not-available', () => {
 });
 
 autoUpdater.on('update-downloaded', () => {
-    autoUpdater.quitAndInstall();
+    autoUpdater.quitAndInstall(true, true); // instala en silencio y vuelve a abrir el launcher
 });
 
 autoUpdater.on('download-progress', (progress) => {

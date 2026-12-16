@@ -1,22 +1,22 @@
 {
-    "name": "Selvania-Launcher",
-    "preductname": "Selvania Launcher",
-    "version": "2.2.2",
-    "description": "Launcher Mincraft pour le serveur Selvania",
+    "name": "copixts-co-launcher",
+    "preductname": "Copixts Co Launcher",
+    "version": "1.0.0",
+    "description": "Launcher de Minecraft para los eventos de Copixts Co. (basado en Selvania Launcher de Luuxis)",
     "main": "src/app.js",
     "author": {
-        "name": "luuxis, Inc.",
-        "email": "contact@luuxis.fr",
-        "url": "https://github.com/luuxis"
+        "name": "Copixts Co.",
+        "url": "https://www.youtube.com/@Copixts_"
     },
-    "url": "http://luuxcraft.fr/api/user/bb8f5247-1d38-41bb-ab6d-3200471a06b2",
+    "url": "https://copixts-launcher.shenaopalacio8.workers.dev/launcher",
     "scripts": {
         "start": "cross-env-shell NODE_ENV=dev electron .",
         "dev": "cross-env-shell DEV_TOOL=open nodemon --exec npm start",
-        "build": "node build.js --obf=true --build=platform",
-        "icon": "node build.js --icon"
+        "build": "node build.js --obf=false --build=platform",
+        "icon": "node build.js --icon",
+        "build:win": "node build.js --obf=false --build=win"
     },
-    "license": "CCANC",
+    "license": "SEE LICENSE IN LICENSE.md",
     "nodemonConfig": {
         "ext": "js,html,css",
         "ignore": "**/test"
@@ -35,10 +35,12 @@
         "javascript-obfuscator": "^5.1.0",
         "jimp": "^1.6.0",
         "nodemon": "^3.1.11",
-        "png2icons": "^2.0.1"
+        "pe-library": "^2.0.3",
+        "png2icons": "^2.0.1",
+        "resedit": "^2.0.3"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/luuxis/Selvania-Launcher.git"
+        "url": "git+https://github.com/shenaopalacio8-lab/Copixts-Co-Launcher.git"
     }
 }
