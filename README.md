@@ -36,3 +36,5 @@ npm run dev     # abrir y recargar al guardar cambios
 npm run build:win  # crear el .exe para Windows en dist/
 npm run icon    # regenerar icon.ico / icon.icns desde src/assets/images/icon/icon.png
 ```
+
+> Descarga el instalador desde la sección **Releases** de este repositorio.
