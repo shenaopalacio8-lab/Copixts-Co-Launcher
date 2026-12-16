@@ -1,8 +1,9 @@
-# Copixts Co.: compila Windows, Mac y Linux y publica una Release en cada cambio de versión
+# Copixts Co.: compila Windows, Mac y Linux y publica una Release cuando cambia "version" en package.json
 name: Launcher Build
 on:
   push:
     branches: [ master ]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -10,32 +11,37 @@ permissions:
 jobs:
   create-release:
     runs-on: ubuntu-latest
+    outputs:
+      created: ${{ steps.release.outputs.created }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Get version
-        run: echo "version=$(jq -r .version package.json)" >> $GITHUB_ENV
-      
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+      - name: Crear la Release si la versión es nueva
+        id: release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ env.version }}
-          release_name: release ${{ env.version }}
-          draft: false
-          prerelease: ${{ contains(env.version, 'beta') || contains(env.version, 'alpha') }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(jq -r .version package.json)
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            echo "La versión $VERSION ya está publicada: no se compila. Sube el número de versión para publicar una actualización."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+          else
+            PRE=""
+            if [[ "$VERSION" == *beta* || "$VERSION" == *alpha* ]]; then PRE="--prerelease"; fi
+            gh release create "$VERSION" --title "Copixts Co. Launcher $VERSION" --notes "Descarga **CopixtsCo-Launcher-Instalador.exe** para Windows." $PRE
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          fi
 
   build-launcher:
     needs: create-release
+    if: needs.create-release.outputs.created == 'true'
     runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, ubuntu-latest, windows-latest]
+        os: [macos-latest, ubuntu-latest, windows-latest]
 
     steps:
       - name: Check out Git repository
@@ -57,6 +63,6 @@ jobs:
 
       - name: Build
         env:
-          GH_TOKEN: ${{ secrets.github_token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
         shell: bash
