@@ -8,6 +8,7 @@
  *  Panel de administración:
  *    GET  /admin                       página para editar noticias y mantenimiento
  *    GET/PUT /api/<config|instancias|noticias>   (requiere ADMIN_KEY)
+ *    GET  /grande/<sha1>               archivo de más de 25 MB: une sus pedazos guardados en Cloudflare Pages
  *  Skins de jugadores no premium:
  *    GET  /skins/<nombre>.png | .json
  *    POST /skins/<nombre>   { token, slim, png(base64) }
@@ -107,8 +108,30 @@ async function skins(request, env, url) {
     return json({ error: 'Método no permitido' }, 405);
 }
 
+// Archivos de más de 25 MB (límite de Cloudflare Pages): se guardan partidos en
+// <ARCHIVOS_URL>/p/<sha1>.0, .1, ... con un índice <sha1>.json, y aquí se entregan unidos.
+async function grande(sha, env, ctx, method) {
+    const base = (env.ARCHIVOS_URL || 'https://copixts-archivos.pages.dev').replace(/\/+$/, '');
+    const idx = await fetch(`${base}/p/${sha}.json`, { cf: { cacheTtl: 300 } });
+    if (!idx.ok) return json({ error: 'No encontrado' }, 404);
+    const info = await idx.json();
+    if (method === 'HEAD') return new Response(null, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(info.size) } });
+    const { readable, writable } = new FixedLengthStream(info.size);
+    ctx.waitUntil((async () => {
+        try {
+            for (let i = 0; i < info.parts; i++) {
+                const r = await fetch(`${base}/p/${sha}.${i}`, { cf: { cacheEverything: true, cacheTtl: 86400 } });
+                if (!r.ok) throw new Error(`Falta el pedazo ${i}`);
+                await r.body.pipeTo(writable, { preventClose: true });
+            }
+            await writable.close();
+        } catch (e) { await writable.abort(e); }
+    })());
+    return new Response(readable, { headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'public, max-age=86400' } });
+}
+
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         const url = new URL(request.url);
         const path = url.pathname.replace(/\/+$/, '') || '/';
 
@@ -134,6 +157,8 @@ export default {
         }
 
         if (path.startsWith('/skins/')) return skins(request, env, url);
+        const g = path.match(/^\/grande\/([0-9a-f]{40})$/);
+        if (g && (request.method === 'GET' || request.method === 'HEAD')) return grande(g[1], env, ctx, request.method);
         return json({ error: 'No encontrado' }, 404);
     }
 };

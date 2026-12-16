@@ -17,7 +17,9 @@ $Instancia = Join-Path $env:USERPROFILE 'curseforge\minecraft\Instances\Biohazar
 $Proyecto  = 'copixts-archivos'          # proyecto de Cloudflare Pages
 $Carpetas  = 'config','defaultconfigs','kubejs','scripts','tacz','emotes','quests_structures','shaderpacks','resourcepacks','mods'
 $NoSubir   = '(^|/)(saves|logs|crash-reports|screenshots|local|journeymap|xaero)(/|$)|\.log$|^mods/(BHMenu|e4mc)'
-$LimiteMB  = 25
+$LimiteMB  = 25                          # límite por archivo de Cloudflare Pages
+$PedazoMB  = 20                          # los más grandes se parten en pedazos de 20 MB
+$Worker    = 'https://copixts-launcher.shenaopalacio8.workers.dev'   # une los pedazos (/grande/<sha1>)
 # -----------------------------
 
 if (-not (Get-Command npx -ErrorAction SilentlyContinue)) { Salir "Falta Node.js (https://nodejs.org)." }
@@ -50,6 +52,7 @@ $pub = Join-Path $dir 'publico'
 if (Test-Path $pub) { Remove-Item $pub -Recurse -Force }
 New-Item -ItemType Directory (Join-Path $pub 'f') -Force | Out-Null
 New-Item -ItemType Directory (Join-Path $pub $Evento) -Force | Out-Null
+New-Item -ItemType Directory (Join-Path $pub 'p') -Force | Out-Null
 $propios = [ordered]@{}   # ruta relativa -> archivo de origen
 foreach ($c in $Carpetas) {
     $base = Join-Path $Instancia $c
@@ -71,17 +74,32 @@ if (Test-Path $extras) {
 
 $lista = New-Object System.Collections.ArrayList
 foreach ($c in $cdn) { [void]$lista.Add([ordered]@{ path = $c.path; size = [int64]$c.size; hash = $c.hash; url = $c.url }) }
+function Partir($origen, $sha, $tam) {
+    $buf = New-Object byte[] ($PedazoMB * 1MB)
+    $in = [IO.File]::OpenRead($origen); $i = 0
+    try {
+        while (($leidos = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+            $out = [IO.File]::Create((Join-Path $pub "p\$sha.$i"))
+            $out.Write($buf, 0, $leidos); $out.Close(); $i++
+        }
+    } finally { $in.Close() }
+    [IO.File]::WriteAllText((Join-Path $pub "p\$sha.json"), "{`"size`":$tam,`"parts`":$i}")
+}
 $grandes = @(); $n = 0
 foreach ($rel in $propios.Keys) {
     $f = Get-Item -LiteralPath $propios[$rel]
-    if ($f.Length -gt $LimiteMB * 1MB) { $grandes += "$rel ($([math]::Round($f.Length/1MB,1)) MB)"; continue }
     $sha = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA1).Hash.ToLower()
+    if ($f.Length -gt $LimiteMB * 1MB) {
+        if (-not (Test-Path (Join-Path $pub "p\$sha.json"))) { Partir $f.FullName $sha $f.Length }
+        [void]$lista.Add([ordered]@{ path = $rel; size = [int64]$f.Length; hash = $sha; url = "$Worker/grande/$sha" })
+        $grandes += "$rel ($([math]::Round($f.Length/1MB,1)) MB)"; $n++; continue
+    }
     $dest = Join-Path $pub "f\$sha"
     if (-not (Test-Path $dest)) { Copy-Item -LiteralPath $f.FullName $dest }
     [void]$lista.Add([ordered]@{ path = $rel; size = [int64]$f.Length; hash = $sha; url = "__BASE__/f/$sha" })
     $n++; if ($n % 500 -eq 0) { Write-Host "  $n archivos..." }
 }
-if ($grandes.Count) { $grandes | ForEach-Object { Write-Host "  X $_" -ForegroundColor Red }; Salir "Estos archivos pasan de $LimiteMB MB (límite de Cloudflare). Mándale la lista a Claude." }
+if ($grandes.Count) { Write-Host "  Partidos en pedazos (los une el worker):"; $grandes | ForEach-Object { Write-Host "    - $_" } }
 Write-Host "  $n archivos propios + $($cdn.Count) descargas directas" -ForegroundColor Green
 
 # 3) Proyecto de Cloudflare Pages y su dirección
@@ -114,8 +132,21 @@ if ($nuevo -ne $txt) {
 }
 Push-Location $wk
 npx --yes wrangler kv key delete --binding DATOS "doc:instancias" --remote 2>&1 | Out-Null
-npx --yes wrangler deploy
+npx --yes wrangler deploy --var "ARCHIVOS_URL:$Base"
+if ($LASTEXITCODE -ne 0) { Pop-Location; Salir "Falló la publicación del worker." }
 Pop-Location
+
+# 6) Comprobar los archivos grandes ya unidos
+if ($grandes.Count) {
+    Paso "Comprobando los archivos grandes"
+    Start-Sleep 5
+    foreach ($e in $lista) {
+        if ($e.url -notlike "$Worker/grande/*") { continue }
+        try { $r = Invoke-WebRequest $e.url -Method Head -UseBasicParsing -TimeoutSec 60 } catch { $r = $null }
+        if ($r -and [int64]$r.Headers['Content-Length'] -eq $e.size) { Write-Host "  OK $($e.path)" -ForegroundColor Green }
+        else { Write-Host "  X $($e.path)  (puede tardar un minuto en estar listo; si sigue fallando, avísale a Claude)" -ForegroundColor Yellow }
+    }
+}
 
 Paso "LISTO"
 Write-Host "  Lista de archivos: $UrlLista" -ForegroundColor Green
