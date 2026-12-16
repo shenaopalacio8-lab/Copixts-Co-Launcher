@@ -6,44 +6,70 @@
 <title>Panel del launcher · Copixts Co.</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
-  :root { --bg:#0a0a0c; --panel:#141418; --line:#26262d; --text:#f2f2f2; --muted:#9a9aa3; --ok:#3ccf7a; --bad:#ff5a5a; }
-  * { box-sizing: border-box; }
+  :root { --bg:#0a0a0c; --panel:#141418; --line:#26262d; --text:#f2f2f2; --muted:#9a9aa3; --ok:#3ccf7a; --bad:#ff5a5a; --warn:#f5c04a; }
+  * { box-sizing: border-box; min-width:0; }
   body { margin:0; background: radial-gradient(circle at 50% -10%, #1d1d24, var(--bg) 60%); color:var(--text); font-family:Montserrat, system-ui, sans-serif; min-height:100vh; }
-  header { display:flex; align-items:center; gap:14px; padding:22px 28px; border-bottom:1px solid var(--line); }
-  header .brand { font-weight:800; letter-spacing:2px; font-size:1.2rem; text-shadow:0 0 18px rgba(255,255,255,.25); }
+  header { display:flex; align-items:center; gap:14px; padding:18px 24px; border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(10,10,12,.9); backdrop-filter:blur(10px); z-index:3; }
+  header .brand { font-weight:800; letter-spacing:2px; font-size:1.1rem; text-shadow:0 0 18px rgba(255,255,255,.25); }
   header .brand small { font-weight:400; opacity:.7; letter-spacing:1px; }
   header .sp { flex:1; }
-  main { max-width:900px; margin:0 auto; padding:28px 20px 80px; }
-  h2 { font-size:.85rem; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin:34px 0 12px; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding:12px 24px; border-bottom:1px solid var(--line); scrollbar-width:thin; }
+  .tabs button { border:1px solid var(--line); background:transparent; color:var(--muted); white-space:nowrap; }
+  .tabs button.on { color:var(--bg); background:var(--text); border-color:var(--text); }
+  main { max-width:980px; margin:0 auto; padding:24px 20px 80px; }
+  section[data-tab] { display:none; } section[data-tab].on { display:block; }
+  h2 { font-size:.85rem; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin:28px 0 12px; }
+  h2:first-child { margin-top:6px; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
-  input, textarea { width:100%; background:#0d0d10; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px; }
+  input, textarea, select { width:100%; background:#0d0d10; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit; font-size:16px; }
   textarea { min-height:110px; resize:vertical; }
+  textarea.code { font-family:ui-monospace, Consolas, monospace; font-size:13px; min-height:320px; }
   label { display:block; font-size:.75rem; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin:12px 0 6px; }
-  .row { display:flex; gap:12px; flex-wrap:wrap; }
-  .row > * { flex:1; min-width:180px; }
-  button { cursor:pointer; font:inherit; font-weight:700; letter-spacing:1px; text-transform:uppercase; font-size:.78rem; border-radius:8px; padding:10px 16px; border:2px solid var(--text); background:transparent; color:var(--text); }
+  .row { display:flex; gap:12px; flex-wrap:wrap; } .row > * { flex:1; min-width:180px; }
+  button { cursor:pointer; font:inherit; font-weight:700; letter-spacing:1px; text-transform:uppercase; font-size:.75rem; border-radius:8px; padding:10px 16px; border:2px solid var(--text); background:transparent; color:var(--text); min-height:40px; }
+  button:disabled { opacity:.35; cursor:default; }
   button.primary { background:var(--text); color:var(--bg); box-shadow:0 0 22px rgba(255,255,255,.2); }
   button.danger { border-color:var(--bad); color:var(--bad); }
-  button.small { padding:6px 10px; font-size:.7rem; }
+  button.small { padding:6px 10px; font-size:.68rem; min-height:32px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   .tools { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap; }
-  .estado { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-  .pill { display:inline-flex; align-items:center; gap:10px; padding:10px 16px; border-radius:999px; font-weight:800; letter-spacing:1px; font-size:.9rem; }
-  .pill::before { content:""; width:12px; height:12px; border-radius:50%; background:currentColor; box-shadow:0 0 12px currentColor; }
-  .pill.on { color:var(--ok); background:rgba(60,207,122,.12); }
-  .pill.off { color:var(--bad); background:rgba(255,90,90,.12); }
-  .botones { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
-  .botones button { flex:1; min-width:200px; min-height:52px; font-size:.85rem; }
-  .botones button.activo { background:var(--text); color:var(--bg); box-shadow:0 0 22px rgba(255,255,255,.2); }
-  .botones button.activo.bad { background:var(--bad); border-color:var(--bad); color:#fff; box-shadow:0 0 22px rgba(255,90,90,.35); }
-  .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:12px 20px; border-radius:10px; font-weight:700; display:none; }
+  .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); padding:12px 20px; border-radius:10px; font-weight:700; display:none; z-index:9; max-width:90vw; }
   .toast.bad { background:var(--bad); color:#fff; }
-  .login { max-width:380px; margin:12vh auto; text-align:center; }
+  .login { max-width:380px; margin:12vh auto; text-align:center; padding:0 16px; }
   .login .brand { font-weight:800; font-size:1.6rem; letter-spacing:3px; margin-bottom:6px; text-shadow:0 0 22px rgba(255,255,255,.3); }
   .muted { color:var(--muted); font-size:.85rem; }
   .preview { background:#0d0d10; border:1px dashed var(--line); border-radius:10px; padding:14px; margin-top:10px; }
   .preview .t { font-weight:800; text-decoration:underline; }
   .preview .d { float:right; color:var(--muted); font-size:.8rem; }
   .preview p { margin:8px 0 0; color:#d8d8dc; white-space:pre-wrap; }
+  .pill { display:inline-flex; align-items:center; gap:10px; padding:8px 14px; border-radius:999px; font-weight:800; letter-spacing:1px; font-size:.8rem; }
+  .pill::before { content:""; width:10px; height:10px; border-radius:50%; background:currentColor; box-shadow:0 0 12px currentColor; }
+  .pill.on { color:var(--ok); background:rgba(60,207,122,.12); } .pill.off { color:var(--bad); background:rgba(255,90,90,.12); } .pill.wait { color:var(--warn); background:rgba(245,192,74,.12); }
+  .botones { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .botones button { flex:1; min-width:200px; min-height:52px; font-size:.8rem; }
+  .botones button.activo { background:var(--text); color:var(--bg); box-shadow:0 0 22px rgba(255,255,255,.2); }
+  .botones button.activo.bad { background:var(--bad); border-color:var(--bad); color:#fff; box-shadow:0 0 22px rgba(255,90,90,.35); }
+  .big { font-size:2rem; font-weight:800; line-height:1.1; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin-top:12px; font-size:.9rem; }
+  .kv span:nth-child(odd) { color:var(--muted); }
+  .players { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .players span { display:inline-flex; align-items:center; gap:8px; background:#0d0d10; border:1px solid var(--line); border-radius:8px; padding:4px 10px 4px 4px; font-size:.85rem; }
+  .players img { width:24px; height:24px; border-radius:4px; image-rendering:pixelated; }
+  .links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px; }
+  .links a { display:block; padding:12px 14px; border:1px solid var(--line); border-radius:10px; text-decoration:none; color:var(--text); background:#0d0d10; }
+  .links a small { display:block; color:var(--muted); margin-top:2px; }
+  .links a:hover { border-color:#555; }
+  .skins { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .skin { text-align:center; padding:12px; }
+  .skin canvas { width:64px; height:128px; image-rendering:pixelated; display:block; margin:0 auto 8px; }
+  .skin b { display:block; font-size:.9rem; margin-bottom:8px; word-break:break-all; }
+  .chk { display:flex; align-items:center; gap:10px; margin-top:14px; }
+  .chk input { width:20px; height:20px; accent-color:#fff; }
+  .opcion { display:flex; gap:12px; align-items:flex-start; padding:14px; border:1px solid var(--line); border-radius:10px; margin-top:10px; cursor:pointer; }
+  .opcion input { width:20px; height:20px; accent-color:#fff; margin-top:2px; flex:none; }
+  .opcion b { display:block; } .opcion span { color:var(--muted); font-size:.85rem; }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -51,7 +77,7 @@
   <div class="brand">COPIXTS CO.</div>
   <div class="muted">Panel del launcher</div>
   <div class="card" style="margin-top:24px;text-align:left">
-    <label>Clave de administrador</label>
+    <label for="key">Clave de administrador</label>
     <input id="key" type="password" autocomplete="current-password" placeholder="Tu ADMIN_KEY">
     <div class="tools"><button class="primary" id="enter">Entrar</button></div>
   </div>
@@ -61,41 +87,163 @@
   <header>
     <div class="brand">COPIXTS CO. <small>· panel del launcher</small></div>
     <div class="sp"></div>
+    <span class="pill wait" id="pillTop">…</span>
     <button class="small" id="logout">Salir</button>
   </header>
+  <nav class="tabs" id="tabs">
+    <button data-go="resumen" class="on">Resumen</button>
+    <button data-go="mant">Mantenimiento</button>
+    <button data-go="noticias">Noticias</button>
+    <button data-go="servidor">Servidor del evento</button>
+    <button data-go="cuentas">Cuentas</button>
+    <button data-go="skins">Skins</button>
+    <button data-go="respaldo">Respaldo</button>
+  </nav>
   <main>
-    <h2>Mantenimiento</h2>
-    <div class="card">
-      <div class="estado"><span class="muted">Estado ahora:</span><span class="pill" id="pill">…</span></div>
-      <div class="botones">
-        <button id="abrir">Launcher abierto</button>
-        <button id="cerrar">En mantenimiento</button>
-      </div>
-      <div class="muted" style="margin-top:10px">Se guarda al pulsar. En mantenimiento, el launcher muestra el mensaje y se cierra solo; los jugadores pueden volver a entrar en cuanto lo abras.</div>
-      <label>Mensaje de mantenimiento</label>
-      <input id="maintMsg">
-      <div class="tools"><button id="saveConfig">Guardar mensaje</button></div>
-    </div>
 
-    <h2>Noticias</h2>
-    <div class="muted" style="margin-bottom:12px">La primera de la lista es la que aparece arriba en el launcher. Los jugadores ven los cambios al abrir el launcher.</div>
-    <div id="news"></div>
-    <div class="tools" style="justify-content:space-between">
-      <button id="add">+ Nueva noticia</button>
-      <button class="primary" id="saveNews">Publicar noticias</button>
-    </div>
+    <!-- RESUMEN -->
+    <section data-tab="resumen" class="on">
+      <div class="grid2">
+        <div class="card">
+          <h2>Servidor de Minecraft</h2>
+          <div class="row" style="align-items:center"><span class="pill wait" id="mcPill">Consultando…</span><button class="small" id="mcRefresh" style="flex:none">Actualizar</button></div>
+          <div class="big" id="mcPlayers" style="margin-top:14px">–</div>
+          <div class="muted">jugadores conectados</div>
+          <div class="kv" id="mcInfo"></div>
+          <div class="players" id="mcList"></div>
+          <div class="muted" style="margin-top:12px">Datos de mcsrvstat.us (se refresca cada minuto; puede tardar 1–2 min en mostrar cambios).</div>
+        </div>
+        <div class="card">
+          <h2>Launcher</h2>
+          <div class="big" id="lVer">–</div>
+          <div class="muted">última versión publicada</div>
+          <div class="kv" id="lInfo"></div>
+          <div class="tools" style="justify-content:flex-start"><button class="small" data-go="mant">Mantenimiento</button><button class="small" data-go="noticias">Noticias</button></div>
+        </div>
+      </div>
+      <h2>Enlaces útiles</h2>
+      <div class="links">
+        <a href="https://copixts-co.pages.dev" target="_blank" rel="noopener">Página de descarga<small>copixts-co.pages.dev</small></a>
+        <a href="https://github.com/shenaopalacio8-lab/Copixts-Co-Launcher/releases" target="_blank" rel="noopener">Versiones del launcher<small>GitHub · Releases</small></a>
+        <a href="https://github.com/shenaopalacio8-lab/Copixts-Co-Launcher/actions" target="_blank" rel="noopener">Compilaciones<small>GitHub · Actions</small></a>
+        <a href="https://github.com/shenaopalacio8-lab/Copixts-Co-Launcher" target="_blank" rel="noopener">Código del launcher<small>GitHub</small></a>
+        <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare<small>Worker, Pages y datos</small></a>
+        <a href="https://playit.gg/account/tunnels" target="_blank" rel="noopener">Túneles playit.gg<small>Juego y chat de voz</small></a>
+        <a href="https://copixts-archivos.pages.dev/biohazard/archivos.json" target="_blank" rel="noopener">Lista de archivos del modpack<small>copixts-archivos.pages.dev</small></a>
+        <a href="https://www.curseforge.com/minecraft/modpacks/biohazard-project-genesis" target="_blank" rel="noopener">Modpack Biohazard<small>CurseForge</small></a>
+        <a href="https://discord.gg/kaXSKQ5ZnJ" target="_blank" rel="noopener">Discord<small>COPIXTS_SERVER</small></a>
+      </div>
+    </section>
+
+    <!-- MANTENIMIENTO -->
+    <section data-tab="mant">
+      <h2>Mantenimiento</h2>
+      <div class="card">
+        <div class="row" style="align-items:center"><span class="muted" style="flex:none">Estado ahora:</span><span class="pill" id="pill" style="flex:none">…</span></div>
+        <div class="botones">
+          <button id="abrir">Launcher abierto</button>
+          <button id="cerrar">En mantenimiento</button>
+        </div>
+        <div class="muted" style="margin-top:10px">Se guarda al pulsar. En mantenimiento, el launcher muestra el mensaje y se cierra solo; los jugadores pueden volver a entrar en cuanto lo abras.</div>
+        <label for="maintMsg">Mensaje de mantenimiento</label>
+        <input id="maintMsg">
+        <div class="tools"><button id="saveMsg">Guardar mensaje</button></div>
+      </div>
+    </section>
+
+    <!-- NOTICIAS -->
+    <section data-tab="noticias">
+      <h2>Noticias</h2>
+      <div class="muted" style="margin-bottom:12px">La primera de la lista es la que aparece arriba en el launcher. Los jugadores ven los cambios al abrir el launcher.</div>
+      <div id="news"></div>
+      <div class="tools" style="justify-content:space-between">
+        <button id="add">+ Nueva noticia</button>
+        <button class="primary" id="saveNews">Publicar noticias</button>
+      </div>
+    </section>
+
+    <!-- SERVIDOR -->
+    <section data-tab="servidor">
+      <h2>Servidor del evento</h2>
+      <div class="card">
+        <div class="row">
+          <div><label for="iSel">Instancia</label><select id="iSel"></select></div>
+          <div><label for="iShow">Nombre que ven los jugadores</label><input id="iShow"></div>
+        </div>
+        <div class="row">
+          <div style="flex:2"><label for="iIp">Dirección (IP) del servidor</label><input id="iIp" placeholder="cried-alley.tun.ply.gg"></div>
+          <div><label for="iPort">Puerto</label><input id="iPort" type="number" min="1" max="65535"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="iAuto"> Al pulsar JUGAR, entrar directo al servidor</label>
+        <label class="chk"><input type="checkbox" id="iVerify"> Anti-trampas: borrar mods que no estén en la lista</label>
+        <div class="row">
+          <div><label for="iMc">Versión de Minecraft</label><input id="iMc" placeholder="1.20.1"></div>
+          <div><label for="iType">Loader</label><select id="iType"><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="fabric">Fabric</option><option value="quilt">Quilt</option><option value="none">Vanilla</option></select></div>
+          <div><label for="iLoader">Versión del loader</label><input id="iLoader" placeholder="1.20.1-47.4.0"></div>
+        </div>
+        <label for="iUrl">Lista de archivos del modpack (archivos.json)</label>
+        <input id="iUrl">
+        <div class="muted" style="margin-top:8px">La versión de Forge tiene que ser la MISMA que la del servidor (VERSION-FORGE.txt). La lista de archivos la escribe sola PUBLICAR-ARCHIVOS.bat.</div>
+        <div class="tools"><button class="primary" id="saveInst">Guardar</button></div>
+      </div>
+      <details class="card">
+        <summary style="cursor:pointer;font-weight:700">Avanzado: editar instancias.json completo</summary>
+        <div class="muted" style="margin-top:10px">Aquí están todas las instancias y la lista "ignored" (lo que el launcher no toca de la carpeta del jugador). Si el JSON tiene un error, no se guarda.</div>
+        <textarea class="code" id="iJson" spellcheck="false" style="margin-top:10px"></textarea>
+        <div class="tools"><button id="iJsonReload">Descartar cambios</button><button class="primary" id="iJsonSave">Guardar JSON</button></div>
+      </details>
+    </section>
+
+    <!-- CUENTAS -->
+    <section data-tab="cuentas">
+      <h2>Tipo de cuentas permitidas</h2>
+      <div class="card">
+        <label class="opcion"><input type="radio" name="online" value="both"><div><b>Premium y no premium</b><span>Los jugadores eligen: cuenta de Microsoft o solo un nombre.</span></div></label>
+        <label class="opcion"><input type="radio" name="online" value="true"><div><b>Solo premium</b><span>Únicamente cuentas de Microsoft con Minecraft comprado.</span></div></label>
+        <label class="opcion"><input type="radio" name="online" value="false"><div><b>Solo no premium</b><span>Solo nombre, sin cuenta de Microsoft.</span></div></label>
+        <div class="muted" style="margin-top:12px">El servidor sigue en online-mode=false; esto solo cambia la pantalla de inicio de sesión del launcher (se aplica al volver a abrirlo).</div>
+        <div class="tools"><button class="primary" id="saveOnline">Guardar</button></div>
+      </div>
+    </section>
+
+    <!-- SKINS -->
+    <section data-tab="skins">
+      <h2>Skins de jugadores no premium</h2>
+      <div class="row" style="align-items:center;margin-bottom:12px"><input id="skFilter" placeholder="Buscar por nombre"><button id="skReload" style="flex:none">Actualizar</button></div>
+      <div class="muted" id="skCount" style="margin-bottom:12px"></div>
+      <div class="skins" id="skList"></div>
+    </section>
+
+    <!-- RESPALDO -->
+    <section data-tab="respaldo">
+      <h2>Respaldo</h2>
+      <div class="card">
+        <b>Descargar respaldo</b>
+        <div class="muted" style="margin:6px 0 12px">Guarda en un archivo la configuración, las instancias y las noticias. Hazlo antes de cambios grandes.</div>
+        <button class="primary" id="bkDown">Descargar respaldo</button>
+      </div>
+      <div class="card">
+        <b>Restaurar un respaldo</b>
+        <div class="muted" style="margin:6px 0 12px">Reemplaza la configuración, las instancias y las noticias actuales por las del archivo. Las skins no se tocan.</div>
+        <input type="file" id="bkFile" accept=".json,application/json">
+        <div class="tools"><button class="danger" id="bkUp">Restaurar</button></div>
+      </div>
+    </section>
   </main>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
+{
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 let KEY = sessionStorage.getItem('copixts-key') || '';
-let news = [], config = {};
+let news = [], config = {}, inst = {};
+const REPO = 'shenaopalacio8-lab/Copixts-Co-Launcher';
 
 function toast(msg, bad) {
   const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.style.display = 'block';
-  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600);
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3000);
 }
 async function api(name, method = 'GET', body) {
   const res = await fetch('/api/' + name, { method, headers: { 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
@@ -103,10 +251,46 @@ async function api(name, method = 'GET', body) {
   if (!res.ok) throw new Error(data.error || ('Error ' + res.status));
   return data;
 }
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toLocalInput = iso => { const d = iso ? new Date(iso) : new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fmtDate = iso => { const d = new Date(iso); return `${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`; };
 
+/* ---------- pestañas ---------- */
+function go(tab) {
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
+  $$('section[data-tab]').forEach(s => s.classList.toggle('on', s.dataset.tab === tab));
+  if (tab === 'skins' && !$('#skList').dataset.loaded) loadSkins();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+
+/* ---------- mantenimiento ---------- */
+function pintarEstado() {
+  const m = !!config.maintenance;
+  for (const pill of [$('#pill'), $('#pillTop')]) { pill.textContent = m ? 'EN MANTENIMIENTO' : 'LAUNCHER ABIERTO'; pill.className = 'pill ' + (m ? 'off' : 'on'); }
+  $('#abrir').className = m ? '' : 'activo';
+  $('#cerrar').className = m ? 'activo bad' : '';
+  const v = config.online === 'both' ? 'both' : String(config.online);
+  $$('input[name=online]').forEach(r => r.checked = r.value === v);
+}
+async function guardarConfig(cambios, msg) {
+  const antes = { ...config };
+  Object.assign(config, cambios);
+  pintarEstado();
+  try { await api('config', 'PUT', config); toast(msg); }
+  catch (e) { config = antes; pintarEstado(); toast(e.message, true); }
+}
+$('#abrir').onclick = () => guardarConfig({ maintenance: false }, 'Launcher abierto: ya pueden entrar');
+$('#cerrar').onclick = () => guardarConfig({ maintenance: true, maintenance_message: $('#maintMsg').value }, 'Launcher en mantenimiento');
+$('#saveMsg').onclick = () => guardarConfig({ maintenance_message: $('#maintMsg').value }, 'Mensaje guardado');
+$('#saveOnline').onclick = () => {
+  const v = $('input[name=online]:checked')?.value;
+  if (!v) return toast('Elige una opción', true);
+  guardarConfig({ online: v === 'both' ? 'both' : v === 'true' }, 'Tipo de cuentas guardado');
+};
+
+/* ---------- noticias ---------- */
 function renderNews() {
   const box = $('#news'); box.innerHTML = '';
   if (!news.length) box.innerHTML = '<div class="card muted">No hay noticias. Pulsa "+ Nueva noticia".</div>';
@@ -144,47 +328,170 @@ function renderNews() {
     box.appendChild(el);
   });
 }
+$('#add').onclick = () => { news.unshift({ title: '', content: '', author: 'Copixts Co.', publish_date: new Date().toISOString() }); renderNews(); };
+$('#saveNews').onclick = async () => {
+  try { await api('noticias', 'PUT', news.filter(n => n.title.trim() || n.content.trim())); toast('Noticias publicadas'); }
+  catch (e) { toast(e.message, true); }
+};
 
+/* ---------- servidor del evento (instancias) ---------- */
+function renderInst() {
+  const names = Object.keys(inst), sel = $('#iSel'), prev = sel.value;
+  sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if (names.includes(prev)) sel.value = prev;
+  fillInst();
+  $('#iJson').value = JSON.stringify(inst, null, 4);
+}
+function fillInst() {
+  const i = inst[$('#iSel').value] || {};
+  const s = i.status || {}, l = i.loader || {};
+  $('#iShow').value = s.nameServer || '';
+  $('#iIp').value = s.ip || '';
+  $('#iPort').value = s.port || 25565;
+  $('#iAuto').checked = i.autoConnect !== false;
+  $('#iVerify').checked = !!i.verify;
+  $('#iMc').value = l.minecraft_version || '';
+  $('#iType').value = l.loader_type || 'forge';
+  $('#iLoader').value = l.loader_version || '';
+  $('#iUrl').value = i.url || '';
+}
+$('#iSel').onchange = fillInst;
+async function guardarInst(nuevo, msg) {
+  try { await api('instancias', 'PUT', nuevo); inst = nuevo; renderInst(); toast(msg); serverStatus(); }
+  catch (e) { toast(e.message, true); }
+}
+$('#saveInst').onclick = () => {
+  const name = $('#iSel').value; if (!name) return;
+  const port = parseInt($('#iPort').value, 10);
+  if (!$('#iIp').value.trim()) return toast('Falta la dirección del servidor', true);
+  if (!(port > 0 && port < 65536)) return toast('Puerto no válido', true);
+  const nuevo = structuredClone(inst), i = nuevo[name];
+  i.status = { ...(i.status || {}), nameServer: $('#iShow').value.trim() || name, ip: $('#iIp').value.trim(), port };
+  i.autoConnect = $('#iAuto').checked;
+  i.verify = $('#iVerify').checked;
+  i.loader = { ...(i.loader || {}), minecraft_version: $('#iMc').value.trim(), loader_type: $('#iType').value, loader_version: $('#iLoader').value.trim() };
+  i.url = $('#iUrl').value.trim() || null;
+  guardarInst(nuevo, 'Servidor del evento guardado');
+};
+$('#iJsonReload').onclick = () => { $('#iJson').value = JSON.stringify(inst, null, 4); toast('Cambios descartados'); };
+$('#iJsonSave').onclick = () => {
+  let nuevo;
+  try { nuevo = JSON.parse($('#iJson').value); } catch (e) { return toast('El JSON tiene un error: ' + e.message, true); }
+  guardarInst(nuevo, 'instancias.json guardado');
+};
+
+/* ---------- estado del servidor de Minecraft ---------- */
+let mcTimer;
+async function serverStatus() {
+  const i = Object.values(inst)[0]?.status;
+  clearTimeout(mcTimer); mcTimer = setTimeout(serverStatus, 60000);
+  if (!i?.ip) { $('#mcPill').textContent = 'Sin servidor configurado'; return; }
+  const host = i.port && i.port != 25565 ? `${i.ip}:${i.port}` : i.ip;
+  $('#mcPill').className = 'pill wait'; $('#mcPill').textContent = 'Consultando…';
+  try {
+    const r = await fetch('https://api.mcsrvstat.us/3/' + encodeURIComponent(host));
+    const d = await r.json();
+    const on = !!d.online;
+    $('#mcPill').className = 'pill ' + (on ? 'on' : 'off');
+    $('#mcPill').textContent = on ? 'EN LÍNEA' : 'APAGADO';
+    $('#mcPlayers').textContent = on ? `${d.players?.online ?? 0} / ${d.players?.max ?? '?'}` : '0';
+    const motd = (d.motd?.clean || []).join(' ');
+    $('#mcInfo').innerHTML = [['Dirección', host], ['Versión', on ? (d.version || '?') : '–'], ['MOTD', on ? motd : '–']]
+      .map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join('');
+    $('#mcList').innerHTML = (d.players?.list || []).map(p => `<span><img alt="" src="https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/24">${esc(p.name)}</span>`).join('');
+  } catch (e) {
+    $('#mcPill').className = 'pill wait'; $('#mcPill').textContent = 'No se pudo consultar';
+  }
+}
+$('#mcRefresh').onclick = serverStatus;
+
+async function launcherInfo() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+    const d = await r.json();
+    if (!d.tag_name) throw 0;
+    const total = (d.assets || []).filter(a => /\.(exe|dmg|AppImage)$/i.test(a.name)).reduce((s, a) => s + a.download_count, 0);
+    $('#lVer').textContent = d.tag_name;
+    $('#lInfo').innerHTML = [['Publicada', fmtDate(d.published_at)], ['Descargas de esta versión', total.toLocaleString('es')], ['Actualización', 'automática al abrir el launcher']]
+      .map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join('');
+  } catch { $('#lVer').textContent = '?'; $('#lInfo').innerHTML = '<span>GitHub</span><span>no respondió</span>'; }
+}
+
+/* ---------- skins ---------- */
+let skins = [];
+function drawSkin(canvas, img) {
+  const c = canvas.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 16, 32);
+  const legacy = img.height === 32;
+  const part = (sx, sy, w, h, dx, dy) => c.drawImage(img, sx, sy, w, h, dx, dy, w, h);
+  part(8, 8, 8, 8, 4, 0); part(40, 8, 8, 8, 4, 0);        // cabeza + capa
+  part(20, 20, 8, 12, 4, 8);                               // torso
+  part(44, 20, 4, 12, 0, 8);                               // brazo der
+  legacy ? part(44, 20, 4, 12, 12, 8) : part(36, 52, 4, 12, 12, 8); // brazo izq
+  part(4, 20, 4, 12, 4, 20);                               // pierna der
+  legacy ? part(4, 20, 4, 12, 8, 20) : part(20, 52, 4, 12, 8, 20);  // pierna izq
+}
+function renderSkins() {
+  const f = $('#skFilter').value.trim().toLowerCase();
+  const list = skins.filter(n => n.includes(f));
+  $('#skCount').textContent = `${skins.length} skin(s) subidas${f ? ` · ${list.length} coinciden` : ''}`;
+  $('#skList').innerHTML = list.length ? list.map(n => `<div class="card skin"><canvas width="16" height="32" data-n="${esc(n)}"></canvas><b>${esc(n)}</b><button class="small danger" data-del="${esc(n)}">Borrar</button></div>`).join('') : '<div class="muted">No hay skins.</div>';
+  $$('#skList canvas').forEach(cv => { const img = new Image(); img.onload = () => drawSkin(cv, img); img.src = `/skins/${encodeURIComponent(cv.dataset.n)}.png?${Date.now()}`; });
+}
+async function loadSkins() {
+  try { skins = await api('skins'); $('#skList').dataset.loaded = '1'; renderSkins(); }
+  catch (e) { toast(e.message, true); }
+}
+$('#skReload').onclick = loadSkins;
+$('#skFilter').oninput = renderSkins;
+$('#skList').onclick = async e => {
+  const n = e.target.dataset.del; if (!n) return;
+  if (!confirm(`¿Borrar la skin de ${n}? Volverá a la skin por defecto.`)) return;
+  try {
+    const r = await fetch(`/skins/${encodeURIComponent(n)}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + KEY } });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'No se pudo borrar');
+    skins = skins.filter(x => x !== n); renderSkins(); toast('Skin borrada');
+  } catch (err) { toast(err.message, true); }
+};
+
+/* ---------- respaldo ---------- */
+$('#bkDown').onclick = async () => {
+  try {
+    const d = await api('respaldo');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }));
+    a.download = `respaldo-launcher-${toLocalInput().slice(0, 10)}.json`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Respaldo descargado');
+  } catch (e) { toast(e.message, true); }
+};
+$('#bkUp').onclick = async () => {
+  const f = $('#bkFile').files[0]; if (!f) return toast('Elige el archivo de respaldo', true);
+  let d; try { d = JSON.parse(await f.text()); } catch { return toast('Ese archivo no es un respaldo válido', true); }
+  if (!d.config && !d.instancias && !d.noticias) return toast('Ese archivo no es un respaldo del launcher', true);
+  if (!confirm('¿Reemplazar la configuración, instancias y noticias actuales por las del respaldo?')) return;
+  try { await api('respaldo', 'PUT', { config: d.config, instancias: d.instancias, noticias: d.noticias }); toast('Respaldo restaurado'); load(); }
+  catch (e) { toast(e.message, true); }
+};
+
+/* ---------- inicio ---------- */
 async function load() {
   try {
-    [config, news] = await Promise.all([api('config'), api('noticias')]);
-    pintarEstado();
+    [config, news, inst] = await Promise.all([api('config'), api('noticias'), api('instancias')]);
     $('#maintMsg').value = (config.maintenance_message || '').replace(/<br>/g, ' ');
-    renderNews();
+    pintarEstado(); renderNews(); renderInst();
     $('#login').style.display = 'none'; $('#app').style.display = 'block';
+    serverStatus(); launcherInfo();
   } catch (e) {
     sessionStorage.removeItem('copixts-key'); KEY = '';
     $('#login').style.display = 'block'; $('#app').style.display = 'none';
     if (e.message) toast(e.message, true);
   }
 }
-
 $('#enter').onclick = () => { KEY = $('#key').value.trim(); sessionStorage.setItem('copixts-key', KEY); load(); };
 $('#key').addEventListener('keydown', e => { if (e.key === 'Enter') $('#enter').click(); });
 $('#logout').onclick = () => { sessionStorage.removeItem('copixts-key'); location.reload(); };
-$('#add').onclick = () => { news.unshift({ title: '', content: '', author: 'Copixts Co.', publish_date: new Date().toISOString() }); renderNews(); };
-$('#saveNews').onclick = async () => {
-  try { await api('noticias', 'PUT', news.filter(n => n.title.trim() || n.content.trim())); toast('Noticias publicadas'); }
-  catch (e) { toast(e.message, true); }
-};
-function pintarEstado() {
-  const m = !!config.maintenance, pill = $('#pill');
-  pill.textContent = m ? 'EN MANTENIMIENTO' : 'ABIERTO';
-  pill.className = 'pill ' + (m ? 'off' : 'on');
-  $('#abrir').className = m ? '' : 'activo';
-  $('#cerrar').className = m ? 'activo bad' : '';
-}
-async function guardarConfig(cambios, msg) {
-  const antes = { ...config };
-  Object.assign(config, cambios, { maintenance_message: $('#maintMsg').value });
-  pintarEstado();
-  try { await api('config', 'PUT', config); toast(msg); }
-  catch (e) { config = antes; pintarEstado(); toast(e.message, true); }
-}
-$('#abrir').onclick = () => guardarConfig({ maintenance: false }, 'Launcher abierto: ya pueden entrar');
-$('#cerrar').onclick = () => guardarConfig({ maintenance: true }, 'Launcher en mantenimiento');
-$('#saveConfig').onclick = () => guardarConfig({}, 'Mensaje guardado');
 if (KEY) load();
+}
 </script>
 </body>
 </html>

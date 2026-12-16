@@ -1,7 +1,7 @@
 {
     "name": "copixts-co-launcher",
     "preductname": "Copixts Co Launcher",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Launcher de Minecraft para los eventos de Copixts Co. (basado en Selvania Launcher de Luuxis)",
     "main": "src/app.js",
     "author": {

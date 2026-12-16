@@ -89,39 +89,96 @@ async function headplayer(account) {
     if (profile) profile.style.backgroundImage = head ? `url(${head})` : '';
 }
 
+// Estado del servidor en la barra de arriba: se vuelve a medir cada 5 s (ping y jugadores en vivo)
+let statusOpt = null, statusTimer = null, statusBusy = false;
+const srvCache = new Map();
+
 async function setStatus(opt) {
-    let nameServerElement = document.querySelector('.server-status-name')
-    let statusServerElement = document.querySelector('.server-status-text')
-    let playersOnline = document.querySelector('.status-player-count .player-count')
+    statusOpt = opt || null;
+    clearInterval(statusTimer);
+    await refreshStatus();
+    if (statusOpt) statusTimer = setInterval(() => { if (!document.hidden) refreshStatus(); }, 5000);
+}
 
-    if (!opt) {
-        statusServerElement.classList.add('red')
-        statusServerElement.innerHTML = `Cerrado - 0 ms`
-        document.querySelector('.status-player-count').classList.add('red')
-        playersOnline.innerHTML = '0'
-        return
-    }
-
-    let { ip, port, nameServer } = opt
-    nameServerElement.innerHTML = nameServer
-    // Copixts Co.: direcciones sin puerto (playit, dominios) usan un registro SRV
+async function resolveAddress(ip, port) {
+    // Copixts Co.: direcciones sin puerto (playit, dominios) usan un registro SRV (se guarda 5 min)
+    const c = srvCache.get(ip);
+    if (c && Date.now() - c.t < 300000) return c.v ?? { ip, port };
+    let v = null;
     try {
         const srv = await require('dns').promises.resolveSrv(`_minecraft._tcp.${ip}`);
-        if (srv && srv[0]) { ip = srv[0].name; port = srv[0].port; }
+        if (srv && srv[0]) v = { ip: srv[0].name, port: srv[0].port };
     } catch (e) { /* sin SRV: se usa el puerto configurado */ }
-    let status = new Status(ip, port);
-    let statusServer = await status.getStatus().then(res => res).catch(err => err);
+    srvCache.set(ip, { t: Date.now(), v });
+    return v ?? { ip, port };
+}
 
-    if (!statusServer.error) {
-        statusServerElement.classList.remove('red')
-        document.querySelector('.status-player-count').classList.remove('red')
-        statusServerElement.innerHTML = `En línea - ${statusServer.ms ? statusServer.ms : 0} ms`
-        playersOnline.innerHTML = statusServer.playersConnect ? statusServer.playersConnect : '0'
-    } else {
-        statusServerElement.classList.add('red')
-        statusServerElement.innerHTML = `Cerrado - 0 ms`
-        document.querySelector('.status-player-count').classList.add('red')
-        playersOnline.innerHTML = '0'
+
+// Ping real estilo Minecraft: pide el estado y luego mide un paquete ping/pong de ida y vuelta.
+// (El "ms" de minecraft-java-core incluye el tiempo de enviar la lista de ~500 mods y sale inflado.)
+function mcPing(host, port, timeout = 5000) {
+    const net = require('net');
+    const varint = n => { const b = []; n >>>= 0; do { let x = n & 0x7f; n >>>= 7; if (n) x |= 0x80; b.push(x); } while (n); return Buffer.from(b); };
+    const packet = (id, ...parts) => { const body = Buffer.concat([varint(id), ...parts]); return Buffer.concat([varint(body.length), body]); };
+    const readVarint = (buf, off) => { let n = 0, s = 0, b; do { if (off >= buf.length) return null; b = buf[off++]; n |= (b & 0x7f) << s; s += 7; } while (b & 0x80 && s < 35); return [n, off]; };
+    return new Promise((resolve, reject) => {
+        let data = Buffer.alloc(0), info = null, t0 = 0, done = false;
+        const end = (err, val) => { if (done) return; done = true; sock.destroy(); err ? reject(err) : resolve(val); };
+        const sock = net.connect({ host, port }, () => {
+            const h = Buffer.from(host, 'utf8'), p = Buffer.alloc(2); p.writeUInt16BE(port);
+            sock.write(packet(0, varint(763), varint(h.length), h, p, varint(1)));
+            sock.write(packet(0));
+        });
+        sock.setTimeout(timeout, () => end(new Error('timeout')));
+        sock.on('error', e => end(e));
+        sock.on('data', chunk => {
+            data = Buffer.concat([data, chunk]);
+            for (;;) {
+                const L = readVarint(data, 0); if (!L) return;
+                const [len, off] = L; if (data.length < off + len) return;
+                const pkt = data.subarray(off, off + len); data = data.subarray(off + len);
+                const I = readVarint(pkt, 0); if (!I) return end(new Error('paquete raro'));
+                const [id, o2] = I;
+                if (id === 0 && !info) {
+                    const S = readVarint(pkt, o2);
+                    try { const j = JSON.parse(pkt.subarray(S[1], S[1] + S[0]).toString('utf8')); info = { players: j.players?.online ?? 0, max: j.players?.max ?? 0 }; }
+                    catch (e) { return end(e); }
+                    const payload = Buffer.alloc(8); payload.writeBigInt64BE(BigInt(Date.now()));
+                    t0 = performance.now(); sock.write(packet(1, payload));
+                } else if (id === 1 && info) {
+                    return end(null, { ...info, ms: Math.round(performance.now() - t0) });
+                }
+            }
+        });
+    });
+}
+
+function paintStatus(online, ms, players) {
+    let statusServerElement = document.querySelector('.server-status-text')
+    let playersBox = document.querySelector('.status-player-count')
+    let playersOnline = document.querySelector('.status-player-count .player-count')
+    if (!statusServerElement || !playersBox || !playersOnline) return
+    statusServerElement.classList.toggle('red', !online)
+    playersBox.classList.toggle('red', !online)
+    statusServerElement.innerHTML = online ? `En línea - ${ms} ms` : `Cerrado - 0 ms`
+    playersOnline.innerHTML = online ? String(players) : '0'
+}
+
+async function refreshStatus() {
+    if (statusBusy) return;
+    const opt = statusOpt;
+    if (!opt) return paintStatus(false);
+    statusBusy = true;
+    try {
+        let nameServerElement = document.querySelector('.server-status-name')
+        if (nameServerElement) nameServerElement.innerHTML = opt.nameServer
+        const { ip, port } = await resolveAddress(opt.ip, opt.port);
+        const r = await mcPing(ip, port).catch(() => null);
+        if (opt !== statusOpt) return; // cambió de instancia mientras se medía
+        if (r) paintStatus(true, r.ms, r.players);
+        else paintStatus(false);
+    } finally {
+        statusBusy = false;
     }
 }
 

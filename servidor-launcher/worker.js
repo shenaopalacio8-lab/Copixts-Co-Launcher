@@ -8,6 +8,8 @@
  *  Panel de administración:
  *    GET  /admin                       página para editar noticias y mantenimiento
  *    GET/PUT /api/<config|instancias|noticias>   (requiere ADMIN_KEY)
+ *    GET  /api/skins                   lista de skins subidas (requiere ADMIN_KEY)
+ *    GET/PUT /api/respaldo             todo junto (config, instancias, noticias) para respaldar o restaurar
  *    GET  /grande/<sha1>               archivo de más de 25 MB: une sus pedazos guardados en Cloudflare Pages
  *  Skins de jugadores no premium:
  *    GET  /skins/<nombre>.png | .json
@@ -52,6 +54,12 @@ function validDoc(name, doc) {
         return null;
     }
     if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) return 'Formato no válido.';
+    if (name === 'instancias') {
+        for (const [k, v] of Object.entries(doc)) {
+            if (typeof v !== 'object' || !v) return `La instancia ${k} no es válida.`;
+            if (!v.loader?.minecraft_version || !v.loader?.loader_type) return `A la instancia ${k} le falta la versión de Minecraft o el tipo de loader.`;
+        }
+    }
     return null;
 }
 
@@ -140,6 +148,36 @@ export default {
 
         const pub = path.match(/^\/launcher\/(config|instancias|noticias)\.json$/);
         if (pub && request.method === 'GET') return json(await readDoc(env, pub[1], url.origin));
+
+        if (path === '/api/skins' || path === '/api/respaldo') {
+            if (!(await isAdmin(request, env))) return json({ error: 'Clave incorrecta' }, 401);
+            if (path === '/api/skins' && request.method === 'GET') {
+                const out = []; let cursor;
+                do {
+                    const r = await env.DATOS.list({ prefix: 'meta:', cursor });
+                    for (const k of r.keys) out.push(k.name.slice(5));
+                    cursor = r.list_complete ? null : r.cursor;
+                } while (cursor && out.length < 1000);
+                return json(out.sort());
+            }
+            if (path === '/api/respaldo' && request.method === 'GET') {
+                const o = {};
+                for (const n of ['config', 'instancias', 'noticias']) o[n] = await readDoc(env, n, url.origin);
+                return json({ fecha: new Date().toISOString(), ...o });
+            }
+            if (path === '/api/respaldo' && request.method === 'PUT') {
+                let doc;
+                try { doc = await request.json(); } catch { return json({ error: 'JSON no válido' }, 400); }
+                for (const n of ['config', 'instancias', 'noticias']) {
+                    if (doc[n] === undefined) continue;
+                    const bad = validDoc(n, doc[n]);
+                    if (bad) return json({ error: `${n}: ${bad}` }, 400);
+                }
+                for (const n of ['config', 'instancias', 'noticias']) if (doc[n] !== undefined) await env.DATOS.put(`doc:${n}`, JSON.stringify(doc[n]));
+                return json({ ok: true });
+            }
+            return json({ error: 'Método no permitido' }, 405);
+        }
 
         const api = path.match(/^\/api\/(config|instancias|noticias)$/);
         if (api) {
