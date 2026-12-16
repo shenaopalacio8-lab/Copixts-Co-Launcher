@@ -1,0 +1,18 @@
+{
+  "enable": true,
+  "loadlist": [
+    {
+      "name": "CopixtsCo",
+      "type": "Legacy",
+      "checkPNG": false,
+      "skin": "https://copixts-launcher.shenaopalacio8.workers.dev/skins/{USERNAME}.png",
+      "model": "auto"
+    },
+    {
+      "name": "Mojang",
+      "type": "MojangAPI",
+      "apiRoot": "https://api.mojang.com/",
+      "sessionRoot": "https://sessionserver.mojang.com/"
+    }
+  ]
+}

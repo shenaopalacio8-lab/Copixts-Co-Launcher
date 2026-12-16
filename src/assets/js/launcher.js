@@ -102,7 +102,7 @@ class Launcher {
                     java_path: null,
                     java_memory: {
                         min: 2,
-                        max: 6
+                        max: os.totalmem() >= 12 * 1024 ** 3 ? 8 : 6
                     }
                 },
                 game_config: {
@@ -119,6 +119,11 @@ class Launcher {
                     intelEnabledMac: true
                 }
             })
+        } else if (!configClient.ram_biohazard && configClient.java_config?.java_memory) {
+            // Biohazard pide 8 GB: sube la RAM una sola vez a quien tenga 6 GB o menos (si su PC lo aguanta)
+            if (configClient.java_config.java_memory.max < 8 && os.totalmem() >= 12 * 1024 ** 3) configClient.java_config.java_memory.max = 8;
+            configClient.ram_biohazard = true;
+            await this.db.updateData('configClient', configClient);
         }
     }
 

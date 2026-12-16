@@ -1,0 +1,2984 @@
+{
+ "quitados": [
+  "e4mc-forge-6.2.1.jar",
+  "BHMenu-Forge-1.20.1-2.4.4.jar"
+ ],
+ "archivos": [
+  {
+   "path": "mods/cleanview-1.20.1-v1.jar",
+   "size": 11011,
+   "hash": "77dc8aa112b1610a5c127bb91aeaca52e82a84ef",
+   "url": "https://edge.forgecdn.net/files/4592/948/cleanview-1.20.1-v1.jar"
+  },
+  {
+   "path": "mods/nanny-1.0.6.jar",
+   "size": 4260,
+   "hash": "5068781fe88867337611a12058fc9bef73245ff1",
+   "url": "https://edge.forgecdn.net/files/6671/993/nanny-1.0.6.jar"
+  },
+  {
+   "path": "mods/YungsBetterMineshafts-1.20-Forge-4.0.4.jar",
+   "size": 492998,
+   "hash": "e2cbc574807a994bb9610184eb4bbfe29a6c0774",
+   "url": "https://edge.forgecdn.net/files/4769/63/YungsBetterMineshafts-1.20-Forge-4.0.4.jar"
+  },
+  {
+   "path": "mods/corpsecurioscompat-1.20.1-Forge-3.1.3.jar",
+   "size": 23655,
+   "hash": "3b36538ca8c6cc16982788c8e058cb726357a90c",
+   "url": "https://edge.forgecdn.net/files/7088/113/corpsecurioscompat-1.20.1-Forge-3.1.3.jar"
+  },
+  {
+   "path": "mods/NekosEnchantedBooks-1.19.3-2.0.3.jar",
+   "size": 418925,
+   "hash": "9b7494151519256774e893ca7ac5bffaa17f05b9",
+   "url": "https://edge.forgecdn.net/files/6180/647/NekosEnchantedBooks-1.19.3-2.0.3.jar"
+  },
+  {
+   "path": "mods/takesapillage-1.0.3-1.20.1.jar",
+   "size": 3758273,
+   "hash": "058d29fcadbd5fa1fb6d92e50788329398f9467d",
+   "url": "https://edge.forgecdn.net/files/4981/343/takesapillage-1.0.3-1.20.1.jar"
+  },
+  {
+   "path": "mods/Zeta-1.0-30.jar",
+   "size": 1006574,
+   "hash": "1e87aae038570b8f5864bcdd6ae6dabb30162f2d",
+   "url": "https://edge.forgecdn.net/files/6432/578/Zeta-1.0-30.jar"
+  },
+  {
+   "path": "mods/sleeprework-FORGE-1.20.1-1.1.0.jar",
+   "size": 63905,
+   "hash": "53bf1bfd0d0fd8bd56d5cbbc1181bdbd7924703b",
+   "url": "https://edge.forgecdn.net/files/4657/938/sleeprework-FORGE-1.20.1-1.1.0.jar"
+  },
+  {
+   "path": "mods/Bookshelf-Forge-1.20.1-20.2.13.jar",
+   "size": 343962,
+   "hash": "c53d9eb5ce9e8ef0f2ea9b11e478d84ce958c3e5",
+   "url": "https://edge.forgecdn.net/files/5423/987/Bookshelf-Forge-1.20.1-20.2.13.jar"
+  },
+  {
+   "path": "mods/dynamicvillage-v0.4-1.20.1.jar",
+   "size": 202805,
+   "hash": "50286eccc1f5ace423fe3e334f2f33cd73892101",
+   "url": "https://edge.forgecdn.net/files/5565/479/dynamicvillage-v0.4-1.20.1.jar"
+  },
+  {
+   "path": "mods/deuf-1.20.1-1.3.jar",
+   "size": 13643,
+   "hash": "4f96406c6257d46f579a97223e30dd5e93359cfc",
+   "url": "https://edge.forgecdn.net/files/4598/640/deuf-1.20.1-1.3.jar"
+  },
+  {
+   "path": "mods/otyacraftengine-forge-mc1.20-3.7.0-alpha.2.jar",
+   "size": 655951,
+   "hash": "4c129437845f8d808ee56663fb7413dfed2f8daf",
+   "url": "https://edge.forgecdn.net/files/4619/771/otyacraftengine-forge-mc1.20-3.7.0-alpha.2.jar"
+  },
+  {
+   "path": "mods/Revamped Shipwrecks 1.1.0.jar",
+   "size": 6935951,
+   "hash": "9cc0d86f14ebc88df141835930681b4a96aa7204",
+   "url": "https://edge.forgecdn.net/files/6025/489/Revamped%20Shipwrecks%201.1.0.jar"
+  },
+  {
+   "path": "mods/watut-forge-1.20.1-1.2.3.jar",
+   "size": 435496,
+   "hash": "d376debf1f96f37dbedf56919baeb7da2dcef9ab",
+   "url": "https://edge.forgecdn.net/files/6315/241/watut-forge-1.20.1-1.2.3.jar"
+  },
+  {
+   "path": "mods/glow_sticks-forge-1.20.1-7.3.0.jar",
+   "size": 330589,
+   "hash": "ded75f910b37c1a3c451903376dce8027f3e755a",
+   "url": "https://edge.forgecdn.net/files/7882/11/glow_sticks-forge-1.20.1-7.3.0.jar"
+  },
+  {
+   "path": "mods/Keerdm Zombie Apocalypse Essentials (TACZ) 1.42.jar",
+   "size": 258713,
+   "hash": "0bbdc50e6eee9991ac453767e0bb73796417939e",
+   "url": "https://edge.forgecdn.net/files/7740/113/Keerdm%20Zombie%20Apocalypse%20Essentials%20%28TACZ%29%201.42.jar"
+  },
+  {
+   "path": "mods/libIPN-forge-1.20-4.0.2.jar",
+   "size": 693301,
+   "hash": "3e7c7fcdc037a6ae3d9146e718d87fc83f88f6d5",
+   "url": "https://edge.forgecdn.net/files/5208/511/libIPN-forge-1.20-4.0.2.jar"
+  },
+  {
+   "path": "mods/otyacraftengine-forge-mc1.20.1-3.7.0-1.20.1.jar",
+   "size": 649724,
+   "hash": "f6706f04792ab7d144c009c2c89f6dc0ca72efb7",
+   "url": "https://edge.forgecdn.net/files/6604/909/otyacraftengine-forge-mc1.20.1-3.7.0-1.20.1.jar"
+  },
+  {
+   "path": "mods/betterlightning-1.1.0-1.20.1.jar",
+   "size": 816376,
+   "hash": "ce8025038e52588bd6f88a2a0daa76ba97699092",
+   "url": "https://edge.forgecdn.net/files/5856/85/betterlightning-1.1.0-1.20.1.jar"
+  },
+  {
+   "path": "mods/balm-forge-1.20.1-7.3.42.jar",
+   "size": 561670,
+   "hash": "d22394596e9f845c0a9a6e45575dbfbfec6b25d9",
+   "url": "https://edge.forgecdn.net/files/8545/415/balm-forge-1.20.1-7.3.42.jar"
+  },
+  {
+   "path": "mods/Enhanced-Celestials-forge-1.20.1-5.0.3.1.jar",
+   "size": 1624784,
+   "hash": "287315f7214d37b2b4a999c44f0a3867c6356578",
+   "url": "https://edge.forgecdn.net/files/6318/263/Enhanced-Celestials-forge-1.20.1-5.0.3.1.jar"
+  },
+  {
+   "path": "mods/LegendaryTooltips-1.20.1-forge-1.4.5.jar",
+   "size": 55258,
+   "hash": "7d83a56572d333ea352706872f565b8b8537085c",
+   "url": "https://edge.forgecdn.net/files/4662/781/LegendaryTooltips-1.20.1-forge-1.4.5.jar"
+  },
+  {
+   "path": "mods/bbs-1.20.1-0.1.3-forge.jar",
+   "size": 14852,
+   "hash": "972fdb8da6e1d29add810a6dcd90219dc3a5812d",
+   "url": "https://edge.forgecdn.net/files/4709/560/bbs-1.20.1-0.1.3-forge.jar"
+  },
+  {
+   "path": "mods/cfm_wap-1.20.1-forge-1.2.0.jar",
+   "size": 71368,
+   "hash": "89c78735e6555b7691caf9fd77a523ca67512421",
+   "url": "https://edge.forgecdn.net/files/7054/495/cfm_wap-1.20.1-forge-1.2.0.jar"
+  },
+  {
+   "path": "mods/Ribbits-1.20.1-Forge-3.0.5.jar",
+   "size": 2223589,
+   "hash": "5cc73d3399248300a188164406cd801cc4ae00b3",
+   "url": "https://edge.forgecdn.net/files/7354/928/Ribbits-1.20.1-Forge-3.0.5.jar"
+  },
+  {
+   "path": "mods/framework-forge-1.20.1-0.7.15.jar",
+   "size": 309560,
+   "hash": "0963ba5c19634030dbf1358b5c5f5fb341fede73",
+   "url": "https://edge.forgecdn.net/files/6531/428/framework-forge-1.20.1-0.7.15.jar"
+  },
+  {
+   "path": "mods/farmers-cutting-biomes-o-plenty-1.0.0.jar",
+   "size": 39658,
+   "hash": "8d56448bcdc617172b71fd87cf36a2253c2a0fc6",
+   "url": "https://edge.forgecdn.net/files/5577/823/farmers-cutting-biomes-o-plenty-1.0.0.jar"
+  },
+  {
+   "path": "mods/almanac-1.20.x-forge-1.0.2.jar",
+   "size": 15906,
+   "hash": "f0b711df59cd589b088e536ca4134c5e6e73fd58",
+   "url": "https://edge.forgecdn.net/files/5803/518/almanac-1.20.x-forge-1.0.2.jar"
+  },
+  {
+   "path": "mods/ruined_lighthouse-1.0.1-forge-1.20.1.jar",
+   "size": 52202,
+   "hash": "cc6e26e5c797aa9cd2a665ecb00a0625ec92e5a4",
+   "url": "https://edge.forgecdn.net/files/6471/94/ruined_lighthouse-1.0.1-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/particle_core-0.3.3+1.20.1+forge.jar",
+   "size": 773448,
+   "hash": "1da5744853d17979033d5ee3cd4251b8340ea7be",
+   "url": "https://edge.forgecdn.net/files/7581/36/particle_core-0.3.3%2B1.20.1%2Bforge.jar"
+  },
+  {
+   "path": "mods/visual_keybinder-1.20.1 - 0.1.12.jar",
+   "size": 258438,
+   "hash": "88a524a32d540e49438bab2b28d3f8188eac1fa3",
+   "url": "https://edge.forgecdn.net/files/7776/129/visual_keybinder-1.20.1%20-%200.1.12.jar"
+  },
+  {
+   "path": "mods/fishermens_trap-2.1.4.jar",
+   "size": 81928,
+   "hash": "f3a4cf1ff9f320c85900f8acf0f17629ed795dc6",
+   "url": "https://edge.forgecdn.net/files/5665/939/fishermens_trap-2.1.4.jar"
+  },
+  {
+   "path": "mods/Necronomicon-Forge-1.6.0+1.20.1.jar",
+   "size": 33251,
+   "hash": "2ad4ffa0fb087e4467c6f7496d456fc1ac949ebf",
+   "url": "https://edge.forgecdn.net/files/5772/681/Necronomicon-Forge-1.6.0%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/YungsApi-1.20-Forge-4.0.6.jar",
+   "size": 370524,
+   "hash": "af584b690f5646c6032002b58abc4591beed3833",
+   "url": "https://edge.forgecdn.net/files/5769/971/YungsApi-1.20-Forge-4.0.6.jar"
+  },
+  {
+   "path": "mods/multiplayerbosses-1.1.3.jar",
+   "size": 43426,
+   "hash": "f8705d1e9695a17c6b6c9f7294b49fa71476cec5",
+   "url": "https://edge.forgecdn.net/files/5945/996/multiplayerbosses-1.1.3.jar"
+  },
+  {
+   "path": "mods/DiagonalFences-v8.1.5-1.20.1-Forge.jar",
+   "size": 182476,
+   "hash": "3c3266729f531939a9aba47e28fe910875a78755",
+   "url": "https://edge.forgecdn.net/files/5918/173/DiagonalFences-v8.1.5-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/improvedmobs-1.20.1-1.13.7-forge.jar",
+   "size": 335652,
+   "hash": "88f2f837b5b218b8a4e04b09656568b90416af34",
+   "url": "https://edge.forgecdn.net/files/8282/565/improvedmobs-1.20.1-1.13.7-forge.jar"
+  },
+  {
+   "path": "mods/Prism-1.20.1-forge-1.0.5.jar",
+   "size": 52205,
+   "hash": "bcb4bbb1052f49ed4fe6e7d5d7f91f68d45c3fe3",
+   "url": "https://edge.forgecdn.net/files/4650/325/Prism-1.20.1-forge-1.0.5.jar"
+  },
+  {
+   "path": "mods/CraftTweaker-forge-1.20.1-14.0.59.jar",
+   "size": 3269064,
+   "hash": "1883e15dca2f3d2d36ab452f489b9c3534383684",
+   "url": "https://edge.forgecdn.net/files/6914/10/CraftTweaker-forge-1.20.1-14.0.59.jar"
+  },
+  {
+   "path": "mods/strayed-fates-forsaken-v1.1.3.2.jar",
+   "size": 2455372,
+   "hash": "87d40513a2b39ceb0a8654f9ff1a2d7d305f3eee",
+   "url": "https://edge.forgecdn.net/files/5755/569/strayed-fates-forsaken-v1.1.3.2.jar"
+  },
+  {
+   "path": "mods/createaddition-1.20.1-1.3.3.jar",
+   "size": 1577313,
+   "hash": "c7d464c451fdc2979bc29a67d7eec2a30858af12",
+   "url": "https://edge.forgecdn.net/files/7208/610/createaddition-1.20.1-1.3.3.jar"
+  },
+  {
+   "path": "mods/open-parties-and-claims-forge-1.20.1-0.28.1.jar",
+   "size": 1676573,
+   "hash": "0f7bd20ae44f6e6588da8a7d5bb573bdcedd0ee2",
+   "url": "https://edge.forgecdn.net/files/8472/285/open-parties-and-claims-forge-1.20.1-0.28.1.jar"
+  },
+  {
+   "path": "mods/bbb-forge-2.0pre3.jar",
+   "size": 1869465,
+   "hash": "b8237b73f17821e2c2f5c83faf28755bf83c989d",
+   "url": "https://edge.forgecdn.net/files/6803/575/bbb-forge-2.0pre3.jar"
+  },
+  {
+   "path": "mods/OnlyLooking-1.20.1-4.1.1.jar",
+   "size": 21501,
+   "hash": "eae62756728a8c8709d40e1a1cc40a014d803b4b",
+   "url": "https://edge.forgecdn.net/files/5456/516/OnlyLooking-1.20.1-4.1.1.jar"
+  },
+  {
+   "path": "mods/defaultoptions-forge-1.20.1-18.0.5.jar",
+   "size": 101393,
+   "hash": "dddab6a5ff092b4535e9fdfb01e1e011afb90e57",
+   "url": "https://edge.forgecdn.net/files/8286/304/defaultoptions-forge-1.20.1-18.0.5.jar"
+  },
+  {
+   "path": "mods/ShoulderSurfing-Forge-1.20.1-4.18.2.jar",
+   "size": 264836,
+   "hash": "2385592f8a4101edd6627ce2a75811368e5d6abd",
+   "url": "https://edge.forgecdn.net/files/7446/740/ShoulderSurfing-Forge-1.20.1-4.18.2.jar"
+  },
+  {
+   "path": "mods/item-filters-forge-2001.1.0-build.59.jar",
+   "size": 110191,
+   "hash": "55a7f032c59489eca96069a7841601de2ff97590",
+   "url": "https://edge.forgecdn.net/files/4838/266/item-filters-forge-2001.1.0-build.59.jar"
+  },
+  {
+   "path": "mods/CraftPresence-2.7.0+1.20.1-forge.jar",
+   "size": 2059525,
+   "hash": "e37dbe8efb670d3a9e079e095d59410658c7e3e9",
+   "url": "https://edge.forgecdn.net/files/7146/452/CraftPresence-2.7.0%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/golem_spawn_animation-1.1-forge-1.20.1.jar",
+   "size": 476701,
+   "hash": "a1d8e2177342ff51688aa7f0067c5a3bc03307e7",
+   "url": "https://edge.forgecdn.net/files/6695/436/golem_spawn_animation-1.1-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/displaydelight-1.4.0.jar",
+   "size": 1018387,
+   "hash": "06d5a5fcdc70d0a1b90017f5695dc65da16c370f",
+   "url": "https://edge.forgecdn.net/files/7176/651/displaydelight-1.4.0.jar"
+  },
+  {
+   "path": "mods/CutThrough-v8.0.2-1.20.1-Forge.jar",
+   "size": 57764,
+   "hash": "47b151e9a38fa6052671cc74bb21ffd7a8494d41",
+   "url": "https://edge.forgecdn.net/files/5137/980/CutThrough-v8.0.2-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/GeophilicReforged-v1.2.0.jar",
+   "size": 381424,
+   "hash": "412650ce355803e91d54ad8c44cdcf8857c09e2a",
+   "url": "https://edge.forgecdn.net/files/4875/199/GeophilicReforged-v1.2.0.jar"
+  },
+  {
+   "path": "mods/ItemsDisplayedForge-v1.3.5-1.20.1.jar",
+   "size": 608321,
+   "hash": "35e0aeaae5d5e4f0a0873685243b66ab4e7f35bd",
+   "url": "https://edge.forgecdn.net/files/5825/801/ItemsDisplayedForge-v1.3.5-1.20.1.jar"
+  },
+  {
+   "path": "mods/recipeessentials-1.20.1-4.7.jar",
+   "size": 50772,
+   "hash": "e689f61f6799acf2af6b970c964aa65f50290ec4",
+   "url": "https://edge.forgecdn.net/files/8463/995/recipeessentials-1.20.1-4.7.jar"
+  },
+  {
+   "path": "mods/createtaczauto-1.5.1-forge-1.20.1.jar",
+   "size": 634988,
+   "hash": "0f7a7697a8f884a5524fc50f633c28c8b0f1dd77",
+   "url": "https://edge.forgecdn.net/files/6844/334/createtaczauto-1.5.1-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/hunters_return-1.20.1-11.8.0.jar",
+   "size": 521616,
+   "hash": "11182092e5c96770f09f8c2b4fd70fdf9c00bee1",
+   "url": "https://edge.forgecdn.net/files/6941/296/hunters_return-1.20.1-11.8.0.jar"
+  },
+  {
+   "path": "mods/NoChatReports-FORGE-1.20.1-v2.2.2.jar",
+   "size": 272740,
+   "hash": "069396e689ae887d065c8d61b7945e685fbcc65b",
+   "url": "https://edge.forgecdn.net/files/4610/474/NoChatReports-FORGE-1.20.1-v2.2.2.jar"
+  },
+  {
+   "path": "mods/betterbiomereblend-1.5.3.jar",
+   "size": 226772,
+   "hash": "80d2e5e3bc88c610244d449859c4e3480f3edae1",
+   "url": "https://edge.forgecdn.net/files/7093/592/betterbiomereblend-1.5.3.jar"
+  },
+  {
+   "path": "mods/Trading_Players_1_3_3.jar",
+   "size": 56754,
+   "hash": "6d24c1d369277a78cc7f00def50aad4b59524385",
+   "url": "https://edge.forgecdn.net/files/5379/937/Trading_Players_1_3_3.jar"
+  },
+  {
+   "path": "mods/PuzzlesLib-v8.1.33-1.20.1-Forge.jar",
+   "size": 1342987,
+   "hash": "285b7c7616971338ccbe0022c9ea0f8ad3036aaf",
+   "url": "https://edge.forgecdn.net/files/6918/565/PuzzlesLib-v8.1.33-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/loadingbackgrounds-2.0.0-forge-1.20.X.jar",
+   "size": 173797,
+   "hash": "533c3b8ebf9e5e79182819ea0a3a4717820af2c9",
+   "url": "https://edge.forgecdn.net/files/6843/628/loadingbackgrounds-2.0.0-forge-1.20.X.jar"
+  },
+  {
+   "path": "mods/kotlinforforge-4.12.0-all.jar",
+   "size": 7442998,
+   "hash": "962fdb760409d6d71cbf079235f1ca94e3863a22",
+   "url": "https://edge.forgecdn.net/files/7291/67/kotlinforforge-4.12.0-all.jar"
+  },
+  {
+   "path": "mods/clean_tooltips-1.0-forge-1.20.1.jar",
+   "size": 26409,
+   "hash": "b3b890ac139de0750a3bd84e091e212013f23667",
+   "url": "https://edge.forgecdn.net/files/4703/388/clean_tooltips-1.0-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/Jade-1.20.1-Forge-11.13.3.jar",
+   "size": 553487,
+   "hash": "d08e64e66521d69e083c8525f1fc507f1c202384",
+   "url": "https://edge.forgecdn.net/files/8479/276/Jade-1.20.1-Forge-11.13.3.jar"
+  },
+  {
+   "path": "mods/forest_ruins-1.0.0-forge-1.20.1.jar",
+   "size": 32526,
+   "hash": "52e0caebda9d5f7aa0145b5a1a1c660987fbb29d",
+   "url": "https://edge.forgecdn.net/files/6557/258/forest_ruins-1.0.0-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/emi_loot-0.7.9+1.20.1+forge.jar",
+   "size": 441180,
+   "hash": "e3f6289abd4de8ebbbb0ffc162b35346c3acd54f",
+   "url": "https://edge.forgecdn.net/files/7417/249/emi_loot-0.7.9%2B1.20.1%2Bforge.jar"
+  },
+  {
+   "path": "mods/BetterBurning-Forge-1.20.1-9.0.3.jar",
+   "size": 12868,
+   "hash": "2dc66015625f949ee7a5f566c17c8dc779d616b7",
+   "url": "https://edge.forgecdn.net/files/7612/358/BetterBurning-Forge-1.20.1-9.0.3.jar"
+  },
+  {
+   "path": "mods/Tumbleweed-forge-1.20.1-0.5.5.jar",
+   "size": 128369,
+   "hash": "d3c2504eb77c98c6e6af49370a8370440aaded9a",
+   "url": "https://edge.forgecdn.net/files/4891/607/Tumbleweed-forge-1.20.1-0.5.5.jar"
+  },
+  {
+   "path": "mods/melody_forge_1.0.3_MC_1.20.1-1.20.4.jar",
+   "size": 37178,
+   "hash": "e0942d396a70c09038e6c2e5e1da6505178249b8",
+   "url": "https://edge.forgecdn.net/files/5109/692/melody_forge_1.0.3_MC_1.20.1-1.20.4.jar"
+  },
+  {
+   "path": "mods/norest-1.0.2-HOTTERFIX.jar",
+   "size": 29908,
+   "hash": "ba9366b6b36679f0d5687fa2ed143686d483eba6",
+   "url": "https://edge.forgecdn.net/files/7389/495/norest-1.0.2-HOTTERFIX.jar"
+  },
+  {
+   "path": "mods/snowundertrees-1.20.1-1.4.12.jar",
+   "size": 28536,
+   "hash": "0fc0abf8969c10ebf127cb18a81a7420f489f138",
+   "url": "https://edge.forgecdn.net/files/6751/711/snowundertrees-1.20.1-1.4.12.jar"
+  },
+  {
+   "path": "mods/hostilevillages-1.20.1-5.7.jar",
+   "size": 31961,
+   "hash": "f28233811d3c942dd87d274981c2f8ddac547660",
+   "url": "https://edge.forgecdn.net/files/5480/855/hostilevillages-1.20.1-5.7.jar"
+  },
+  {
+   "path": "mods/drippyloadingscreen_forge_3.0.12_MC_1.20.1.jar",
+   "size": 239365,
+   "hash": "ea21436917b84780835b041cd27b7f86679dc6a1",
+   "url": "https://edge.forgecdn.net/files/6412/211/drippyloadingscreen_forge_3.0.12_MC_1.20.1.jar"
+  },
+  {
+   "path": "mods/BetterF1-1.0.jar",
+   "size": 24054,
+   "hash": "3d972092690c6d65d674b0a5f030c2a872f53cad",
+   "url": "https://edge.forgecdn.net/files/5016/851/BetterF1-1.0.jar"
+  },
+  {
+   "path": "mods/foodeffecttooltips+forge-1.20.1-1.3.0.jar",
+   "size": 18923,
+   "hash": "032c0ce96e81a967784c378e92e3cd499cca0f09",
+   "url": "https://edge.forgecdn.net/files/5411/412/foodeffecttooltips%2Bforge-1.20.1-1.3.0.jar"
+  },
+  {
+   "path": "mods/UndergroundBunkers-1.0.5-1.20.x-forge.jar",
+   "size": 642308,
+   "hash": "026fdd7ca5336437913ee2612c2523b11fa4174d",
+   "url": "https://edge.forgecdn.net/files/5727/27/UndergroundBunkers-1.0.5-1.20.x-forge.jar"
+  },
+  {
+   "path": "mods/ftb-ranks-forge-2001.1.7.jar",
+   "size": 87362,
+   "hash": "1ef101b4c5991cc239d9b56a95500e3b404228f7",
+   "url": "https://edge.forgecdn.net/files/6522/73/ftb-ranks-forge-2001.1.7.jar"
+  },
+  {
+   "path": "mods/alexsdelight-1.5.jar",
+   "size": 55398,
+   "hash": "ef7049ba6f16df22c8d98dd4dad2d9dc2aa6b6ba",
+   "url": "https://edge.forgecdn.net/files/5028/450/alexsdelight-1.5.jar"
+  },
+  {
+   "path": "mods/wither_spawn_animation-1.6.2-forge-1.20.1.jar",
+   "size": 1597707,
+   "hash": "b2e14e96ccba7af26973ebe1745d89f2db0f9488",
+   "url": "https://edge.forgecdn.net/files/7638/134/wither_spawn_animation-1.6.2-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/ParCool-1.20.1-3.4.3.3.jar",
+   "size": 1154052,
+   "hash": "55f8b8a9fd9e23cd0dccff56461a8ae88464caed",
+   "url": "https://edge.forgecdn.net/files/7760/589/ParCool-1.20.1-3.4.3.3.jar"
+  },
+  {
+   "path": "mods/restApi-0.10.1-1.20.1-forge.jar",
+   "size": 209485,
+   "hash": "c58c467aacb70403c44a880a8b425ae4d7079775",
+   "url": "https://edge.forgecdn.net/files/5041/496/restApi-0.10.1-1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/starterkit-1.20.1-8.1.jar",
+   "size": 185835,
+   "hash": "4eb8a9f28d32dfb678c6cfed1d992a9ededa842d",
+   "url": "https://edge.forgecdn.net/files/8211/720/starterkit-1.20.1-8.1.jar"
+  },
+  {
+   "path": "mods/create_connected-1.1.10-mc1.20.1-all.jar",
+   "size": 6567117,
+   "hash": "eea1d04aee638689a99acf66457327b13a4b3f96",
+   "url": "https://edge.forgecdn.net/files/7251/637/create_connected-1.1.10-mc1.20.1-all.jar"
+  },
+  {
+   "path": "mods/Iceberg-1.20.1-forge-1.1.25.jar",
+   "size": 134551,
+   "hash": "d551ff55814cfb01403b812459ee5a02b020d87b",
+   "url": "https://edge.forgecdn.net/files/5838/149/Iceberg-1.20.1-forge-1.1.25.jar"
+  },
+  {
+   "path": "mods/SubtleEffects-forge-1.20.1-1.13.2.jar",
+   "size": 3386816,
+   "hash": "704e6b718c405b67296fe717f099aff72ebba8db",
+   "url": "https://edge.forgecdn.net/files/7283/799/SubtleEffects-forge-1.20.1-1.13.2.jar"
+  },
+  {
+   "path": "mods/bagus_lib-1.20.1-5.6.1.jar",
+   "size": 185510,
+   "hash": "d62b6b77efc3c6a25eb72b2f7bcf53b6d09d47ba",
+   "url": "https://edge.forgecdn.net/files/6944/371/bagus_lib-1.20.1-5.6.1.jar"
+  },
+  {
+   "path": "mods/structureessentials-1.20.1-5.0.jar",
+   "size": 62974,
+   "hash": "7eec1e4d46a731c6da0b0135915529e21621a81d",
+   "url": "https://edge.forgecdn.net/files/7962/587/structureessentials-1.20.1-5.0.jar"
+  },
+  {
+   "path": "resourcepacks/FreshAnimations_v1.9.2.zip",
+   "size": 516256,
+   "hash": "ff18e6a762b87d7e8bad0726ac7d9c153306c6d2",
+   "url": "https://edge.forgecdn.net/files/5494/142/FreshAnimations_v1.9.2.zip"
+  },
+  {
+   "path": "mods/trashslot-forge-1.20.1-15.1.5.jar",
+   "size": 117983,
+   "hash": "80cb7633f57f485ccf10b4e9248ee6ce02d0e69e",
+   "url": "https://edge.forgecdn.net/files/8019/497/trashslot-forge-1.20.1-15.1.5.jar"
+  },
+  {
+   "path": "mods/sodiumdynamiclights-forge-1.0.10-1.20.1.jar",
+   "size": 511601,
+   "hash": "d27524e85bed0f0af83c03be46f9ca3eb02a1be9",
+   "url": "https://edge.forgecdn.net/files/6044/481/sodiumdynamiclights-forge-1.0.10-1.20.1.jar"
+  },
+  {
+   "path": "mods/Tips-Forge-1.20.1-12.1.8.jar",
+   "size": 130094,
+   "hash": "bb1aaf585ac975f94d27162a1346c60a8d8f2765",
+   "url": "https://edge.forgecdn.net/files/5547/510/Tips-Forge-1.20.1-12.1.8.jar"
+  },
+  {
+   "path": "mods/chat_heads-0.15.7-forge-1.20.jar",
+   "size": 724902,
+   "hash": "80582e413216eb014d83252b05c731a4a151fe9b",
+   "url": "https://edge.forgecdn.net/files/8642/487/chat_heads-0.15.7-forge-1.20.jar"
+  },
+  {
+   "path": "mods/eatinganimation-1.20.1-5.1.0.jar",
+   "size": 294792,
+   "hash": "d80502ca23195814f245bb8a4bffcb778ea4c02a",
+   "url": "https://edge.forgecdn.net/files/5567/578/eatinganimation-1.20.1-5.1.0.jar"
+  },
+  {
+   "path": "mods/connectivity-1.20.1-7.6.jar",
+   "size": 120598,
+   "hash": "ae69a0712c73411a2d804eec7abce271529e273d",
+   "url": "https://edge.forgecdn.net/files/7366/161/connectivity-1.20.1-7.6.jar"
+  },
+  {
+   "path": "mods/EnhancedVisuals_FORGE_v1.8.29_mc1.20.1.jar",
+   "size": 4728085,
+   "hash": "3142a5c96baba66f411c65b807163f55845661fd",
+   "url": "https://edge.forgecdn.net/files/8161/245/EnhancedVisuals_FORGE_v1.8.29_mc1.20.1.jar"
+  },
+  {
+   "path": "mods/bunker-down 1-1-6 - 1-20-1.jar",
+   "size": 852390,
+   "hash": "8470ebecfad0f7c6dd8096a6d8214172e14e9f32",
+   "url": "https://edge.forgecdn.net/files/4806/699/bunker-down%201-1-6%20-%201-20-1.jar"
+  },
+  {
+   "path": "mods/simplytents-1.0.0-forge-1.20.1.jar",
+   "size": 544228,
+   "hash": "89deab4982980b0f83df31dd572a45b5c3a5a2ad",
+   "url": "https://edge.forgecdn.net/files/6061/972/simplytents-1.0.0-forge-1.20.1.jar"
+  },
+  {
+   "path": "resourcepacks/Tactical_PDA_Ftbquests_v1.3.zip",
+   "size": 258054,
+   "hash": "205fa60a714f9c052e6eca0a2b8062a58db07b52",
+   "url": "https://edge.forgecdn.net/files/6678/146/Tactical_PDA_Ftbquests_v1.3.zip"
+  },
+  {
+   "path": "resourcepacks/CoD Zombies Totem.zip",
+   "size": 391545,
+   "hash": "13b3bbd67c8212becaccbe82730657eed2bebd2b",
+   "url": "https://edge.forgecdn.net/files/5368/214/CoD%20Zombies%20Totem.zip"
+  },
+  {
+   "path": "mods/ImmediatelyFast-Forge-1.5.5+1.20.4.jar",
+   "size": 532063,
+   "hash": "9eacd407b7dea636d375dc47335d92f616484ea2",
+   "url": "https://edge.forgecdn.net/files/8348/481/ImmediatelyFast-Forge-1.5.5%2B1.20.4.jar"
+  },
+  {
+   "path": "mods/YungsBridges-1.20-Forge-4.0.3.jar",
+   "size": 136236,
+   "hash": "88467fe87b95e6cf7a432822033cf74dd8586254",
+   "url": "https://edge.forgecdn.net/files/4769/518/YungsBridges-1.20-Forge-4.0.3.jar"
+  },
+  {
+   "path": "mods/lootintegrations-1.20.1-4.7.jar",
+   "size": 42220,
+   "hash": "2aa541075b8e13480db4a8021482fbffb2132337",
+   "url": "https://edge.forgecdn.net/files/6640/968/lootintegrations-1.20.1-4.7.jar"
+  },
+  {
+   "path": "resourcepacks/Camera by Arkadaa.zip",
+   "size": 307343,
+   "hash": "6ae0afc8c959a07a906109c4ff48f1324fac8a66",
+   "url": "https://edge.forgecdn.net/files/5052/413/Camera%20by%20Arkadaa.zip"
+  },
+  {
+   "path": "mods/nocubes_better_fletching_table_1.0.1_forge_1.20.1.jar",
+   "size": 14187,
+   "hash": "34fd59c2d7dee28ded2dcbcca289f60c965f1c21",
+   "url": "https://edge.forgecdn.net/files/4709/795/nocubes_better_fletching_table_1.0.1_forge_1.20.1.jar"
+  },
+  {
+   "path": "mods/bulletarmorenchant-1.0-1.20.1 chineseadd.jar",
+   "size": 10781,
+   "hash": "3feac36b0169cedd9888229bfbd884cc32290120",
+   "url": "https://edge.forgecdn.net/files/7366/175/bulletarmorenchant-1.0-1.20.1%20chineseadd.jar"
+  },
+  {
+   "path": "mods/burnt_basic-1.10.4.1-forge-1.20.1.jar",
+   "size": 21392723,
+   "hash": "bdad93b33b8c9a5f7127c27554204cccdb9de4bd",
+   "url": "https://edge.forgecdn.net/files/8575/406/burnt_basic-1.10.4.1-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/eh1.3.1-1.20.1.jar",
+   "size": 42194,
+   "hash": "bbc21837fb1fee893f7f99c7799fcdc5960e3d04",
+   "url": "https://edge.forgecdn.net/files/5565/963/eh1.3.1-1.20.1.jar"
+  },
+  {
+   "path": "mods/extra_zombie_drops-1.0.0.jar",
+   "size": 5896,
+   "hash": "8ca6422cac3f7067c0f2d8a5062fcd651c84ded6",
+   "url": "https://edge.forgecdn.net/files/6765/912/extra_zombie_drops-1.0.0.jar"
+  },
+  {
+   "path": "mods/backpacked-forge-1.20.1-2.2.8.jar",
+   "size": 467859,
+   "hash": "497a0a040e8db1ee680cdae59b08f4c0c665883d",
+   "url": "https://edge.forgecdn.net/files/7300/432/backpacked-forge-1.20.1-2.2.8.jar"
+  },
+  {
+   "path": "mods/AdvancementPlaques-1.20.1-forge-1.6.9.jar",
+   "size": 208850,
+   "hash": "6e7b01db61f9646977bd06e9d85492a667d4a8bd",
+   "url": "https://edge.forgecdn.net/files/6186/385/AdvancementPlaques-1.20.1-forge-1.6.9.jar"
+  },
+  {
+   "path": "mods/despawntweaks-forge-1.0.0-1.20.1.jar",
+   "size": 640699,
+   "hash": "2a46154c5b58aa803aca4eb0a0e9682557e4422f",
+   "url": "https://edge.forgecdn.net/files/6145/371/despawntweaks-forge-1.0.0-1.20.1.jar"
+  },
+  {
+   "path": "mods/sanitydim-mc1.20-1.1.0.jar",
+   "size": 6052841,
+   "hash": "36397cb9e939df868c5748a19762cbe16424a2ed",
+   "url": "https://edge.forgecdn.net/files/4625/236/sanitydim-mc1.20-1.1.0.jar"
+  },
+  {
+   "path": "mods/itemscrapperpack-ma-1.20.1forge-1.0.0.jar",
+   "size": 21954,
+   "hash": "a68fb548b81422e72b0664e92b9e93f0672c938d",
+   "url": "https://edge.forgecdn.net/files/6975/61/itemscrapperpack-ma-1.20.1forge-1.0.0.jar"
+  },
+  {
+   "path": "mods/questsadditions-1.4.7.jar",
+   "size": 112015,
+   "hash": "789aeefff75e389bd311cff9ccfe422493dfe694",
+   "url": "https://edge.forgecdn.net/files/6004/490/questsadditions-1.4.7.jar"
+  },
+  {
+   "path": "resourcepacks/[Moonsu] Better GUI Tom's S.S. 2.0.1.zip",
+   "size": 179839,
+   "hash": "c7ca9384db3ce17f2c9e8a5ed89502f70e4331cf",
+   "url": "https://edge.forgecdn.net/files/6909/738/%5BMoonsu%5D%20Better%20GUI%20Tom%27s%20S.S.%202.0.1.zip"
+  },
+  {
+   "path": "mods/lrtactical-1.20.1-0.3.0.jar",
+   "size": 5193935,
+   "hash": "8635295da336878f6bb5d0a2ef2c1709200e43ec",
+   "url": "https://edge.forgecdn.net/files/6751/92/lrtactical-1.20.1-0.3.0.jar"
+  },
+  {
+   "path": "mods/YungsBetterOceanMonuments-1.20-Forge-3.0.4.jar",
+   "size": 1033262,
+   "hash": "d8e74ed19903752a97ed0e1d2b1a8bf378bc252f",
+   "url": "https://edge.forgecdn.net/files/4883/3/YungsBetterOceanMonuments-1.20-Forge-3.0.4.jar"
+  },
+  {
+   "path": "mods/cupboard-1.20.1-3.9.jar",
+   "size": 31724,
+   "hash": "b44f4d66a62f2accca149b22a5418b9c92c6c9cc",
+   "url": "https://edge.forgecdn.net/files/8382/158/cupboard-1.20.1-3.9.jar"
+  },
+  {
+   "path": "mods/Feature-Recycler-forge-1.0.1.jar",
+   "size": 10082,
+   "hash": "09cc3ac393731861427da593a54fe5628d44eab7",
+   "url": "https://edge.forgecdn.net/files/5610/347/Feature-Recycler-forge-1.0.1.jar"
+  },
+  {
+   "path": "mods/JustEnoughBeacons-Forge-1.20.4-1.2.0.jar",
+   "size": 232548,
+   "hash": "788905082ee9c1d155b351f62dd293a238b0b027",
+   "url": "https://edge.forgecdn.net/files/5065/775/JustEnoughBeacons-Forge-1.20.4-1.2.0.jar"
+  },
+  {
+   "path": "mods/MaxHealthFix-Forge-1.20.1-12.0.4.jar",
+   "size": 10788,
+   "hash": "ac0da227ebc7606affb7017ecd31cd351c9113da",
+   "url": "https://edge.forgecdn.net/files/7612/769/MaxHealthFix-Forge-1.20.1-12.0.4.jar"
+  },
+  {
+   "path": "mods/Undermod-1.20.1-0.2.1r.jar",
+   "size": 3018720,
+   "hash": "236c75e9e05d3ec58e218343d49dde1a153cd855",
+   "url": "https://edge.forgecdn.net/files/6454/64/Undermod-1.20.1-0.2.1r.jar"
+  },
+  {
+   "path": "mods/nopoof-1.20.1-1.0.0.jar",
+   "size": 4181,
+   "hash": "0cf36bb6324c877cd221cbd6785a1cd626233ad4",
+   "url": "https://edge.forgecdn.net/files/6254/342/nopoof-1.20.1-1.0.0.jar"
+  },
+  {
+   "path": "mods/man_of_many_planes-0.2.0+1.20.1-forge.jar",
+   "size": 309137,
+   "hash": "0037367a8af0d55a1b7f4c43dfc94cbdaca281db",
+   "url": "https://edge.forgecdn.net/files/5713/356/man_of_many_planes-0.2.0%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/alltheleaks-1.1.1+1.20.1-forge.jar",
+   "size": 1187126,
+   "hash": "3c43c2e76093dc7ef5ad6e456d20da9674c653aa",
+   "url": "https://edge.forgecdn.net/files/7235/989/alltheleaks-1.1.1%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/colorwheel-forge-1.2.9+mc1.20.1.jar",
+   "size": 1028327,
+   "hash": "a179a98c4515742848159a81dd3e183ab7d0a2c7",
+   "url": "https://edge.forgecdn.net/files/8206/638/colorwheel-forge-1.2.9%2Bmc1.20.1.jar"
+  },
+  {
+   "path": "mods/TreeChop-1.20.1-forge-0.19.0-fixed.jar",
+   "size": 517225,
+   "hash": "ac5a20b5a2fd9ed7d6e9a0c033f53307947e5f3f",
+   "url": "https://edge.forgecdn.net/files/5565/422/TreeChop-1.20.1-forge-0.19.0-fixed.jar"
+  },
+  {
+   "path": "resourcepacks/Stay_True_1.20.zip",
+   "size": 2139266,
+   "hash": "e62cef3d46234f8e2b04d5d01c870a6f41f9ae79",
+   "url": "https://edge.forgecdn.net/files/4624/707/Stay_True_1.20.zip"
+  },
+  {
+   "path": "mods/warriorrage-forge-1.20.1-1.0.2.jar",
+   "size": 78123,
+   "hash": "863eba47c79d0f6bdd5c88907383f0ab5c9a8e95",
+   "url": "https://edge.forgecdn.net/files/6120/39/warriorrage-forge-1.20.1-1.0.2.jar"
+  },
+  {
+   "path": "resourcepacks/TZP_1.20.1_2.7.zip",
+   "size": 14177090,
+   "hash": "0f24fbc99e9a6f4d1b9ceb628f9389a901137ec1",
+   "url": "https://edge.forgecdn.net/files/4750/306/TZP_1.20.1_2.7.zip"
+  },
+  {
+   "path": "resourcepacks/-1.21.2 Fresh Moves v3.1 (With Animated Eyes).zip",
+   "size": 321871,
+   "hash": "7049cc12935ff4be20173c908ad946f530861a4c",
+   "url": "https://edge.forgecdn.net/files/6105/672/-1.21.2%20Fresh%20Moves%20v3.1%20%28With%20Animated%20Eyes%29.zip"
+  },
+  {
+   "path": "mods/OctoLib-FORGE-0.5.0.1+1.20.1.jar",
+   "size": 424035,
+   "hash": "9eab28baff36942e1c924489e34753df10f40208",
+   "url": "https://edge.forgecdn.net/files/6274/623/OctoLib-FORGE-0.5.0.1%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/fallingleaves-1.20.1-2.1.2.jar",
+   "size": 124212,
+   "hash": "b890536f44a5c0a49f2b1f4af91c17d948b4ef4d",
+   "url": "https://edge.forgecdn.net/files/6241/90/fallingleaves-1.20.1-2.1.2.jar"
+  },
+  {
+   "path": "resourcepacks/TZP Mutant 1.20.1-1.3.zip",
+   "size": 2821989,
+   "hash": "6cb8b8509b44eb38630f55c7386ad1502a4c12fe",
+   "url": "https://edge.forgecdn.net/files/4657/439/TZP%20Mutant%201.20.1-1.3.zip"
+  },
+  {
+   "path": "mods/witherreincarnated-1.20.1-1.0.5.jar",
+   "size": 12807443,
+   "hash": "a03dac62ffce65e49b0fa7f6c6d5b33a82ea1dd2",
+   "url": "https://edge.forgecdn.net/files/6835/382/witherreincarnated-1.20.1-1.0.5.jar"
+  },
+  {
+   "path": "mods/Radars 0.3.5.1-Create6.jar",
+   "size": 2600268,
+   "hash": "eb57f69b908377d00bbdad76dd0dfcd3f35f3c9c",
+   "url": "https://edge.forgecdn.net/files/7334/729/Radars%200.3.5.1-Create6.jar"
+  },
+  {
+   "path": "mods/MineTraps-1.20.2-(v.2.3.0a).jar",
+   "size": 174514,
+   "hash": "98f60226aa17e609aa6877f8ba6f400f09787999",
+   "url": "https://edge.forgecdn.net/files/5446/284/MineTraps-1.20.2-%28v.2.3.0a%29.jar"
+  },
+  {
+   "path": "mods/table_top_craft-1.20.1-6.1.2.jar",
+   "size": 1466790,
+   "hash": "c833b6cc08573029670cee326cb684c2ba344818",
+   "url": "https://edge.forgecdn.net/files/5318/681/table_top_craft-1.20.1-6.1.2.jar"
+  },
+  {
+   "path": "mods/hardermonsterboats-1.20-46.1.1.jar",
+   "size": 35601,
+   "hash": "85b938b595390c4f58fbbd3d89ad7614f10fbc95",
+   "url": "https://edge.forgecdn.net/files/4587/589/hardermonsterboats-1.20-46.1.1.jar"
+  },
+  {
+   "path": "mods/badpackets-forge-0.4.3.jar",
+   "size": 27919,
+   "hash": "34b4ae0b51fe8bb55529dd20968bf58e20b4a21e",
+   "url": "https://edge.forgecdn.net/files/4784/395/badpackets-forge-0.4.3.jar"
+  },
+  {
+   "path": "mods/Pehkui-3.8.2+1.20.1-forge.jar",
+   "size": 671605,
+   "hash": "4bc816efdd8e5e2a97423313674401351710e403",
+   "url": "https://edge.forgecdn.net/files/5393/101/Pehkui-3.8.2%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/modelfix-1.15.jar",
+   "size": 45246,
+   "hash": "5bdda0781bf9dfb5f992a7aa2bee64d5d3fe0b84",
+   "url": "https://edge.forgecdn.net/files/5200/949/modelfix-1.15.jar"
+  },
+  {
+   "path": "mods/createdeco-2.0.3-1.20.1-forge.jar",
+   "size": 3509013,
+   "hash": "54c8ad5686b846310bca9e69982a455e668dede3",
+   "url": "https://edge.forgecdn.net/files/6373/226/createdeco-2.0.3-1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/carryon-forge-1.20.1-2.1.2.7.jar",
+   "size": 439457,
+   "hash": "9999714ca3dd2f2401f0396ca44f3b27c3784c4f",
+   "url": "https://edge.forgecdn.net/files/4882/500/carryon-forge-1.20.1-2.1.2.7.jar"
+  },
+  {
+   "path": "mods/Pillagers Gun-1.20.1-forge-3.2.1.jar",
+   "size": 721187,
+   "hash": "70826d7fb1d25330effcf9a0a2f8a4b662ab1769",
+   "url": "https://edge.forgecdn.net/files/7924/73/Pillagers%20Gun-1.20.1-forge-3.2.1.jar"
+  },
+  {
+   "path": "mods/XaerosWorldMap_1.39.12_Forge_1.20.jar",
+   "size": 960799,
+   "hash": "3c4005a400ba8270738bbe4c573526749ecf2f8f",
+   "url": "https://edge.forgecdn.net/files/6778/91/XaerosWorldMap_1.39.12_Forge_1.20.jar"
+  },
+  {
+   "path": "mods/BadOptimizations-2.4.1-1.20.1.jar",
+   "size": 460234,
+   "hash": "304007dcb0fb15ed1a1bc3771736470dafc5be0f",
+   "url": "https://edge.forgecdn.net/files/7338/200/BadOptimizations-2.4.1-1.20.1.jar"
+  },
+  {
+   "path": "mods/BetterTotemOfUndying-Forge-1.20.4-2.1.1.jar",
+   "size": 247909,
+   "hash": "0128e9d020762ca7b051d8b56add739cbadc556b",
+   "url": "https://edge.forgecdn.net/files/6275/752/BetterTotemOfUndying-Forge-1.20.4-2.1.1.jar"
+  },
+  {
+   "path": "mods/quark_delight_1.0.0_forge_1.20.1.jar",
+   "size": 72096,
+   "hash": "06e0c415a201f80969fdf8ff0eb1f07c8c7a5751",
+   "url": "https://edge.forgecdn.net/files/5052/580/quark_delight_1.0.0_forge_1.20.1.jar"
+  },
+  {
+   "path": "mods/screenshot_viewer-1.3.2-forge-mc1.20.1.jar",
+   "size": 113495,
+   "hash": "ecb6d12d6073cbe8b8912f5b2fe7a8c025c758b9",
+   "url": "https://edge.forgecdn.net/files/5343/674/screenshot_viewer-1.3.2-forge-mc1.20.1.jar"
+  },
+  {
+   "path": "mods/voicechat-forge-1.20.1-2.6.22.jar",
+   "size": 4923439,
+   "hash": "cc94c3eecc325ea3066ee3cd8bf57142d1b11762",
+   "url": "https://edge.forgecdn.net/files/8601/186/voicechat-forge-1.20.1-2.6.22.jar"
+  },
+  {
+   "path": "mods/MOAdecor SCIENCE 1.20.1.jar",
+   "size": 1040771,
+   "hash": "4ad9e1bb7b28842c8678fc242b8ed71a1f55bfc8",
+   "url": "https://edge.forgecdn.net/files/4731/831/MOAdecor%20SCIENCE%201.20.1.jar"
+  },
+  {
+   "path": "mods/Anti_Mob_Farm-1.20.1-1.3.11.jar",
+   "size": 120945,
+   "hash": "91ade18d5296ad98db9216379e7fade741950c05",
+   "url": "https://edge.forgecdn.net/files/6209/338/Anti_Mob_Farm-1.20.1-1.3.11.jar"
+  },
+  {
+   "path": "mods/redirected-forge-1.0.0-1.20.1.jar",
+   "size": 416660,
+   "hash": "804cb20635bec6d708617fb22e6bd62bed27a7a7",
+   "url": "https://edge.forgecdn.net/files/6148/844/redirected-forge-1.0.0-1.20.1.jar"
+  },
+  {
+   "path": "mods/gamediscs-0.3.2-forge.jar",
+   "size": 241786,
+   "hash": "1403f1b7c70ed6cf4d95cbb8580fcc8f5432535a",
+   "url": "https://edge.forgecdn.net/files/6469/886/gamediscs-0.3.2-forge.jar"
+  },
+  {
+   "path": "mods/boatload-1.20.1-5.0.1.jar",
+   "size": 372407,
+   "hash": "7e04920780f58a0556f88f9934797deb2107641a",
+   "url": "https://edge.forgecdn.net/files/5292/325/boatload-1.20.1-5.0.1.jar"
+  },
+  {
+   "path": "mods/butcher-3.6.1-forge-1.20.1.jar",
+   "size": 34071921,
+   "hash": "2b5ff7f7770f8ec02dcc371797674d0bd4ac9f5a",
+   "url": "https://edge.forgecdn.net/files/6708/255/butcher-3.6.1-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/PhilipsRuins1.20.1-5.7.jar",
+   "size": 1525512,
+   "hash": "2b5ca7b5adc7feb6721ce6406fcd903e4c382c38",
+   "url": "https://edge.forgecdn.net/files/7024/377/PhilipsRuins1.20.1-5.7.jar"
+  },
+  {
+   "path": "mods/ToastControl-1.20.1-8.0.3.jar",
+   "size": 26957,
+   "hash": "e9ef48672f01b076ea3b8c7c5e6a139c2491a67c",
+   "url": "https://edge.forgecdn.net/files/4711/316/ToastControl-1.20.1-8.0.3.jar"
+  },
+  {
+   "path": "resourcepacks/EclecticTrove-1.20.1-1.3.0.zip",
+   "size": 11977,
+   "hash": "75ebb00a23833419bf4b6042e66068daaf43c1f4",
+   "url": "https://edge.forgecdn.net/files/4933/725/EclecticTrove-1.20.1-1.3.0.zip"
+  },
+  {
+   "path": "mods/emi_ores-1.3+1.20.1+forge.jar",
+   "size": 119983,
+   "hash": "28ba16619a1fbcbf46f9ed327e8dc7ae339439ac",
+   "url": "https://edge.forgecdn.net/files/8254/299/emi_ores-1.3%2B1.20.1%2Bforge.jar"
+  },
+  {
+   "path": "mods/bdo-1.0.0.jar",
+   "size": 7080,
+   "hash": "507fdccf221352219a9ad6ca1fd06d4443e0e61d",
+   "url": "https://edge.forgecdn.net/files/5594/321/bdo-1.0.0.jar"
+  },
+  {
+   "path": "mods/lmft-1.0.4+1.20.1-forge.jar",
+   "size": 178625,
+   "hash": "e44a12eb51813b16faaab89b8073ec63c746c1b0",
+   "url": "https://edge.forgecdn.net/files/4892/299/lmft-1.0.4%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/hardcorerevival-forge-1.20.1-12.0.9.jar",
+   "size": 232488,
+   "hash": "66b41e1339c3e2e969db4de0d7f240fbc4e6dea6",
+   "url": "https://edge.forgecdn.net/files/7174/968/hardcorerevival-forge-1.20.1-12.0.9.jar"
+  },
+  {
+   "path": "mods/Quark-4.0-462.jar",
+   "size": 14935230,
+   "hash": "9b0fb82995622a0070c00827c698c43b49d9d14b",
+   "url": "https://edge.forgecdn.net/files/6427/817/Quark-4.0-462.jar"
+  },
+  {
+   "path": "mods/radium-mc1.20.1-0.12.4+git.26c9d8e.jar",
+   "size": 713454,
+   "hash": "f5f5f792473bb7b85ec221f75c5afb3740afb13a",
+   "url": "https://edge.forgecdn.net/files/5706/69/radium-mc1.20.1-0.12.4%2Bgit.26c9d8e.jar"
+  },
+  {
+   "path": "mods/create_netherless-1.20.1-1.3.jar",
+   "size": 28927,
+   "hash": "965bd359b1363f795414092796075540ca42cb11",
+   "url": "https://edge.forgecdn.net/files/4831/343/create_netherless-1.20.1-1.3.jar"
+  },
+  {
+   "path": "mods/taczammoquery-1.20.1-1.0.0.jar",
+   "size": 14460,
+   "hash": "e3d20ecf37d57b2ce0541cd0b082355853566296",
+   "url": "https://edge.forgecdn.net/files/6318/890/taczammoquery-1.20.1-1.0.0.jar"
+  },
+  {
+   "path": "mods/puffish_biome_dither-1.0.0-1.19.2-forge.jar",
+   "size": 4807,
+   "hash": "a7b06b88bc6e4f8434435d668f48db444ee36587",
+   "url": "https://edge.forgecdn.net/files/6992/309/puffish_biome_dither-1.0.0-1.19.2-forge.jar"
+  },
+  {
+   "path": "shaderpacks/ComplementaryUnbound_r5.8.1.zip",
+   "size": 546928,
+   "hash": "af656a33be2cbd217ea08986ad2cdd76f6bbfe1c",
+   "url": "https://edge.forgecdn.net/files/8123/288/ComplementaryUnbound_r5.8.1.zip"
+  },
+  {
+   "path": "mods/PassableFoliage-1.20.1-forge-8.2.1.jar",
+   "size": 30618,
+   "hash": "5c6c739ce9bf34e6b434503190ff4c109986ba19",
+   "url": "https://edge.forgecdn.net/files/4869/702/PassableFoliage-1.20.1-forge-8.2.1.jar"
+  },
+  {
+   "path": "mods/VisualWorkbench-v8.0.1-1.20.1-Forge.jar",
+   "size": 82557,
+   "hash": "563804910a7ebb1082c1eedca363b16e2c572459",
+   "url": "https://edge.forgecdn.net/files/6798/189/VisualWorkbench-v8.0.1-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/watermedia-2.1.37.jar",
+   "size": 37046674,
+   "hash": "4a91d20d9a3aa8d66e01f7962d77c974ad538f4f",
+   "url": "https://edge.forgecdn.net/files/7281/929/watermedia-2.1.37.jar"
+  },
+  {
+   "path": "mods/GlobalGameRules-1.20.1-8.1.0.12.jar",
+   "size": 24511,
+   "hash": "13a9e41740aa17a31f81beba233055bc84152eb0",
+   "url": "https://edge.forgecdn.net/files/7172/469/GlobalGameRules-1.20.1-8.1.0.12.jar"
+  },
+  {
+   "path": "resourcepacks/staytrue1.20.1.zip",
+   "size": 537216,
+   "hash": "8326ef113b341067e8e1ff8286cc4b9ef593152f",
+   "url": "https://edge.forgecdn.net/files/5966/643/staytrue1.20.1.zip"
+  },
+  {
+   "path": "mods/jeiintegration_1.20.1-10.0.0.jar",
+   "size": 26940,
+   "hash": "0aa9c598105938ee0be35f1c1b31ab5d936b0ef6",
+   "url": "https://edge.forgecdn.net/files/4999/754/jeiintegration_1.20.1-10.0.0.jar"
+  },
+  {
+   "path": "mods/ferritecore-6.0.1-forge.jar",
+   "size": 123034,
+   "hash": "417fb6ce8f52abf40bd9d0390371790f9576f8ba",
+   "url": "https://edge.forgecdn.net/files/4810/975/ferritecore-6.0.1-forge.jar"
+  },
+  {
+   "path": "mods/alexsmobs-1.22.9.jar",
+   "size": 26350793,
+   "hash": "dbf93d2f1da19e16739e91e8ea0fc6f4bc2f228f",
+   "url": "https://edge.forgecdn.net/files/5698/791/alexsmobs-1.22.9.jar"
+  },
+  {
+   "path": "mods/binocularsmod-1.02.jar",
+   "size": 412934,
+   "hash": "01492298f5d84bceaf5e7de9605999dd72f36c45",
+   "url": "https://edge.forgecdn.net/files/6334/718/binocularsmod-1.02.jar"
+  },
+  {
+   "path": "mods/Atlas Lib-1.20.1-1.1.12.jar",
+   "size": 124436,
+   "hash": "17534bfd6878afc2da5d990fe6fc348b2606530c",
+   "url": "https://edge.forgecdn.net/files/5254/550/Atlas%20Lib-1.20.1-1.1.12.jar"
+  },
+  {
+   "path": "mods/Lexiconfig-forge-1.3.11.jar",
+   "size": 38240,
+   "hash": "b43672fda8de755cd822d3c4cc9a67f65a9ea5d1",
+   "url": "https://edge.forgecdn.net/files/5433/945/Lexiconfig-forge-1.3.11.jar"
+  },
+  {
+   "path": "mods/cloth-config-11.1.136-forge.jar",
+   "size": 1181413,
+   "hash": "c65d07748acc57ceb45d53b3964368b84f34d54f",
+   "url": "https://edge.forgecdn.net/files/5729/105/cloth-config-11.1.136-forge.jar"
+  },
+  {
+   "path": "mods/spyglass_improvements-forge-1.5.12b+mc1.20+forge.jar",
+   "size": 249715,
+   "hash": "3279df24484a46a23c5db806a22e01db0672a0ab",
+   "url": "https://edge.forgecdn.net/files/7225/385/spyglass_improvements-forge-1.5.12b%2Bmc1.20%2Bforge.jar"
+  },
+  {
+   "path": "mods/entity_model_features-3.2.4-1.20.1-forge.jar",
+   "size": 752458,
+   "hash": "535a94543d295f9609808a7e3e205d17547570bc",
+   "url": "https://edge.forgecdn.net/files/8063/556/entity_model_features-3.2.4-1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/fasterrandom-5.1.0.jar",
+   "size": 20697,
+   "hash": "440720daaf51d5ad88a96ed59e1f59c63fad3f73",
+   "url": "https://edge.forgecdn.net/files/5559/269/fasterrandom-5.1.0.jar"
+  },
+  {
+   "path": "mods/supermartijn642corelib-1.1.18-forge-mc1.20.1.jar",
+   "size": 515362,
+   "hash": "d37e1148b512c67cee704635b4f07d1f9ea8c31c",
+   "url": "https://edge.forgecdn.net/files/6034/718/supermartijn642corelib-1.1.18-forge-mc1.20.1.jar"
+  },
+  {
+   "path": "mods/dynamicvillagertrades-1.3.1-forge-1.20.jar",
+   "size": 272294,
+   "hash": "d081e02a1e66514b4c5eca539305761ca2485921",
+   "url": "https://edge.forgecdn.net/files/4922/688/dynamicvillagertrades-1.3.1-forge-1.20.jar"
+  },
+  {
+   "path": "mods/drinkbeer-refill-1.20.1-1.0.5.jar",
+   "size": 1520963,
+   "hash": "ab77c672b884def3a3957f36a764919b2417458e",
+   "url": "https://edge.forgecdn.net/files/5834/463/drinkbeer-refill-1.20.1-1.0.5.jar"
+  },
+  {
+   "path": "mods/create-1.20.1-6.0.8.jar",
+   "size": 19170905,
+   "hash": "b13d912b9247a38d66d11598c121442585a1c1e9",
+   "url": "https://edge.forgecdn.net/files/7178/761/create-1.20.1-6.0.8.jar"
+  },
+  {
+   "path": "mods/EpheroLib-1.20.1-FORGE-1.2.0.jar",
+   "size": 756864,
+   "hash": "1eca21b906d38321bf60919dd3b12d160e5e6935",
+   "url": "https://edge.forgecdn.net/files/4889/101/EpheroLib-1.20.1-FORGE-1.2.0.jar"
+  },
+  {
+   "path": "mods/waterframes-FORGE-mc1.20.1-v2.1.22.jar",
+   "size": 255481,
+   "hash": "b8683a49deee67a153bdc647ad70b5fc464b2b23",
+   "url": "https://edge.forgecdn.net/files/7134/293/waterframes-FORGE-mc1.20.1-v2.1.22.jar"
+  },
+  {
+   "path": "mods/ezvcsurvival-forge-1.20.1-1.4.2.jar",
+   "size": 67306,
+   "hash": "0f1b6a3123a22117ff2d1f3b7eb811eae6bc5923",
+   "url": "https://edge.forgecdn.net/files/6784/935/ezvcsurvival-forge-1.20.1-1.4.2.jar"
+  },
+  {
+   "path": "mods/emotecraft-for-MC1.20.1-2.2.7-b.build.50-forge.jar",
+   "size": 680255,
+   "hash": "fcff067375cfe917cbf235218f49ceb58e598a5c",
+   "url": "https://edge.forgecdn.net/files/4632/460/emotecraft-for-MC1.20.1-2.2.7-b.build.50-forge.jar"
+  },
+  {
+   "path": "mods/dungeons-and-taverns-pillager-outpost-rework-1.1 [Forge].jar",
+   "size": 483330,
+   "hash": "e2c23959ded20b3cc908bf26c1ac621564f2b8c3",
+   "url": "https://edge.forgecdn.net/files/4788/285/dungeons-and-taverns-pillager-outpost-rework-1.1%20%5BForge%5D.jar"
+  },
+  {
+   "path": "mods/harderspawners-1.20-46.25.3.jar",
+   "size": 55863,
+   "hash": "c9d915e0cd3ab3d756ddf31ab409e46667c15272",
+   "url": "https://edge.forgecdn.net/files/5585/873/harderspawners-1.20-46.25.3.jar"
+  },
+  {
+   "path": "mods/FarmersDelight-1.20.1-1.2.9.jar",
+   "size": 2978080,
+   "hash": "ca9417c369e75d38dacdac59937223e5f6adcc18",
+   "url": "https://edge.forgecdn.net/files/6917/255/FarmersDelight-1.20.1-1.2.9.jar"
+  },
+  {
+   "path": "mods/Structory_1.20.x_v1.3.5.jar",
+   "size": 1286460,
+   "hash": "88c1d90ac79c98a50e3e4bd3a93c70431c716dd5",
+   "url": "https://edge.forgecdn.net/files/5351/581/Structory_1.20.x_v1.3.5.jar"
+  },
+  {
+   "path": "resourcepacks/MandalasGUI+Dakmode_1.21.6_v2.0.zip",
+   "size": 725928,
+   "hash": "623d7f93fba8d7fa365cf18af70955690a9e9a8a",
+   "url": "https://edge.forgecdn.net/files/6738/438/MandalasGUI%2BDakmode_1.21.6_v2.0.zip"
+  },
+  {
+   "path": "mods/ConnectorExtras-1.11.2+1.20.1.jar",
+   "size": 182464,
+   "hash": "9336db4e6ce458bccf7724c039f0371e822397ae",
+   "url": "https://edge.forgecdn.net/files/5490/637/ConnectorExtras-1.11.2%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/SereneSeasons-forge-1.20.1-9.1.0.3.jar",
+   "size": 160885,
+   "hash": "e553c2a50dc08d7b8b2aee6da1db0dc156fe961a",
+   "url": "https://edge.forgecdn.net/files/8246/702/SereneSeasons-forge-1.20.1-9.1.0.3.jar"
+  },
+  {
+   "path": "mods/TerraBlender-forge-1.20.1-3.0.1.10.jar",
+   "size": 107532,
+   "hash": "3bd99fb59e8b06b04e78b5153790c1e08b2be5dc",
+   "url": "https://edge.forgecdn.net/files/6290/448/TerraBlender-forge-1.20.1-3.0.1.10.jar"
+  },
+  {
+   "path": "mods/monolib-forge-1.20.1-2.1.0.jar",
+   "size": 173882,
+   "hash": "b600741540e7a417ff851d5fe3add8014dc43f0f",
+   "url": "https://edge.forgecdn.net/files/6544/57/monolib-forge-1.20.1-2.1.0.jar"
+  },
+  {
+   "path": "mods/unusual_delight-4.4.jar",
+   "size": 1114479,
+   "hash": "e04fdd8ab3a0eb81ba5f4e2a130db5c868f57195",
+   "url": "https://edge.forgecdn.net/files/7139/539/unusual_delight-4.4.jar"
+  },
+  {
+   "path": "mods/athena-forge-1.20.1-3.1.2.jar",
+   "size": 91808,
+   "hash": "2acee24454af859988a691f0506271a465f68f7b",
+   "url": "https://edge.forgecdn.net/files/5176/879/athena-forge-1.20.1-3.1.2.jar"
+  },
+  {
+   "path": "mods/supplementaries-1.20-3.1.42-forge.jar",
+   "size": 13661432,
+   "hash": "c9e2f6c813eef73843d869ff5611f155af7467fb",
+   "url": "https://edge.forgecdn.net/files/7431/873/supplementaries-1.20-3.1.42-forge.jar"
+  },
+  {
+   "path": "mods/UniLib-1.2.0+1.20.1-forge.jar",
+   "size": 1631104,
+   "hash": "b8348dbe2ac3226613332eaf65d0fdfa6e76d8c3",
+   "url": "https://edge.forgecdn.net/files/7145/192/UniLib-1.2.0%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/visuality-forge-2.0.2.jar",
+   "size": 215750,
+   "hash": "1f0547f3ba508156cd4630bf793df464230e04f3",
+   "url": "https://edge.forgecdn.net/files/4684/840/visuality-forge-2.0.2.jar"
+  },
+  {
+   "path": "mods/curios-forge-5.14.1+1.20.1.jar",
+   "size": 398066,
+   "hash": "452175b95ad3db6ff58bb8968f6bf7a9d1e0f480",
+   "url": "https://edge.forgecdn.net/files/6418/456/curios-forge-5.14.1%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/geckolib-forge-1.20.1-4.8.4.jar",
+   "size": 1038209,
+   "hash": "81982cc287f80ffabb2fd36d22cc95e4255c739d",
+   "url": "https://edge.forgecdn.net/files/8285/794/geckolib-forge-1.20.1-4.8.4.jar"
+  },
+  {
+   "path": "mods/CullLessLeaves-Reforged-1.20.1-1.0.5.jar",
+   "size": 22474,
+   "hash": "71b1603071461e036a3ba2aaeeb52cc10fa3d348",
+   "url": "https://edge.forgecdn.net/files/4917/82/CullLessLeaves-Reforged-1.20.1-1.0.5.jar"
+  },
+  {
+   "path": "mods/ftb-library-forge-2001.2.10.jar",
+   "size": 791875,
+   "hash": "9472bb30d0e38cb774b9cc7852bdd8dbf845622b",
+   "url": "https://edge.forgecdn.net/files/6807/424/ftb-library-forge-2001.2.10.jar"
+  },
+  {
+   "path": "mods/DeleteWorldsToTrash-v8.0.0-1.20.1-Forge.jar",
+   "size": 55780,
+   "hash": "c91d818afa01a221e93717e3f7e08cc066c55cf5",
+   "url": "https://edge.forgecdn.net/files/4614/134/DeleteWorldsToTrash-v8.0.0-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/LibX-1.20.1-5.0.12.jar",
+   "size": 1253011,
+   "hash": "cbf1d3c63bda4a5e2e8fff8feffa3c7fd38f5acc",
+   "url": "https://edge.forgecdn.net/files/4947/474/LibX-1.20.1-5.0.12.jar"
+  },
+  {
+   "path": "mods/simpleshops-1.2.2.jar",
+   "size": 135614,
+   "hash": "8751f9a178b3002e746b2f30af75dd83281821ee",
+   "url": "https://edge.forgecdn.net/files/4716/851/simpleshops-1.2.2.jar"
+  },
+  {
+   "path": "mods/MyServerIsCompatible-1.20-1.0.jar",
+   "size": 3482,
+   "hash": "a53abcabc6c3531667049be249b3fb165aad5468",
+   "url": "https://edge.forgecdn.net/files/4580/511/MyServerIsCompatible-1.20-1.0.jar"
+  },
+  {
+   "path": "mods/temporalapi-1.6.7.jar",
+   "size": 216661,
+   "hash": "ad7e62754b33f930ecc4270475fe3b9b78eb70e3",
+   "url": "https://edge.forgecdn.net/files/5509/183/temporalapi-1.6.7.jar"
+  },
+  {
+   "path": "mods/farsighted-mobs-forge-1.1-1.20.1.jar",
+   "size": 12335,
+   "hash": "c9f5bae420984a5c8a8b0b11527ac27cc0d76d52",
+   "url": "https://edge.forgecdn.net/files/4660/875/farsighted-mobs-forge-1.1-1.20.1.jar"
+  },
+  {
+   "path": "mods/soundofrain-0.5.0.jar",
+   "size": 7959719,
+   "hash": "c04c43996d738c35c94cc103fbc9091566c06900",
+   "url": "https://edge.forgecdn.net/files/7171/572/soundofrain-0.5.0.jar"
+  },
+  {
+   "path": "mods/Terralith_1.20.x_v2.5.4.jar",
+   "size": 3156901,
+   "hash": "79e1409b8db4ce86df9d6d6730f09c4bd8860a30",
+   "url": "https://edge.forgecdn.net/files/5512/76/Terralith_1.20.x_v2.5.4.jar"
+  },
+  {
+   "path": "mods/giant_brown_mushroom-1.0.1-forge-1.20.1.jar",
+   "size": 64624,
+   "hash": "f824c0bdde1aa89687d5d3c7653e67f3cfd5f90f",
+   "url": "https://edge.forgecdn.net/files/6802/891/giant_brown_mushroom-1.0.1-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/homyatos_explosives-0.9.6-1.20-1.20.1.jar",
+   "size": 583754,
+   "hash": "182da3eb522fea1360f0c4a4dc1529115090f9e6",
+   "url": "https://edge.forgecdn.net/files/5478/909/homyatos_explosives-0.9.6-1.20-1.20.1.jar"
+  },
+  {
+   "path": "mods/collective-1.20.1-8.39.jar",
+   "size": 745947,
+   "hash": "4622cf120fd3eb82972dc6634d6a5910d04e3c91",
+   "url": "https://edge.forgecdn.net/files/8341/458/collective-1.20.1-8.39.jar"
+  },
+  {
+   "path": "mods/FramedBlocks-9.4.3.jar",
+   "size": 4251314,
+   "hash": "740c0feaab75455f32df7e137389f77c83fb490c",
+   "url": "https://edge.forgecdn.net/files/7386/520/FramedBlocks-9.4.3.jar"
+  },
+  {
+   "path": "mods/supermartijn642configlib-1.1.8-forge-mc1.20.jar",
+   "size": 206584,
+   "hash": "f80f9eed728966adcfbcc848633e789645057281",
+   "url": "https://edge.forgecdn.net/files/4715/408/supermartijn642configlib-1.1.8-forge-mc1.20.jar"
+  },
+  {
+   "path": "mods/Item Scrapper Pack - TACZ.jar",
+   "size": 48529,
+   "hash": "3958b8fcbe326c4cb394d92e331b61f56d4f9950",
+   "url": "https://edge.forgecdn.net/files/6658/746/Item%20Scrapper%20Pack%20-%20TACZ.jar"
+  },
+  {
+   "path": "mods/Corgilib-Forge-1.20.1-4.0.3.4.jar",
+   "size": 360700,
+   "hash": "4b08e5f8f2580842eacd5388458a0b52411a9fb2",
+   "url": "https://edge.forgecdn.net/files/6616/784/Corgilib-Forge-1.20.1-4.0.3.4.jar"
+  },
+  {
+   "path": "mods/MutantMonsters-v8.0.8-1.20.1-Forge.jar",
+   "size": 1335037,
+   "hash": "31bf95aa119e284e211b3242e92e01dfc72875e0",
+   "url": "https://edge.forgecdn.net/files/7232/503/MutantMonsters-v8.0.8-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/fast-ip-ping-v1.0.11-mc1.20.4-forge.jar",
+   "size": 10408,
+   "hash": "0499d46875bce1bffb1978ff775a77b13363aa22",
+   "url": "https://edge.forgecdn.net/files/7936/389/fast-ip-ping-v1.0.11-mc1.20.4-forge.jar"
+  },
+  {
+   "path": "mods/resourcefullib-forge-1.20.1-2.1.29.jar",
+   "size": 432753,
+   "hash": "6fc590a7c56a720fec57e290cbb0a106efbb3ffa",
+   "url": "https://edge.forgecdn.net/files/5659/871/resourcefullib-forge-1.20.1-2.1.29.jar"
+  },
+  {
+   "path": "resourcepacks/Better Explosion sounds.zip",
+   "size": 541430,
+   "hash": "9e4f701d49a9e25dfcc6fd63c2b503891d9b3db9",
+   "url": "https://edge.forgecdn.net/files/5295/991/Better%20Explosion%20sounds.zip"
+  },
+  {
+   "path": "mods/createstuffadditionsfix-forge-1.20.1-0.0.0.1.jar",
+   "size": 4880,
+   "hash": "68e0c745c48f73e0815a90b1bbfccb69efc17c8e",
+   "url": "https://edge.forgecdn.net/files/5278/566/createstuffadditionsfix-forge-1.20.1-0.0.0.1.jar"
+  },
+  {
+   "path": "mods/miners_delight-1.20.1-1.2.3.jar",
+   "size": 474112,
+   "hash": "817ab785307e34895900fa23ce9d5dc4ee8eadf5",
+   "url": "https://edge.forgecdn.net/files/5038/950/miners_delight-1.20.1-1.2.3.jar"
+  },
+  {
+   "path": "mods/HorseExpert-v8.1.1-1.20.1-Forge.jar",
+   "size": 97465,
+   "hash": "84585fe2422165be38aa54cdedc1d39264a693a5",
+   "url": "https://edge.forgecdn.net/files/4862/537/HorseExpert-v8.1.1-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/YungsCaveBiomes-1.20.1-Forge-2.0.5.jar",
+   "size": 13014967,
+   "hash": "c0a57a7d5a0cea0297f82a482490fc1e7933695f",
+   "url": "https://edge.forgecdn.net/files/6606/910/YungsCaveBiomes-1.20.1-Forge-2.0.5.jar"
+  },
+  {
+   "path": "mods/CyclopsCore-1.20.1-1.21.3.jar",
+   "size": 911883,
+   "hash": "271553b8a4f1e05d46607479bbef4d7fd9167034",
+   "url": "https://edge.forgecdn.net/files/7210/370/CyclopsCore-1.20.1-1.21.3.jar"
+  },
+  {
+   "path": "mods/Connector-1.0.0-beta.49+1.20.1.jar",
+   "size": 5046108,
+   "hash": "328ed70459bbae96e8f9cf4d90d7a4169decaf1d",
+   "url": "https://edge.forgecdn.net/files/8367/974/Connector-1.0.0-beta.49%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/golemsarefriends-1.20.0-1.0.1.jar",
+   "size": 13051,
+   "hash": "e6a26611478acb166d8715eda955e09a0325a758",
+   "url": "https://edge.forgecdn.net/files/4577/902/golemsarefriends-1.20.0-1.0.1.jar"
+  },
+  {
+   "path": "mods/horseman-1.20.1-1.3.17-forge.jar",
+   "size": 328678,
+   "hash": "1fb13dc7c49e23fb4253c63186dcf956b25edd13",
+   "url": "https://edge.forgecdn.net/files/8532/745/horseman-1.20.1-1.3.17-forge.jar"
+  },
+  {
+   "path": "mods/usefulspyglass-forge-1.20.1-1.0.2.jar",
+   "size": 711866,
+   "hash": "9e1273d18e74cb4fa2c03a3192f768f1487ed39e",
+   "url": "https://edge.forgecdn.net/files/8203/579/usefulspyglass-forge-1.20.1-1.0.2.jar"
+  },
+  {
+   "path": "mods/Krypton Reno-forge-1.20.1-26.1.1-1.20.1.jar",
+   "size": 1793920,
+   "hash": "bfa957bfa1f477f2cba4bd7fdf0e803095f80621",
+   "url": "https://edge.forgecdn.net/files/8210/948/Krypton%20Reno-forge-1.20.1-26.1.1-1.20.1.jar"
+  },
+  {
+   "path": "mods/colorwheel_patcher-forge-1.0.5+mc1.20.1.jar",
+   "size": 210838,
+   "hash": "386458190144b431ac0a7151785bb639cdff2a62",
+   "url": "https://edge.forgecdn.net/files/7924/940/colorwheel_patcher-forge-1.0.5%2Bmc1.20.1.jar"
+  },
+  {
+   "path": "mods/refinedstorage-1.12.4.jar",
+   "size": 3300191,
+   "hash": "ff9e83c81344d0bfe9e0bb53c6df00c7e0a39cf5",
+   "url": "https://edge.forgecdn.net/files/4844/585/refinedstorage-1.12.4.jar"
+  },
+  {
+   "path": "mods/refurbished_furniture-forge-1.20.1-1.0.20.jar",
+   "size": 6689588,
+   "hash": "ffb68135b88bdbb25224378c76daf922c3f4c322",
+   "url": "https://edge.forgecdn.net/files/7110/922/refurbished_furniture-forge-1.20.1-1.0.20.jar"
+  },
+  {
+   "path": "mods/continuity-3.0.0+1.20.1.forge.jar",
+   "size": 1016666,
+   "hash": "816c1bb15c3686f67143dabced87bd4811cc43d2",
+   "url": "https://edge.forgecdn.net/files/5981/334/continuity-3.0.0%2B1.20.1.forge.jar"
+  },
+  {
+   "path": "mods/blueprintfix-forge-1.0.0-1.20.1.jar",
+   "size": 363228,
+   "hash": "95568c3ffac58b666d444c182a2662e1ac8288c9",
+   "url": "https://edge.forgecdn.net/files/5688/206/blueprintfix-forge-1.0.0-1.20.1.jar"
+  },
+  {
+   "path": "mods/Drip Sounds-0.5.2+1.20.4-Forge.jar",
+   "size": 58959,
+   "hash": "c6b00675129667e15357f4a3457163a715915eb6",
+   "url": "https://edge.forgecdn.net/files/7251/810/Drip%20Sounds-0.5.2%2B1.20.4-Forge.jar"
+  },
+  {
+   "path": "mods/fastasyncworldsave-1.20.1-2.6.jar",
+   "size": 14812,
+   "hash": "3a3180f5fc9d1209ca0ad69084afe8ee42ba44d6",
+   "url": "https://edge.forgecdn.net/files/6935/203/fastasyncworldsave-1.20.1-2.6.jar"
+  },
+  {
+   "path": "mods/gliders-forge-1.2.0.jar",
+   "size": 745598,
+   "hash": "4698bea8e7a3edb4a2556a3dafdda8ccb935e917",
+   "url": "https://edge.forgecdn.net/files/7349/611/gliders-forge-1.2.0.jar"
+  },
+  {
+   "path": "mods/amendments-1.20-2.2.5.jar",
+   "size": 1301022,
+   "hash": "5d5a1d7d2d2dd37c578fdea2495757baaa624092",
+   "url": "https://edge.forgecdn.net/files/7470/401/amendments-1.20-2.2.5.jar"
+  },
+  {
+   "path": "mods/Rain should extinguish campfires-forge-1.20.1-2.0.0.jar",
+   "size": 18644,
+   "hash": "f3e015ab5cf77d57758db4afbc7467f59480db17",
+   "url": "https://edge.forgecdn.net/files/8094/438/Rain%20should%20extinguish%20campfires-forge-1.20.1-2.0.0.jar"
+  },
+  {
+   "path": "mods/do_a_barrel_roll-forge-3.5.6+1.20.1.jar",
+   "size": 625488,
+   "hash": "08b58bfbdf20660bdc5a0c4a0b088f7d89f40a38",
+   "url": "https://edge.forgecdn.net/files/5326/142/do_a_barrel_roll-forge-3.5.6%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/spore_2.1.9_1.20.1b.jar",
+   "size": 25659201,
+   "hash": "ef843369740eed583bdc8ef5c54c78c04681739d",
+   "url": "https://edge.forgecdn.net/files/7393/704/spore_2.1.9_1.20.1b.jar"
+  },
+  {
+   "path": "mods/biohazardchanges-0.4.6.1.jar",
+   "size": 30617869,
+   "hash": "b048cfacad2cef654a21d8257d809b3dd28df4d2",
+   "url": "https://edge.forgecdn.net/files/8867/830/biohazardchanges-0.4.6.1.jar"
+  },
+  {
+   "path": "mods/emitrades-forge-1.2.1+mc1.20.1.jar",
+   "size": 53378,
+   "hash": "ea86eceb04978bc366fe022bbab5dd5ea0bd3ab4",
+   "url": "https://edge.forgecdn.net/files/4901/194/emitrades-forge-1.2.1%2Bmc1.20.1.jar"
+  },
+  {
+   "path": "mods/cherishedworlds-forge-6.1.7+1.20.1.jar",
+   "size": 60956,
+   "hash": "d3eb588c64691c9da83460e3b2e783401d337a34",
+   "url": "https://edge.forgecdn.net/files/5955/879/cherishedworlds-forge-6.1.7%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/vintage_animations-forge-1.3.0.jar",
+   "size": 779530,
+   "hash": "ef3e108a4675804ea592687fe97e3d0a2cf007a1",
+   "url": "https://edge.forgecdn.net/files/5923/960/vintage_animations-forge-1.3.0.jar"
+  },
+  {
+   "path": "mods/Data_Anchor-forge-1.20.1-1.0.0.20.jar",
+   "size": 112171,
+   "hash": "f16089cc8af8e5dca8f5a14dc7bab11840d9b9a8",
+   "url": "https://edge.forgecdn.net/files/7256/555/Data_Anchor-forge-1.20.1-1.0.0.20.jar"
+  },
+  {
+   "path": "mods/AmbientSounds_FORGE_v6.3.8_mc1.20.1.jar",
+   "size": 53429226,
+   "hash": "87ea0cd8ec56763185ee0db09eec7c676969e4da",
+   "url": "https://edge.forgecdn.net/files/8042/994/AmbientSounds_FORGE_v6.3.8_mc1.20.1.jar"
+  },
+  {
+   "path": "mods/ItemPhysic_FORGE_v1.8.13_mc1.20.1.jar",
+   "size": 55792,
+   "hash": "237b611a44d3397a514825945e7137f153916237",
+   "url": "https://edge.forgecdn.net/files/8126/877/ItemPhysic_FORGE_v1.8.13_mc1.20.1.jar"
+  },
+  {
+   "path": "mods/MouseTweaks-forge-mc1.20.1-2.25.1.jar",
+   "size": 76237,
+   "hash": "d751153e722a4e014691c83f39f5b07c6ec5333c",
+   "url": "https://edge.forgecdn.net/files/5338/457/MouseTweaks-forge-mc1.20.1-2.25.1.jar"
+  },
+  {
+   "path": "mods/createbigcannons-5.11.4-mc.1.20.1-forge.jar",
+   "size": 4058306,
+   "hash": "d9be0ace572fe54be904da1bb0b0cc8711db3b70",
+   "url": "https://edge.forgecdn.net/files/8169/547/createbigcannons-5.11.4-mc.1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/CannedGoods-1.20.1-1.jar",
+   "size": 260127,
+   "hash": "49331a98e9e025ea9fff7680a6b461a9f768197e",
+   "url": "https://edge.forgecdn.net/files/4798/756/CannedGoods-1.20.1-1.jar"
+  },
+  {
+   "path": "mods/taczadditions-1.20.1-0.8.0-BETA.jar",
+   "size": 56774,
+   "hash": "d0a7db71265084f9206c815c517856cbbdb653e5",
+   "url": "https://edge.forgecdn.net/files/7085/167/taczadditions-1.20.1-0.8.0-BETA.jar"
+  },
+  {
+   "path": "mods/iron_repair_kits-2.7.6-forge-1.20.1.jar",
+   "size": 545834,
+   "hash": "56cc96edd432ce3488085750cafc2590db51b5ae",
+   "url": "https://edge.forgecdn.net/files/7872/746/iron_repair_kits-2.7.6-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/notenoughanimations-forge-1.12.4-mc1.20.1.jar",
+   "size": 1944068,
+   "hash": "71484079011f71a37d913b491828412992fd8314",
+   "url": "https://edge.forgecdn.net/files/8274/895/notenoughanimations-forge-1.12.4-mc1.20.1.jar"
+  },
+  {
+   "path": "mods/projectvibrantjourneys-1.20.1-6.3.0.jar",
+   "size": 741646,
+   "hash": "397031c9edec8fcbbcf67b26213e745865e37c50",
+   "url": "https://edge.forgecdn.net/files/8198/495/projectvibrantjourneys-1.20.1-6.3.0.jar"
+  },
+  {
+   "path": "mods/structure-expansion-2.0.1-build.11.jar",
+   "size": 25315,
+   "hash": "1dd23d541f123ec74c02b2adf2bbc9843899c56f",
+   "url": "https://edge.forgecdn.net/files/4680/798/structure-expansion-2.0.1-build.11.jar"
+  },
+  {
+   "path": "mods/spark-1.10.53-forge.jar",
+   "size": 3114590,
+   "hash": "231fb325368c0660954f47bfb03493f5246fa4d1",
+   "url": "https://edge.forgecdn.net/files/4738/952/spark-1.10.53-forge.jar"
+  },
+  {
+   "path": "mods/Clumps-forge-1.20.1-12.0.0.4.jar",
+   "size": 20299,
+   "hash": "97cc669f68dbe812cb77cc3631339334fc28b877",
+   "url": "https://edge.forgecdn.net/files/5278/538/Clumps-forge-1.20.1-12.0.0.4.jar"
+  },
+  {
+   "path": "mods/ftb-quests-forge-2001.4.17.jar",
+   "size": 1227820,
+   "hash": "f7e4fec8991ce2b036ed4628e01fb48446a25ec7",
+   "url": "https://edge.forgecdn.net/files/7260/736/ftb-quests-forge-2001.4.17.jar"
+  },
+  {
+   "path": "mods/create_no_touching-1.0.7-forge-1.20.1.jar",
+   "size": 267614,
+   "hash": "eaa0672a6d472bc6a1b28b149dde8b830a9a2e3a",
+   "url": "https://edge.forgecdn.net/files/7303/375/create_no_touching-1.0.7-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/cure-2.0.2-forge-1.20.1.jar",
+   "size": 23575,
+   "hash": "bd383811414a5f161c2b09febff2a8da99679b66",
+   "url": "https://edge.forgecdn.net/files/5547/475/cure-2.0.2-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/gallery-1.20.1-1.0.3.jar",
+   "size": 241777,
+   "hash": "d4cc9e69776c2955bfb688d57ad691bfd6cd3347",
+   "url": "https://edge.forgecdn.net/files/6321/203/gallery-1.20.1-1.0.3.jar"
+  },
+  {
+   "path": "mods/architectury-9.2.14-forge.jar",
+   "size": 580602,
+   "hash": "a52918a500ff421180a1cbd1a0cabee712134ec4",
+   "url": "https://edge.forgecdn.net/files/5137/938/architectury-9.2.14-forge.jar"
+  },
+  {
+   "path": "mods/kubejs-forge-2001.6.5-build.16.jar",
+   "size": 1654660,
+   "hash": "93fcf0eacc5dc08a4f719eaaed1dc93f0dc80f66",
+   "url": "https://edge.forgecdn.net/files/5853/326/kubejs-forge-2001.6.5-build.16.jar"
+  },
+  {
+   "path": "mods/configured-forge-1.20.1-2.2.3.jar",
+   "size": 418929,
+   "hash": "065c2d287a52f52fc8d33d780192325ee6f4b6ae",
+   "url": "https://edge.forgecdn.net/files/5180/900/configured-forge-1.20.1-2.2.3.jar"
+  },
+  {
+   "path": "mods/blur-forge-3.1.1.jar",
+   "size": 177259,
+   "hash": "562f34155f3849463449aeb1ab54cc7064e4bc86",
+   "url": "https://edge.forgecdn.net/files/4906/217/blur-forge-3.1.1.jar"
+  },
+  {
+   "path": "mods/toofast-1.20-0.4.3.5.jar",
+   "size": 3875,
+   "hash": "a6163b39827b483fb2976c916d99fce6cbf247a9",
+   "url": "https://edge.forgecdn.net/files/4627/738/toofast-1.20-0.4.3.5.jar"
+  },
+  {
+   "path": "mods/bettercampfires-2.0.0.jar",
+   "size": 34171,
+   "hash": "67edd242b63be848ea7533c39bba89315286e816",
+   "url": "https://edge.forgecdn.net/files/6719/202/bettercampfires-2.0.0.jar"
+  },
+  {
+   "path": "mods/[1.20.1] SecurityCraft v1.10.2.1.jar",
+   "size": 4995865,
+   "hash": "6184ca6af68a0a4e8ca4dd28a542b5d1a6c2e3ab",
+   "url": "https://edge.forgecdn.net/files/8336/490/%5B1.20.1%5D%20SecurityCraft%20v1.10.2.1.jar"
+  },
+  {
+   "path": "mods/EquipmentCompare-1.20.1-forge-1.3.7.jar",
+   "size": 31704,
+   "hash": "ef4b24935e3fe8c9b811c4942c6f03e32405f4ca",
+   "url": "https://edge.forgecdn.net/files/4650/73/EquipmentCompare-1.20.1-forge-1.3.7.jar"
+  },
+  {
+   "path": "mods/moonlight-1.20-2.16.23-forge.jar",
+   "size": 1390855,
+   "hash": "c63750ef54ac17d0dc1e58c246c6dac3d8d9ac87",
+   "url": "https://edge.forgecdn.net/files/7469/722/moonlight-1.20-2.16.23-forge.jar"
+  },
+  {
+   "path": "mods/LeavesBeGone-v8.0.0-1.20.1-Forge.jar",
+   "size": 50042,
+   "hash": "c5043f862be7db76892c7c0c95d02fa3f8332af0",
+   "url": "https://edge.forgecdn.net/files/4613/293/LeavesBeGone-v8.0.0-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/emiffect-forge-1.1.2+mc1.20.1.jar",
+   "size": 19646,
+   "hash": "cb87cd6b12e3a9cc5bbb979406d310fe50cd92a6",
+   "url": "https://edge.forgecdn.net/files/4901/311/emiffect-forge-1.1.2%2Bmc1.20.1.jar"
+  },
+  {
+   "path": "mods/SimpleRadio-forge-1.20.1-2.4.6.1.jar",
+   "size": 284128,
+   "hash": "f9851e3c2a498c1669e82918ee6eaf49e38f2307",
+   "url": "https://edge.forgecdn.net/files/5480/184/SimpleRadio-forge-1.20.1-2.4.6.1.jar"
+  },
+  {
+   "path": "mods/Create_Questing-FORGE-1.20.1-1.0.0.jar",
+   "size": 581970,
+   "hash": "5c7fae895d8de470b709c2332b4f82be3d712607",
+   "url": "https://edge.forgecdn.net/files/5036/920/Create_Questing-FORGE-1.20.1-1.0.0.jar"
+  },
+  {
+   "path": "mods/YungsBetterDungeons-1.20-Forge-4.0.4.jar",
+   "size": 792381,
+   "hash": "67a9e1c2ff126ab54cea8e0709d178915243039e",
+   "url": "https://edge.forgecdn.net/files/5271/360/YungsBetterDungeons-1.20-Forge-4.0.4.jar"
+  },
+  {
+   "path": "mods/artillerysupport-1.3.4-forge-mc1.20.1.jar",
+   "size": 1856304,
+   "hash": "e0260e75ef0d7a6f01386de00b6287491608c960",
+   "url": "https://edge.forgecdn.net/files/6837/345/artillerysupport-1.3.4-forge-mc1.20.1.jar"
+  },
+  {
+   "path": "mods/CrashAssistant-forge-1.19-1.20.1-1.11.12.jar",
+   "size": 3503813,
+   "hash": "b309bd4803d5fcf27397b5ea60bbe4bb332bc809",
+   "url": "https://edge.forgecdn.net/files/8636/649/CrashAssistant-forge-1.19-1.20.1-1.11.12.jar"
+  },
+  {
+   "path": "mods/marbledsapi-1.20.1-1.0.7.jar",
+   "size": 33694,
+   "hash": "4f1fbdf7bddc45ff0e1a7db42f44a424a276bd0b",
+   "url": "https://edge.forgecdn.net/files/5331/751/marbledsapi-1.20.1-1.0.7.jar"
+  },
+  {
+   "path": "mods/blueprint-1.20.1-7.1.3.jar",
+   "size": 1151213,
+   "hash": "fdf9cb568546e80485ea4402a39656ed9acfa991",
+   "url": "https://edge.forgecdn.net/files/6408/581/blueprint-1.20.1-7.1.3.jar"
+  },
+  {
+   "path": "mods/OverflowingBars-v8.0.1-1.20.1-Forge.jar",
+   "size": 73689,
+   "hash": "047ac47549ae0a21b05f70d74bcf436ee0221eef",
+   "url": "https://edge.forgecdn.net/files/5763/974/OverflowingBars-v8.0.1-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/infinitybuttons-1.20.1-4.0.7.jar",
+   "size": 1630186,
+   "hash": "f0e914b117049cfb545e39c58df890252ef2e72d",
+   "url": "https://edge.forgecdn.net/files/6630/983/infinitybuttons-1.20.1-4.0.7.jar"
+  },
+  {
+   "path": "mods/ArcheryExpansion-forge-1.20.1-1.0.7.3-all.jar",
+   "size": 369149,
+   "hash": "aaecde31d379370d2a56fd8946e2d5ba15919c37",
+   "url": "https://edge.forgecdn.net/files/7171/0/ArcheryExpansion-forge-1.20.1-1.0.7.3-all.jar"
+  },
+  {
+   "path": "mods/sodiumoptionsapi-forge-1.0.10-1.20.1.jar",
+   "size": 443978,
+   "hash": "7529fbf938787ed13a251cbf40936f8c29ec4b6c",
+   "url": "https://edge.forgecdn.net/files/6100/812/sodiumoptionsapi-forge-1.0.10-1.20.1.jar"
+  },
+  {
+   "path": "mods/timecontrol-1.20.1-1.6.0.jar",
+   "size": 137147,
+   "hash": "955afd02aaf486dd5417f08e902584ddd954de1f",
+   "url": "https://edge.forgecdn.net/files/5095/704/timecontrol-1.20.1-1.6.0.jar"
+  },
+  {
+   "path": "resourcepacks/Copper Lighter 1.2.zip",
+   "size": 311697,
+   "hash": "3dc07c53e594d24b02f135fc83e89f83581a1d89",
+   "url": "https://edge.forgecdn.net/files/6455/396/Copper%20Lighter%201.2.zip"
+  },
+  {
+   "path": "mods/lootr-forge-1.20-0.7.35.94.jar",
+   "size": 463485,
+   "hash": "1ec77a7df8adbf3290a296bf25b8f99f37a60020",
+   "url": "https://edge.forgecdn.net/files/7263/76/lootr-forge-1.20-0.7.35.94.jar"
+  },
+  {
+   "path": "mods/justplayerheads-1.20.1-4.4.jar",
+   "size": 33839,
+   "hash": "a43f56b3071c7bcbe175da2693a5f5d7d0bbd8b7",
+   "url": "https://edge.forgecdn.net/files/8211/951/justplayerheads-1.20.1-4.4.jar"
+  },
+  {
+   "path": "mods/BetterAdvancements-Forge-1.20.1-0.6.0.73.jar",
+   "size": 100436,
+   "hash": "a62ed641fe95d9fea041dea8689f5a037aece597",
+   "url": "https://edge.forgecdn.net/files/8569/648/BetterAdvancements-Forge-1.20.1-0.6.0.73.jar"
+  },
+  {
+   "path": "mods/grindstonesharpertools-1.20.1-4.2.jar",
+   "size": 38533,
+   "hash": "341e5329a46966bbe2f3b50ac2a863639661179b",
+   "url": "https://edge.forgecdn.net/files/8211/989/grindstonesharpertools-1.20.1-4.2.jar"
+  },
+  {
+   "path": "mods/horsecombatcontrols-1.20.1-1.0.3.jar",
+   "size": 24107,
+   "hash": "4eb7b53545aa68b24e891957e30f3ff9ab73674a",
+   "url": "https://edge.forgecdn.net/files/6788/953/horsecombatcontrols-1.20.1-1.0.3.jar"
+  },
+  {
+   "path": "mods/tacz-1.20.1-1.1.7-hotfix.jar",
+   "size": 52425650,
+   "hash": "7d4f578a42c9b880744ea6058a495847aac9e4c3",
+   "url": "https://edge.forgecdn.net/files/7401/617/tacz-1.20.1-1.1.7-hotfix.jar"
+  },
+  {
+   "path": "mods/gml-4.0.11-all.jar",
+   "size": 11125541,
+   "hash": "1b8899ea5a9fd45f2adf8bbb25651a0a95dc6020",
+   "url": "https://edge.forgecdn.net/files/6434/243/gml-4.0.11-all.jar"
+  },
+  {
+   "path": "mods/AmbientEnvironment-forge-1.20.1-11.0.0.1.jar",
+   "size": 7336,
+   "hash": "03c839b24e5a19f8225400be354f8ffd9572e47f",
+   "url": "https://edge.forgecdn.net/files/4598/390/AmbientEnvironment-forge-1.20.1-11.0.0.1.jar"
+  },
+  {
+   "path": "mods/[TACZ ONLY] jeffs_cursed_walking_structures-1.0.6-forge-1.20.1.jar",
+   "size": 2818740,
+   "hash": "343b6b9bcfc1641b88892aa6b54b59cb052bc33b",
+   "url": "https://edge.forgecdn.net/files/6494/127/%5BTACZ%20ONLY%5D%20jeffs_cursed_walking_structures-1.0.6-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/nostartupmessages-1.0.1.jar",
+   "size": 7035,
+   "hash": "f3c5a3cc7fa289b86213285ea9a8485a9d51d788",
+   "url": "https://edge.forgecdn.net/files/4824/101/nostartupmessages-1.0.1.jar"
+  },
+  {
+   "path": "mods/lootintegrations_yungs-1.6.jar",
+   "size": 5991,
+   "hash": "a0a2a57cb89435048819be14666c2a9f8d956828",
+   "url": "https://edge.forgecdn.net/files/8323/152/lootintegrations_yungs-1.6.jar"
+  },
+  {
+   "path": "mods/weaponmaster_ydm-forge-1.20.1-4.2.3.jar",
+   "size": 283977,
+   "hash": "9fe819dc110461f55909dabbed73e4fe3bdde158",
+   "url": "https://edge.forgecdn.net/files/5022/313/weaponmaster_ydm-forge-1.20.1-4.2.3.jar"
+  },
+  {
+   "path": "mods/stackable_stew_and_soup-forge-1.20.1-2.1.0.jar",
+   "size": 42361,
+   "hash": "4ad1f074009c6e826a54506bc54cc9bd7ef94c3d",
+   "url": "https://edge.forgecdn.net/files/8429/864/stackable_stew_and_soup-forge-1.20.1-2.1.0.jar"
+  },
+  {
+   "path": "mods/ImmersiveUI-FORGE-0.3.0.jar",
+   "size": 401514,
+   "hash": "b2b36a49f1b8daf8d8fc0521f532fb706649c09c",
+   "url": "https://edge.forgecdn.net/files/6023/593/ImmersiveUI-FORGE-0.3.0.jar"
+  },
+  {
+   "path": "resourcepacks/enchant icons 1.20 v1.3.zip",
+   "size": 164822,
+   "hash": "d9eb0746e396f3382a81d91288d8f88600d8c760",
+   "url": "https://edge.forgecdn.net/files/4572/373/enchant%20icons%201.20%20v1.3.zip"
+  },
+  {
+   "path": "mods/CreativeCore_FORGE_v2.12.39_mc1.20.1.jar",
+   "size": 1144128,
+   "hash": "aef9a8ebdf0be50b6bd8da8ab4153f5085f71a80",
+   "url": "https://edge.forgecdn.net/files/8304/882/CreativeCore_FORGE_v2.12.39_mc1.20.1.jar"
+  },
+  {
+   "path": "mods/smoothchunk-1.20.1-4.1.jar",
+   "size": 14249,
+   "hash": "3e142e4a2e12db1c9a3777879cc021aff49da088",
+   "url": "https://edge.forgecdn.net/files/6296/598/smoothchunk-1.20.1-4.1.jar"
+  },
+  {
+   "path": "mods/Pretty Rain-1.20.1-Forge-1.1.3.jar",
+   "size": 601125,
+   "hash": "9b787b001c0b573927e21fd7b04254f0170e8157",
+   "url": "https://edge.forgecdn.net/files/6411/988/Pretty%20Rain-1.20.1-Forge-1.1.3.jar"
+  },
+  {
+   "path": "mods/LongNbtKiller-Forge-1.20.1-1.0.0.jar",
+   "size": 15244,
+   "hash": "f185e91d40a1c12d96c176cdf635532e9b066bb3",
+   "url": "https://edge.forgecdn.net/files/4956/449/LongNbtKiller-Forge-1.20.1-1.0.0.jar"
+  },
+  {
+   "path": "mods/cofh_core-1.20.1-11.0.2.56.jar",
+   "size": 1509649,
+   "hash": "6f7c0056fece31bf393df450d79482810ed444af",
+   "url": "https://edge.forgecdn.net/files/5374/122/cofh_core-1.20.1-11.0.2.56.jar"
+  },
+  {
+   "path": "mods/netherite_horse_armor-forge-1.20.1-2.0a.jar",
+   "size": 22547,
+   "hash": "63475c0c2bd49b700332614e43f1bfd04c83439f",
+   "url": "https://edge.forgecdn.net/files/7020/50/netherite_horse_armor-forge-1.20.1-2.0a.jar"
+  },
+  {
+   "path": "mods/tacz-tweaks-2.11.2-all.jar",
+   "size": 1748066,
+   "hash": "889c0885b6388fc7966b956a5df4efbb1c758965",
+   "url": "https://edge.forgecdn.net/files/7293/523/tacz-tweaks-2.11.2-all.jar"
+  },
+  {
+   "path": "mods/sound-physics-remastered-forge-1.20.1-1.4.10.jar",
+   "size": 203819,
+   "hash": "629e987b2a0c9342a31dfdef67590f228d949c34",
+   "url": "https://edge.forgecdn.net/files/6352/920/sound-physics-remastered-forge-1.20.1-1.4.10.jar"
+  },
+  {
+   "path": "mods/ExtraSoundsNext-forge-1.20.1-1.4.jar",
+   "size": 220040,
+   "hash": "e2167a2e3e016cfb65a130d31c47cddcb765bd14",
+   "url": "https://edge.forgecdn.net/files/6374/963/ExtraSoundsNext-forge-1.20.1-1.4.jar"
+  },
+  {
+   "path": "mods/explosives_betaV0.1.7.13HotFix-forge-1.20.1.jar",
+   "size": 1822720,
+   "hash": "91081e429f44821528448d2ee568aeef5273c521",
+   "url": "https://edge.forgecdn.net/files/6558/3/explosives_betaV0.1.7.13HotFix-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/sparsestructures-forge-1.20.1-3.0.jar",
+   "size": 121055,
+   "hash": "3a14160106a66c54ce47c5e26d8a20c70b44d4c1",
+   "url": "https://edge.forgecdn.net/files/6453/956/sparsestructures-forge-1.20.1-3.0.jar"
+  },
+  {
+   "path": "mods/abandoned_cabins-1.2-forge-1.20.1.jar",
+   "size": 1203434,
+   "hash": "b1ea3f194f9e4a84414fcbdf6a09ccf5271d6c95",
+   "url": "https://edge.forgecdn.net/files/8154/875/abandoned_cabins-1.2-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/BiomesOPlenty-1.20.1-18.0.0.592.jar",
+   "size": 21800460,
+   "hash": "15072eb39c35a3f845d4bb04690d4b7f1808a980",
+   "url": "https://edge.forgecdn.net/files/4617/259/BiomesOPlenty-1.20.1-18.0.0.592.jar"
+  },
+  {
+   "path": "mods/giant_swamp_tree-1.0.1-forge-1.20.1.jar",
+   "size": 73622,
+   "hash": "87d312bbeef8f508180c56cae76406e5e3f903fc",
+   "url": "https://edge.forgecdn.net/files/6897/316/giant_swamp_tree-1.0.1-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/extra_compat-1.5.25.jar",
+   "size": 594131,
+   "hash": "73daad79b768afd4c233811d39696053e9bbb2da",
+   "url": "https://edge.forgecdn.net/files/6385/39/extra_compat-1.5.25.jar"
+  },
+  {
+   "path": "mods/entity_texture_features_1.20.1-forge-7.1.jar",
+   "size": 944851,
+   "hash": "e13ba95a0388d7d5b1f479e5bd7e2df78e4c4a23",
+   "url": "https://edge.forgecdn.net/files/7930/617/entity_texture_features_1.20.1-forge-7.1.jar"
+  },
+  {
+   "path": "mods/createdieselgenerators-1.20.1-1.3.8.jar",
+   "size": 3121891,
+   "hash": "abef5050bd1a700a892208ed4dd913011093d0e2",
+   "url": "https://edge.forgecdn.net/files/7350/909/createdieselgenerators-1.20.1-1.3.8.jar"
+  },
+  {
+   "path": "mods/loot_journal-forge-1.20.1-6.2.1.jar",
+   "size": 939923,
+   "hash": "7a817be0df116a6a2ff51260e3ba1eecad3eeb8d",
+   "url": "https://edge.forgecdn.net/files/8145/949/loot_journal-forge-1.20.1-6.2.1.jar"
+  },
+  {
+   "path": "mods/ftb-teams-forge-2001.3.1.jar",
+   "size": 248592,
+   "hash": "c2af94e0b86631cb75daa8de2377ff72527651ca",
+   "url": "https://edge.forgecdn.net/files/6130/786/ftb-teams-forge-2001.3.1.jar"
+  },
+  {
+   "path": "mods/Camerapture-1.10.8+mc1.20.1-forge.jar",
+   "size": 3667432,
+   "hash": "61b7d774011f0ceecb17b52dda8cea3f1bd9343b",
+   "url": "https://edge.forgecdn.net/files/7078/824/Camerapture-1.10.8%2Bmc1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/ThisRocks-1.20.1-1.5.1.jar",
+   "size": 202017,
+   "hash": "2436df16a5e8c400506695abac9cc3d257c5c93e",
+   "url": "https://edge.forgecdn.net/files/4640/536/ThisRocks-1.20.1-1.5.1.jar"
+  },
+  {
+   "path": "mods/EuphoriaPatcher-1.9.3-r5.8.1-forge.jar",
+   "size": 4231738,
+   "hash": "baec867a0e2ca1273e33df944cc39d759d516f55",
+   "url": "https://edge.forgecdn.net/files/8177/591/EuphoriaPatcher-1.9.3-r5.8.1-forge.jar"
+  },
+  {
+   "path": "mods/crescentlib-1.0.0.jar",
+   "size": 5403,
+   "hash": "fc3774985002b5f603ab8267748edd0d8bd3936c",
+   "url": "https://edge.forgecdn.net/files/5937/973/crescentlib-1.0.0.jar"
+  },
+  {
+   "path": "resourcepacks/Mandala's GUI - Dark Mode Compat 0.3.2.zip",
+   "size": 554210,
+   "hash": "2a08521c6db8d119ea74d04704a878bdcfd41cc2",
+   "url": "https://edge.forgecdn.net/files/7063/749/Mandala%27s%20GUI%20-%20Dark%20Mode%20Compat%200.3.2.zip"
+  },
+  {
+   "path": "mods/watervision-FG-mc1.20.1-v0.1.0-alpha.jar",
+   "size": 82079,
+   "hash": "504baa01e0a46a878187faad3d99bf0c30d08e40",
+   "url": "https://edge.forgecdn.net/files/7021/437/watervision-FG-mc1.20.1-v0.1.0-alpha.jar"
+  },
+  {
+   "path": "mods/chestedcompanions-1.3.1-1.20.1-FORGE.jar",
+   "size": 221141,
+   "hash": "9c0849fc0b8d73a14f57879216186c8c5b6151c7",
+   "url": "https://edge.forgecdn.net/files/5293/907/chestedcompanions-1.3.1-1.20.1-FORGE.jar"
+  },
+  {
+   "path": "mods/embeddium-0.3.31+mc1.20.1.jar",
+   "size": 1320675,
+   "hash": "bb2fa8f3e493af16af9160d049f96c614a1faf2f",
+   "url": "https://edge.forgecdn.net/files/5681/725/embeddium-0.3.31%2Bmc1.20.1.jar"
+  },
+  {
+   "path": "mods/player-animation-lib-forge-1.0.2-rc1+1.20.jar",
+   "size": 181437,
+   "hash": "16808f94a41d45d8e986b4e4ea6b02ba57fa058a",
+   "url": "https://edge.forgecdn.net/files/4587/214/player-animation-lib-forge-1.0.2-rc1%2B1.20.jar"
+  },
+  {
+   "path": "mods/CreateTweaker-forge-1.20.1-4.0.15.jar",
+   "size": 305613,
+   "hash": "b5b2812181efe228719a668f6d81546ce0c9ba25",
+   "url": "https://edge.forgecdn.net/files/6148/16/CreateTweaker-forge-1.20.1-4.0.15.jar"
+  },
+  {
+   "path": "mods/Chunky-1.3.146.jar",
+   "size": 341451,
+   "hash": "0b782d12b4ac3b03a94c28f32e9b2d5587d1dd50",
+   "url": "https://edge.forgecdn.net/files/5320/28/Chunky-1.3.146.jar"
+  },
+  {
+   "path": "mods/immersive_aircraft-1.4.1+1.20.1-forge.jar",
+   "size": 2435800,
+   "hash": "e0fcdfe54114d49b53b50514e5e2a2255a396f3f",
+   "url": "https://edge.forgecdn.net/files/8213/149/immersive_aircraft-1.4.1%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/glassbreaker-neoforge-1.4.0+1.20.jar",
+   "size": 8795,
+   "hash": "1fbe603e0765b27c6a8cf1eb4169021ecd7317ab",
+   "url": "https://edge.forgecdn.net/files/4829/809/glassbreaker-neoforge-1.4.0%2B1.20.jar"
+  },
+  {
+   "path": "mods/archers_paradox-1.20.1-5.0.0.17.jar",
+   "size": 193186,
+   "hash": "09991b139e2ee89c55f1e14385329ef41776870f",
+   "url": "https://edge.forgecdn.net/files/4970/684/archers_paradox-1.20.1-5.0.0.17.jar"
+  },
+  {
+   "path": "mods/chipped-forge-1.20.1-3.0.7.jar",
+   "size": 15060263,
+   "hash": "25ee2a0846059d8f21d28b94b7e0229b60cb5499",
+   "url": "https://edge.forgecdn.net/files/5813/138/chipped-forge-1.20.1-3.0.7.jar"
+  },
+  {
+   "path": "mods/lostcities-1.20-7.5.2.jar",
+   "size": 1402158,
+   "hash": "361bc5cfb1a703cb0ebb8df2240cf9f99950658a",
+   "url": "https://edge.forgecdn.net/files/8644/739/lostcities-1.20-7.5.2.jar"
+  },
+  {
+   "path": "mods/astikorcarts-1.20.1-1.1.8.jar",
+   "size": 231706,
+   "hash": "49a8ac1c23282fe86420f0b4527e522421f2f692",
+   "url": "https://edge.forgecdn.net/files/5574/685/astikorcarts-1.20.1-1.1.8.jar"
+  },
+  {
+   "path": "mods/extragore-1.20.1-5.2.3.1.jar",
+   "size": 49559,
+   "hash": "54efacc6db27a314284ba29bb176ca089e20a18b",
+   "url": "https://edge.forgecdn.net/files/5398/532/extragore-1.20.1-5.2.3.1.jar"
+  },
+  {
+   "path": "mods/EasyAnvils-v8.0.2-1.20.1-Forge.jar",
+   "size": 141744,
+   "hash": "d44a8b549b27713a92d59148729bf374ff3e25f0",
+   "url": "https://edge.forgecdn.net/files/5156/621/EasyAnvils-v8.0.2-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/EnchantmentDescriptions-Forge-1.20.1-17.1.20.jar",
+   "size": 69480,
+   "hash": "7942d3bf21a5060fb070f0809bf43a165b163fb5",
+   "url": "https://edge.forgecdn.net/files/7336/71/EnchantmentDescriptions-Forge-1.20.1-17.1.20.jar"
+  },
+  {
+   "path": "mods/sleep_tight-1.20-1.4.6.jar",
+   "size": 944890,
+   "hash": "ea999c5c669b615feefc4a119a86d6b2cf4fdfab",
+   "url": "https://edge.forgecdn.net/files/6947/504/sleep_tight-1.20-1.4.6.jar"
+  },
+  {
+   "path": "mods/damageindicator-2.2.1-1.20.1.jar",
+   "size": 53180,
+   "hash": "3c1b92bc44a41c913b58fe20ebde03610018f5ba",
+   "url": "https://edge.forgecdn.net/files/6471/200/damageindicator-2.2.1-1.20.1.jar"
+  },
+  {
+   "path": "mods/Sitting+-2.0.0-forge-1.20.1.jar",
+   "size": 41006,
+   "hash": "111050263948ac8f6bd7f3be17180c70b0951758",
+   "url": "https://edge.forgecdn.net/files/5579/283/Sitting%2B-2.0.0-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/konkrete_forge_1.8.0_MC_1.20-1.20.1.jar",
+   "size": 625185,
+   "hash": "2019d821bed9071daabed43979433a5473ceee49",
+   "url": "https://edge.forgecdn.net/files/5028/413/konkrete_forge_1.8.0_MC_1.20-1.20.1.jar"
+  },
+  {
+   "path": "mods/tp_shooting-1.20.1-5.1.1+tacz1.1.6-all.jar",
+   "size": 179476,
+   "hash": "43c627e23f7e72ee011085a94bdc1ba57b86a7ba",
+   "url": "https://edge.forgecdn.net/files/7034/860/tp_shooting-1.20.1-5.1.1%2Btacz1.1.6-all.jar"
+  },
+  {
+   "path": "mods/Patchouli-1.20.1-84.1-FORGE.jar",
+   "size": 642711,
+   "hash": "e91d2e2f251375d647d592b670ea6f310c2554eb",
+   "url": "https://edge.forgecdn.net/files/6164/575/Patchouli-1.20.1-84.1-FORGE.jar"
+  },
+  {
+   "path": "mods/structurecontrol-1.20.1-1.8.5.jar",
+   "size": 46533,
+   "hash": "86be0be5322c36a6a73880fef0e555d23a177cd1",
+   "url": "https://edge.forgecdn.net/files/7384/432/structurecontrol-1.20.1-1.8.5.jar"
+  },
+  {
+   "path": "mods/Xaeros_Minimap_FP24.2.0_Forge_1.20.jar",
+   "size": 1470125,
+   "hash": "f1ff67cf781da9769a1e0260f8925e6889b751b7",
+   "url": "https://edge.forgecdn.net/files/5548/212/Xaeros_Minimap_FP24.2.0_Forge_1.20.jar"
+  },
+  {
+   "path": "resourcepacks/§7§l-§4§lRepolished§7§l-§4§lSecurity§7§l-§7.zip",
+   "size": 269075,
+   "hash": "b3dddc895c5cd61b5e329161932461af8a7afd4b",
+   "url": "https://edge.forgecdn.net/files/7190/291/%C2%A77%C2%A7l-%C2%A74%C2%A7lRepolished%C2%A77%C2%A7l-%C2%A74%C2%A7lSecurity%C2%A77%C2%A7l-%C2%A77.zip"
+  },
+  {
+   "path": "mods/Searchables-forge-1.20.1-1.0.3.jar",
+   "size": 77732,
+   "hash": "ed5a23ec30c90fd06b3f1d8140614028e1fafaee",
+   "url": "https://edge.forgecdn.net/files/5284/15/Searchables-forge-1.20.1-1.0.3.jar"
+  },
+  {
+   "path": "mods/chalk-1.20.1-1.6.7.jar",
+   "size": 322379,
+   "hash": "42f34947910ca428497fac0bf2566a45959a51a5",
+   "url": "https://edge.forgecdn.net/files/7370/654/chalk-1.20.1-1.6.7.jar"
+  },
+  {
+   "path": "resourcepacks/Fire_Rekindled.zip",
+   "size": 2307951,
+   "hash": "d16b1caebf70359025c10ff9631f5b0bfb9fc23e",
+   "url": "https://edge.forgecdn.net/files/5427/995/Fire_Rekindled.zip"
+  },
+  {
+   "path": "mods/incontrol-1.20-9.4.6.jar",
+   "size": 361894,
+   "hash": "0d324b97af98938f28f58f696e0b992c42eb8f31",
+   "url": "https://edge.forgecdn.net/files/7436/213/incontrol-1.20-9.4.6.jar"
+  },
+  {
+   "path": "mods/txnilib-forge-1.0.24-1.20.1.jar",
+   "size": 3743339,
+   "hash": "a1e16b7d61f0f16a162d429ee1eab9b4e3eeb9ef",
+   "url": "https://edge.forgecdn.net/files/6533/724/txnilib-forge-1.0.24-1.20.1.jar"
+  },
+  {
+   "path": "mods/Controlling-forge-1.20.1-12.0.2.jar",
+   "size": 115280,
+   "hash": "f6d3cdd3ec68c5590cf5b2e89c38dbf031824bfd",
+   "url": "https://edge.forgecdn.net/files/4646/682/Controlling-forge-1.20.1-12.0.2.jar"
+  },
+  {
+   "path": "mods/lithostitched-forge-1.20.1-1.4.11.jar",
+   "size": 476347,
+   "hash": "d1a755de84ee5d8910ff1e65e815473056e93ece",
+   "url": "https://edge.forgecdn.net/files/6742/615/lithostitched-forge-1.20.1-1.4.11.jar"
+  },
+  {
+   "path": "mods/CommonCapabilities-1.20.1-2.9.8.jar",
+   "size": 251104,
+   "hash": "653b299ebb13dec85676fdf9b4eee5f3d485ee0c",
+   "url": "https://edge.forgecdn.net/files/6888/573/CommonCapabilities-1.20.1-2.9.8.jar"
+  },
+  {
+   "path": "resourcepacks/eatinganimations+ 1.10.zip",
+   "size": 2949184,
+   "hash": "d7f3527aa06000c25ea92b40f3c1689f149cdda3",
+   "url": "https://edge.forgecdn.net/files/4099/588/eatinganimations%2B%201.10.zip"
+  },
+  {
+   "path": "mods/bigger_vanilla_trees-forge-1.20-1.0.jar",
+   "size": 86596,
+   "hash": "ecdf4dc22d7fc15944680432692931c82988c582",
+   "url": "https://edge.forgecdn.net/files/5317/720/bigger_vanilla_trees-forge-1.20-1.0.jar"
+  },
+  {
+   "path": "mods/PresenceFootsteps-1.20.1-1.9.1-beta.1.jar",
+   "size": 7080698,
+   "hash": "6ccb76043763f929a11f1857a57b41bb70ab7512",
+   "url": "https://edge.forgecdn.net/files/5015/286/PresenceFootsteps-1.20.1-1.9.1-beta.1.jar"
+  },
+  {
+   "path": "mods/toms_storage-1.20-1.7.1.jar",
+   "size": 520148,
+   "hash": "8b70aed9e35ad78fdc2f9fcb94a29dc64ba8d757",
+   "url": "https://edge.forgecdn.net/files/6418/133/toms_storage-1.20-1.7.1.jar"
+  },
+  {
+   "path": "mods/lodestone-1.20.1-1.6.4.1.jar",
+   "size": 670934,
+   "hash": "e6346060ae70cbf103b231d8a1536bcd044c84a8",
+   "url": "https://edge.forgecdn.net/files/6213/794/lodestone-1.20.1-1.6.4.1.jar"
+  },
+  {
+   "path": "mods/GlitchCore-forge-1.20.1-0.0.1.1.jar",
+   "size": 87550,
+   "hash": "1a0aaf7c33b9acb26bf75899a43e8941cac1f6e7",
+   "url": "https://edge.forgecdn.net/files/5787/839/GlitchCore-forge-1.20.1-0.0.1.1.jar"
+  },
+  {
+   "path": "mods/AI-Improvements-1.20-0.5.2.jar",
+   "size": 29553,
+   "hash": "11ad483d1fd1f7ebd84b4940b1dc0926b3e9daa8",
+   "url": "https://edge.forgecdn.net/files/4578/262/AI-Improvements-1.20-0.5.2.jar"
+  },
+  {
+   "path": "mods/dyairdrop-1.0.0-1.20.1-hotfix3.0.jar",
+   "size": 1394413,
+   "hash": "33926a24a79f3864865077fa8d7da383b9e415d6",
+   "url": "https://edge.forgecdn.net/files/7034/214/dyairdrop-1.0.0-1.20.1-hotfix3.0.jar"
+  },
+  {
+   "path": "mods/emi_create_schematics-1.0.4.jar",
+   "size": 51758,
+   "hash": "32f35fb96c7a715b6c19d6f732cfc48245a3dcb9",
+   "url": "https://edge.forgecdn.net/files/7260/924/emi_create_schematics-1.0.4.jar"
+  },
+  {
+   "path": "mods/Orva Alarms V4.0.0 - 1.20.1.jar",
+   "size": 3609483,
+   "hash": "d15471a77554df1ac1d0393d69a1d18c8dfef94c",
+   "url": "https://edge.forgecdn.net/files/5208/160/Orva%20Alarms%20V4.0.0%20-%201.20.1.jar"
+  },
+  {
+   "path": "mods/emi-1.1.24+1.20.1+forge.jar",
+   "size": 1121750,
+   "hash": "ea320200878e4a49196760234a22da763671520a",
+   "url": "https://edge.forgecdn.net/files/8081/375/emi-1.1.24%2B1.20.1%2Bforge.jar"
+  },
+  {
+   "path": "mods/responsiveshields-2.3-mc1.18-19-20.x.jar",
+   "size": 63747,
+   "hash": "51bac4566c689abe50f5016b1de3de807a1a78aa",
+   "url": "https://edge.forgecdn.net/files/4922/27/responsiveshields-2.3-mc1.18-19-20.x.jar"
+  },
+  {
+   "path": "mods/minecraft-comes-alive-7.6.26+1.20.1-universal.jar",
+   "size": 13058547,
+   "hash": "ee5900137b6b54487276ea0e45f6d564e408af53",
+   "url": "https://edge.forgecdn.net/files/8315/977/minecraft-comes-alive-7.6.26%2B1.20.1-universal.jar"
+  },
+  {
+   "path": "mods/FpsReducer2-forge-1.20.1-2.5.1.jar",
+   "size": 125660,
+   "hash": "4920a2e1d17090007179a568181624847fba0993",
+   "url": "https://edge.forgecdn.net/files/6791/399/FpsReducer2-forge-1.20.1-2.5.1.jar"
+  },
+  {
+   "path": "mods/resourcefulconfig-forge-1.20.1-2.1.3.jar",
+   "size": 136923,
+   "hash": "597d40920dcc935f963842c817dcc4901862ab14",
+   "url": "https://edge.forgecdn.net/files/6231/176/resourcefulconfig-forge-1.20.1-2.1.3.jar"
+  },
+  {
+   "path": "mods/CerbonsAPI-Forge-1.20.1-1.1.0.jar",
+   "size": 241148,
+   "hash": "83cccb66e679d72345a5194e4ca520f647bc97e6",
+   "url": "https://edge.forgecdn.net/files/5050/80/CerbonsAPI-Forge-1.20.1-1.1.0.jar"
+  },
+  {
+   "path": "mods/FastSuite-1.20.1-5.1.2.jar",
+   "size": 26600,
+   "hash": "32ea4495b0e646f8f060e4e97d17044dd9fdefbd",
+   "url": "https://edge.forgecdn.net/files/7527/943/FastSuite-1.20.1-5.1.2.jar"
+  },
+  {
+   "path": "mods/YungsBetterJungleTemples-1.20-Forge-2.0.5.jar",
+   "size": 806652,
+   "hash": "0b3c8556983895fea980247bb4d437ca535e7259",
+   "url": "https://edge.forgecdn.net/files/5331/760/YungsBetterJungleTemples-1.20-Forge-2.0.5.jar"
+  },
+  {
+   "path": "mods/createbetterfps-1.20.1-1.1.2.jar",
+   "size": 25214,
+   "hash": "e3906e1b5cc33ad9ff930fc65b316564a3059fbf",
+   "url": "https://edge.forgecdn.net/files/7949/342/createbetterfps-1.20.1-1.1.2.jar"
+  },
+  {
+   "path": "mods/tenshilib-1.20.1-1.7.6-forge.jar",
+   "size": 465737,
+   "hash": "4a8f6ac745297430e64b50466f338c2b2aa8b101",
+   "url": "https://edge.forgecdn.net/files/5240/455/tenshilib-1.20.1-1.7.6-forge.jar"
+  },
+  {
+   "path": "mods/oculus-mc1.20.1-1.8.0.jar",
+   "size": 2851119,
+   "hash": "984f774e71790deaec674c7587bd24e0711871b2",
+   "url": "https://edge.forgecdn.net/files/6020/952/oculus-mc1.20.1-1.8.0.jar"
+  },
+  {
+   "path": "mods/DiagonalWalls-v8.0.4-1.20.1-Forge.jar",
+   "size": 173567,
+   "hash": "cada35009f4f268d1685be9ce888b610b1ae607d",
+   "url": "https://edge.forgecdn.net/files/5918/171/DiagonalWalls-v8.0.4-1.20.1-Forge.jar"
+  },
+  {
+   "path": "mods/bwncr-forge-1.20.1-3.17.2.jar",
+   "size": 28225,
+   "hash": "fb22bf4c7293cd1791f172918ae81863ed1e81dd",
+   "url": "https://edge.forgecdn.net/files/5969/233/bwncr-forge-1.20.1-3.17.2.jar"
+  },
+  {
+   "path": "mods/modernfix-forge-5.27.72+mc1.20.1.jar",
+   "size": 1000069,
+   "hash": "a1954e427611b0f99cf48aa14700a5a1b480c2fd",
+   "url": "https://edge.forgecdn.net/files/8613/265/modernfix-forge-5.27.72%2Bmc1.20.1.jar"
+  },
+  {
+   "path": "mods/ftb-xmod-compat-forge-2.1.3.jar",
+   "size": 129725,
+   "hash": "0584f628d2bc6a612d79dee368324357ebae1423",
+   "url": "https://edge.forgecdn.net/files/6402/486/ftb-xmod-compat-forge-2.1.3.jar"
+  },
+  {
+   "path": "mods/fabric-api-0.92.6+1.11.14+1.20.1.jar",
+   "size": 3065813,
+   "hash": "285c22b2567b9fdf98ef9808eceb5557de9611d3",
+   "url": "https://edge.forgecdn.net/files/6885/853/fabric-api-0.92.6%2B1.11.14%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/jei-1.20.1-forge-15.20.0.129.jar",
+   "size": 1409642,
+   "hash": "eba88424bd28c8bce0e49da13ada71cd47148b47",
+   "url": "https://edge.forgecdn.net/files/7391/695/jei-1.20.1-forge-15.20.0.129.jar"
+  },
+  {
+   "path": "mods/realmrpg_skeletons-1.1.0-forge-1.20.1.jar",
+   "size": 652022,
+   "hash": "b3e2385a5df9a24b12089b76f97a9e9337956255",
+   "url": "https://edge.forgecdn.net/files/6058/824/realmrpg_skeletons-1.1.0-forge-1.20.1.jar"
+  },
+  {
+   "path": "resourcepacks/§6No Enchant Glint 1.20.1.zip",
+   "size": 20398,
+   "hash": "3f5e68465a8d54bd570fd1a4a07630be9fc35650",
+   "url": "https://edge.forgecdn.net/files/4660/358/%C2%A76No%20Enchant%20Glint%201.20.1.zip"
+  },
+  {
+   "path": "mods/alternate_current-mc1.20-1.7.0.jar",
+   "size": 36703,
+   "hash": "02def44a2c416459ee5daecbe1caa6d78571e205",
+   "url": "https://edge.forgecdn.net/files/4721/662/alternate_current-mc1.20-1.7.0.jar"
+  },
+  {
+   "path": "mods/inventoryhud.forge.1.20.1-3.4.26.jar",
+   "size": 238088,
+   "hash": "f0adda10a3d6549e6dfdffd41e72270c61c8a302",
+   "url": "https://edge.forgecdn.net/files/5639/966/inventoryhud.forge.1.20.1-3.4.26.jar"
+  },
+  {
+   "path": "resourcepacks/Simple_Click_Universal.zip",
+   "size": 19629,
+   "hash": "25e2e42acd1c09f6698735c64e2349bdc4f2d2e4",
+   "url": "https://edge.forgecdn.net/files/6740/275/Simple_Click_Universal.zip"
+  },
+  {
+   "path": "mods/radioactive-0.4.6.1.jar",
+   "size": 31326485,
+   "hash": "14204e12029f8441b4d6ca4dcdfe507cab79ada5",
+   "url": "https://edge.forgecdn.net/files/8867/796/radioactive-0.4.6.1.jar"
+  },
+  {
+   "path": "mods/EMIEnchants-forge-1.19.3-1.20.4-1.0.0.jar",
+   "size": 33704,
+   "hash": "d01c60fa55b9bc0700c23b04afc1fb43d579ccc1",
+   "url": "https://edge.forgecdn.net/files/5425/207/EMIEnchants-forge-1.19.3-1.20.4-1.0.0.jar"
+  },
+  {
+   "path": "mods/rhino-forge-2001.2.3-build.10.jar",
+   "size": 1798244,
+   "hash": "c83c9b719a6bab33fbd2b3f2f680eb3adbfc1aa1",
+   "url": "https://edge.forgecdn.net/files/6186/971/rhino-forge-2001.2.3-build.10.jar"
+  },
+  {
+   "path": "mods/AttributeFix-Forge-1.20.1-21.0.5.jar",
+   "size": 19499,
+   "hash": "76d6b2d0f2a3c9842587ad20666ba419cd8c1efa",
+   "url": "https://edge.forgecdn.net/files/7612/291/AttributeFix-Forge-1.20.1-21.0.5.jar"
+  },
+  {
+   "path": "mods/ftbquestlocalizer-1.20.1-forge-3.2.2.jar",
+   "size": 36816,
+   "hash": "533a708ae1f979c59f4715d9d929d738d26f5405",
+   "url": "https://edge.forgecdn.net/files/6933/560/ftbquestlocalizer-1.20.1-forge-3.2.2.jar"
+  },
+  {
+   "path": "mods/sodiumextras-forge-1.0.7-1.20.1.jar",
+   "size": 438540,
+   "hash": "7603f44bc4750774fbbdc07a3153c391650fcf3d",
+   "url": "https://edge.forgecdn.net/files/6041/697/sodiumextras-forge-1.0.7-1.20.1.jar"
+  },
+  {
+   "path": "mods/Abandoned Watchtowers 7.0 Forge 1.20.1.jar",
+   "size": 795681,
+   "hash": "9d6d9a9d4c601155d73e84d12d8acb858699d5ce",
+   "url": "https://edge.forgecdn.net/files/7776/825/Abandoned%20Watchtowers%207.0%20Forge%201.20.1.jar"
+  },
+  {
+   "path": "resourcepacks/Create Immersive Aircrafts Resource Pack 1.20.1 - 2.0.zip",
+   "size": 95762,
+   "hash": "ec0a9ed7b65989c539102ea8f54e8e7fcb46b072",
+   "url": "https://edge.forgecdn.net/files/5096/356/Create%20Immersive%20Aircrafts%20Resource%20Pack%201.20.1%20-%202.0.zip"
+  },
+  {
+   "path": "mods/cerulean-forge-1.0.0-1.20.1.jar",
+   "size": 524370,
+   "hash": "57697d040d21348173b4c06cb8fcb8536746525b",
+   "url": "https://edge.forgecdn.net/files/6489/710/cerulean-forge-1.0.0-1.20.1.jar"
+  },
+  {
+   "path": "mods/refinedpolymorph-0.1.1-1.20.1.jar",
+   "size": 25272,
+   "hash": "6268974fcb84a01d52b70a78232c2bd6f2a450f8",
+   "url": "https://edge.forgecdn.net/files/5227/282/refinedpolymorph-0.1.1-1.20.1.jar"
+  },
+  {
+   "path": "mods/ParCool-CompatibilityAddon-1.20.1-3.4.1.5-1.1.jar",
+   "size": 24155,
+   "hash": "ffc2659eb47725384e501ecc598d9fbe9dffc77d",
+   "url": "https://edge.forgecdn.net/files/6965/38/ParCool-CompatibilityAddon-1.20.1-3.4.1.5-1.1.jar"
+  },
+  {
+   "path": "mods/BadMobs-1.20.1-19.0.4.jar",
+   "size": 10425,
+   "hash": "100f29f6c425688bcbd77d1a3b99b12e18f019cd",
+   "url": "https://edge.forgecdn.net/files/5086/469/BadMobs-1.20.1-19.0.4.jar"
+  },
+  {
+   "path": "mods/item_scrapper-1.4.0.jar",
+   "size": 215314,
+   "hash": "3a90cfdb4378b7ec812b34641a226120d97259b7",
+   "url": "https://edge.forgecdn.net/files/8590/2/item_scrapper-1.4.0.jar"
+  },
+  {
+   "path": "mods/Neruina-2.1.2-forge+1.20.1.jar",
+   "size": 3086403,
+   "hash": "a02a8ccd580ba3c37ba26ff19cf35b221ae2a073",
+   "url": "https://edge.forgecdn.net/files/5666/519/Neruina-2.1.2-forge%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/entityculling-forge-1.9.5-mc1.20.1.jar",
+   "size": 1569588,
+   "hash": "524be2ed63e9f131a17393ead67cd3fddc97ca2b",
+   "url": "https://edge.forgecdn.net/files/7396/677/entityculling-forge-1.9.5-mc1.20.1.jar"
+  },
+  {
+   "path": "mods/immersive_weathering-1.20.1-2.0.5-forge.jar",
+   "size": 2269048,
+   "hash": "d89ad3793ffb97df27f415ac6cc07c61460dd9f3",
+   "url": "https://edge.forgecdn.net/files/6116/941/immersive_weathering-1.20.1-2.0.5-forge.jar"
+  },
+  {
+   "path": "mods/Gunfire Overhaul-0.1.5-a Forge-1.20.1.jar",
+   "size": 6123314,
+   "hash": "7ca1f83395fb5c2943a82a9369aa1765bc6a9180",
+   "url": "https://edge.forgecdn.net/files/7282/863/Gunfire%20Overhaul-0.1.5-a%20Forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/JustEnoughAdvancements-1.20.1-5.0.1.jar",
+   "size": 37823,
+   "hash": "bd0a5ed5c89b1ef4f6218a9e3cd328ec7fe473cd",
+   "url": "https://edge.forgecdn.net/files/4631/663/JustEnoughAdvancements-1.20.1-5.0.1.jar"
+  },
+  {
+   "path": "mods/Item Scrapper Pack - Armor  Tools.jar",
+   "size": 64874,
+   "hash": "d9ca300106e1b32c9859f8feb07f56526019873d",
+   "url": "https://edge.forgecdn.net/files/6658/722/Item%20Scrapper%20Pack%20-%20Armor%20%20Tools.jar"
+  },
+  {
+   "path": "mods/majrusz-library-forge-1.20.1-7.0.8.jar",
+   "size": 437340,
+   "hash": "be0e1b5808206abcc2ff6a369ce0c2ba53968c55",
+   "url": "https://edge.forgecdn.net/files/5302/100/majrusz-library-forge-1.20.1-7.0.8.jar"
+  },
+  {
+   "path": "mods/Aquaculture-1.20.1-2.5.7.jar",
+   "size": 601839,
+   "hash": "308a0e92401e29bdb9cae24532a3b07a1bf6e757",
+   "url": "https://edge.forgecdn.net/files/7331/172/Aquaculture-1.20.1-2.5.7.jar"
+  },
+  {
+   "path": "resourcepacks/Visual Potions Effect 1.0.1.zip",
+   "size": 27185,
+   "hash": "601ce22e2669abb5b0dad5880a4a29c11682adb7",
+   "url": "https://edge.forgecdn.net/files/5588/351/Visual%20Potions%20Effect%201.0.1.zip"
+  },
+  {
+   "path": "mods/YetAnotherConfigLib-3.6.2+1.20.1-forge.jar",
+   "size": 1111897,
+   "hash": "044fe3b2bd50d2a00d07bd44a2cbdd677617786e",
+   "url": "https://edge.forgecdn.net/files/5963/252/YetAnotherConfigLib-3.6.2%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/appleskin-forge-mc1.20.1-2.5.1.jar",
+   "size": 47428,
+   "hash": "81919356f84eab14258db98924b66c3c38e372b1",
+   "url": "https://edge.forgecdn.net/files/4770/828/appleskin-forge-mc1.20.1-2.5.1.jar"
+  },
+  {
+   "path": "mods/logprot-1.20.1-3.5.jar",
+   "size": 14015,
+   "hash": "26347b80241985cc80022fee9dbc3e62593cbe88",
+   "url": "https://edge.forgecdn.net/files/6293/742/logprot-1.20.1-3.5.jar"
+  },
+  {
+   "path": "mods/crashutilities-8.1.4.jar",
+   "size": 233000,
+   "hash": "e3c00b7591fd5ea99cfbb853b9369fb999d68ed0",
+   "url": "https://edge.forgecdn.net/files/4716/86/crashutilities-8.1.4.jar"
+  },
+  {
+   "path": "mods/farsight-1.20.1-4.5.jar",
+   "size": 441356,
+   "hash": "985eb925a7d8e3d3eca79f7759f59d0af09e3831",
+   "url": "https://edge.forgecdn.net/files/7016/585/farsight-1.20.1-4.5.jar"
+  },
+  {
+   "path": "mods/catalogue-forge-1.20.1-1.8.0.jar",
+   "size": 240394,
+   "hash": "b8cc73db430fa6015671492d4332a65a8c2f5cae",
+   "url": "https://edge.forgecdn.net/files/4766/90/catalogue-forge-1.20.1-1.8.0.jar"
+  },
+  {
+   "path": "mods/fzzy_config-0.7.6+1.20.1+forge.jar",
+   "size": 2374667,
+   "hash": "2e9ca1c5f028c251e1bc18b9ebaa06d401c8e624",
+   "url": "https://edge.forgecdn.net/files/7568/893/fzzy_config-0.7.6%2B1.20.1%2Bforge.jar"
+  },
+  {
+   "path": "mods/healingcampfire-1.20.1-6.3.jar",
+   "size": 35554,
+   "hash": "649bede1452a3725162f8ef7e3fa79f03f14caa9",
+   "url": "https://edge.forgecdn.net/files/8341/101/healingcampfire-1.20.1-6.3.jar"
+  },
+  {
+   "path": "mods/THEUNDEADREVAMPED_1.9M_1.20.1.jar",
+   "size": 7890855,
+   "hash": "362c8874a7899a7eec9c1e108020d01ffd58b7eb",
+   "url": "https://edge.forgecdn.net/files/7361/99/THEUNDEADREVAMPED_1.9M_1.20.1.jar"
+  },
+  {
+   "path": "mods/distraction_free_recipes-forge-1.2.1-1.20.1.jar",
+   "size": 241822,
+   "hash": "8cb739a7b1707d535b29a01e8b7d45e31d2874c0",
+   "url": "https://edge.forgecdn.net/files/6110/178/distraction_free_recipes-forge-1.2.1-1.20.1.jar"
+  },
+  {
+   "path": "mods/spacecatasb-forge-20.14.0.jar",
+   "size": 84753,
+   "hash": "0510dc943813a667b41a1624401761cbb1116f16",
+   "url": "https://edge.forgecdn.net/files/6843/216/spacecatasb-forge-20.14.0.jar"
+  },
+  {
+   "path": "mods/Library_of_Exile-1.20.1-2.1.5.jar",
+   "size": 634987,
+   "hash": "fd33c0e3c016f9c4e4db3ff7c626db314de9a3ad",
+   "url": "https://edge.forgecdn.net/files/7167/23/Library_of_Exile-1.20.1-2.1.5.jar"
+  },
+  {
+   "path": "mods/More Wandering Trades 1.0.0 - 1.20.1.jar",
+   "size": 28331,
+   "hash": "485000b16984877955c6691bbce2cabbacb2bde9",
+   "url": "https://edge.forgecdn.net/files/4992/447/More%20Wandering%20Trades%201.0.0%20-%201.20.1.jar"
+  },
+  {
+   "path": "mods/reap-forge-1.20.1-1.1.2.jar",
+   "size": 141658,
+   "hash": "86bf74066679dfe82635f4aa899ca21007c0af58",
+   "url": "https://edge.forgecdn.net/files/5592/709/reap-forge-1.20.1-1.1.2.jar"
+  },
+  {
+   "path": "mods/psg-5.7.0d-forge-1.20.1.jar",
+   "size": 403335,
+   "hash": "6dc65ec8d857e2ce1ad5de4bdc51326a9c687b68",
+   "url": "https://edge.forgecdn.net/files/7170/300/psg-5.7.0d-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/CarbonConfig-1.20-1.2.7.1.jar",
+   "size": 1036789,
+   "hash": "7b409453264b78c26a8505fbcd4125b7e2fe0154",
+   "url": "https://edge.forgecdn.net/files/6540/92/CarbonConfig-1.20-1.2.7.1.jar"
+  },
+  {
+   "path": "mods/Placebo-1.20.1-8.6.3.jar",
+   "size": 282474,
+   "hash": "e85f53de2e582a79ce25ff1df1e7b5b5fc08440f",
+   "url": "https://edge.forgecdn.net/files/6274/231/Placebo-1.20.1-8.6.3.jar"
+  },
+  {
+   "path": "mods/harmfulsmoke-1.0.7-alpha-forge-1.20.1.jar",
+   "size": 168166,
+   "hash": "3b4fe2dacdb0480484905075c2f61ef3bb7949a2",
+   "url": "https://edge.forgecdn.net/files/6050/160/harmfulsmoke-1.0.7-alpha-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/worldplaytime-1.2.3-1.20.x-FORGE.jar",
+   "size": 83163,
+   "hash": "fd2d2b5ba5aba079020c76fa865d4db27cfe3520",
+   "url": "https://edge.forgecdn.net/files/5920/87/worldplaytime-1.2.3-1.20.x-FORGE.jar"
+  },
+  {
+   "path": "mods/aquaculturedelight-1.1.1-forge-1.20.1.jar",
+   "size": 225149,
+   "hash": "e20e281d1d8909d334a331e110ad091d4b03027f",
+   "url": "https://edge.forgecdn.net/files/6259/758/aquaculturedelight-1.1.1-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/abandoned_urban-1.1.0-forge-1.20.1.jar",
+   "size": 244395,
+   "hash": "de01049776e9f6de6894f6739086f107bd7f9e9b",
+   "url": "https://edge.forgecdn.net/files/5297/465/abandoned_urban-1.1.0-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/Kiwi-1.20.1-Forge-11.10.0.jar",
+   "size": 1677003,
+   "hash": "08059768c1d7690dab557c73faeb3dcbad851d3c",
+   "url": "https://edge.forgecdn.net/files/7289/940/Kiwi-1.20.1-Forge-11.10.0.jar"
+  },
+  {
+   "path": "mods/create_kart-2.3.0-forge-1.20.1.jar",
+   "size": 1996995,
+   "hash": "bfcd48e4ff7ebd21f5a30521131682d068eaca32",
+   "url": "https://edge.forgecdn.net/files/6325/893/create_kart-2.3.0-forge-1.20.1.jar"
+  },
+  {
+   "path": "resourcepacks/boss-refreshed-v2-1.19-1.21.zip",
+   "size": 237777,
+   "hash": "a8199cee9b81b9746dcf4020c76430a5804c91ed",
+   "url": "https://edge.forgecdn.net/files/6597/394/boss-refreshed-v2-1.19-1.21.zip"
+  },
+  {
+   "path": "mods/charmofundying-forge-6.5.0+1.20.1.jar",
+   "size": 169487,
+   "hash": "2afdc7f42b47384062012e54439c4aab90fb7063",
+   "url": "https://edge.forgecdn.net/files/5159/193/charmofundying-forge-6.5.0%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/nocube's_better_grindstone_1.0.1_forge_1.20.1.jar",
+   "size": 10434,
+   "hash": "9e7d524e1357196a2355b1effab8a8d98fa59440",
+   "url": "https://edge.forgecdn.net/files/4711/296/nocube%27s_better_grindstone_1.0.1_forge_1.20.1.jar"
+  },
+  {
+   "path": "mods/bettermobcombat-forge-1.20.1-1.3.0-all.jar",
+   "size": 280262,
+   "hash": "fee499a8c76c5dfced84b01bfbd6323d7c0e8159",
+   "url": "https://edge.forgecdn.net/files/6125/563/bettermobcombat-forge-1.20.1-1.3.0-all.jar"
+  },
+  {
+   "path": "mods/corpse-forge-1.20.1-1.0.23.jar",
+   "size": 245644,
+   "hash": "843b16ca88bc5c390bb22a2a84437e6bffdd43dd",
+   "url": "https://edge.forgecdn.net/files/7018/272/corpse-forge-1.20.1-1.0.23.jar"
+  },
+  {
+   "path": "mods/The-Hordes-1.20.1-1.5.4c.jar",
+   "size": 586378,
+   "hash": "43c4dfe11ed5d890572996c3c7ebddf9891f5bc2",
+   "url": "https://edge.forgecdn.net/files/6718/502/The-Hordes-1.20.1-1.5.4c.jar"
+  },
+  {
+   "path": "mods/baguettelib-1.20.1-Forge-1.1.5.jar",
+   "size": 31868,
+   "hash": "7aaab6216e7fc72e1606b1e35f1f56a18f01153f",
+   "url": "https://edge.forgecdn.net/files/7287/505/baguettelib-1.20.1-Forge-1.1.5.jar"
+  },
+  {
+   "path": "mods/smarterfarmers-1.20-2.1.2.jar",
+   "size": 223368,
+   "hash": "03bae1d509d5a9644bf2ef955fefb2e6b78fc861",
+   "url": "https://edge.forgecdn.net/files/6331/323/smarterfarmers-1.20-2.1.2.jar"
+  },
+  {
+   "path": "mods/JadeAddons-1.20.1-Forge-5.5.1.jar",
+   "size": 91754,
+   "hash": "c4339eb3ef0c4728cb511efe60726653a35c7a0d",
+   "url": "https://edge.forgecdn.net/files/8203/724/JadeAddons-1.20.1-Forge-5.5.1.jar"
+  },
+  {
+   "path": "mods/cannibal-1.0.5-1.20.1.jar",
+   "size": 1118585,
+   "hash": "a1d7deb09cd854458ef8c4003f19e3a87164ad30",
+   "url": "https://edge.forgecdn.net/files/4845/238/cannibal-1.0.5-1.20.1.jar"
+  },
+  {
+   "path": "mods/citadel-2.6.3-1.20.1.jar",
+   "size": 3185275,
+   "hash": "fb0b1fa96ce28e4be77b38ad95d83c3da7ec8316",
+   "url": "https://edge.forgecdn.net/files/7476/570/citadel-2.6.3-1.20.1.jar"
+  },
+  {
+   "path": "mods/polymorph-forge-0.49.10+1.20.1.jar",
+   "size": 299601,
+   "hash": "e4afd6f512cc06311320357ed974cee586e031c3",
+   "url": "https://edge.forgecdn.net/files/6450/982/polymorph-forge-0.49.10%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/lrarmor-1.20.1-0.1.4.3.jar",
+   "size": 887099,
+   "hash": "d6172c718e9d21d4445a7909f1d106adcaf1b3e7",
+   "url": "https://edge.forgecdn.net/files/5686/783/lrarmor-1.20.1-0.1.4.3.jar"
+  },
+  {
+   "path": "mods/immersive_machinery-0.2.0+1.20.1-forge.jar",
+   "size": 899304,
+   "hash": "e97041a7702b180dd519d17ae8c17b1a7cb932fa",
+   "url": "https://edge.forgecdn.net/files/6492/547/immersive_machinery-0.2.0%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/DustrialDecor-1.3.5-1.20.jar",
+   "size": 415067,
+   "hash": "ef86275625bd43fe6c5a1563b768568384137897",
+   "url": "https://edge.forgecdn.net/files/5074/515/DustrialDecor-1.3.5-1.20.jar"
+  },
+  {
+   "path": "mods/searchlight-1.20-forge-1.1.11.jar",
+   "size": 111167,
+   "hash": "f52e4051a5d28397f9c3e8de48e7b4a56241a3bc",
+   "url": "https://edge.forgecdn.net/files/4619/325/searchlight-1.20-forge-1.1.11.jar"
+  },
+  {
+   "path": "mods/leaky-1.20.1-2.3.jar",
+   "size": 16783,
+   "hash": "4a55b296f4a220a78b495b14a522adf05fe50e07",
+   "url": "https://edge.forgecdn.net/files/7365/942/leaky-1.20.1-2.3.jar"
+  },
+  {
+   "path": "mods/skys_overworld_netherite-forge-3.0-1.20.1.jar",
+   "size": 71118,
+   "hash": "a81750f72b94c36f6ba466025ea5dc686a9ddd86",
+   "url": "https://edge.forgecdn.net/files/7196/670/skys_overworld_netherite-forge-3.0-1.20.1.jar"
+  },
+  {
+   "path": "mods/dummmmmmy-1.20-2.0.9.jar",
+   "size": 363044,
+   "hash": "782d16edca6fa22fb72fa825cec39117bbb7e78a",
+   "url": "https://edge.forgecdn.net/files/6860/192/dummmmmmy-1.20-2.0.9.jar"
+  },
+  {
+   "path": "resourcepacks/Create Simple Storage 2.1.zip",
+   "size": 78236,
+   "hash": "9aeba68908b086b8eb74a731b0c4b34795799b88",
+   "url": "https://edge.forgecdn.net/files/4559/986/Create%20Simple%20Storage%202.1.zip"
+  },
+  {
+   "path": "mods/ritchiesprojectilelib-2.1.1-mc.1.20.1-forge.jar",
+   "size": 78625,
+   "hash": "3e13ad86b2cc4107b8a18eec1d980ed19cdc37aa",
+   "url": "https://edge.forgecdn.net/files/7292/523/ritchiesprojectilelib-2.1.1-mc.1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/ExtremeSoundMuffler-3.51-forge-1.20.1.jar",
+   "size": 270331,
+   "hash": "025499c74e1e9305fa931b44c3832f43b1925ec7",
+   "url": "https://edge.forgecdn.net/files/7469/697/ExtremeSoundMuffler-3.51-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/bettercombat-forge-1.8.6+1.20.1.jar",
+   "size": 1050118,
+   "hash": "70c20cd81a4051b2ad4289ff6522e80b397d7b3d",
+   "url": "https://edge.forgecdn.net/files/5625/757/bettercombat-forge-1.8.6%2B1.20.1.jar"
+  },
+  {
+   "path": "mods/biomereplacer-2.2-hippo-forge.jar",
+   "size": 405252,
+   "hash": "0a5560d70ebe0adab8a0554d5abde1db6dfd60ae",
+   "url": "https://edge.forgecdn.net/files/7200/634/biomereplacer-2.2-hippo-forge.jar"
+  },
+  {
+   "path": "mods/auudio_forge_1.0.3_MC_1.19.3.jar",
+   "size": 27560,
+   "hash": "584ed872789341ab42058a6c1fd49e2840aeacd2",
+   "url": "https://edge.forgecdn.net/files/4203/288/auudio_forge_1.0.3_MC_1.19.3.jar"
+  },
+  {
+   "path": "mods/immersive_melodies-0.6.1+1.20.1-forge.jar",
+   "size": 5517554,
+   "hash": "4b2f3f2ec9449ecaf5edd8b7a48bec854105c645",
+   "url": "https://edge.forgecdn.net/files/8074/276/immersive_melodies-0.6.1%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/Ping-Wheel-1.12.1-forge-1.20.1.jar",
+   "size": 157314,
+   "hash": "54a5964c89ed073a2856d22799ceb174febd9329",
+   "url": "https://edge.forgecdn.net/files/7409/916/Ping-Wheel-1.12.1-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/structure_gel-1.20.1-2.16.2.jar",
+   "size": 966028,
+   "hash": "ec8c59d2a69eca3249a8da673f572b40b6d59895",
+   "url": "https://edge.forgecdn.net/files/5278/429/structure_gel-1.20.1-2.16.2.jar"
+  },
+  {
+   "path": "mods/fragmentum-forge-1.20.1-1.5.2.jar",
+   "size": 2737065,
+   "hash": "d90de61cab08194a606246f1ac7677cebfcb7c59",
+   "url": "https://edge.forgecdn.net/files/8506/891/fragmentum-forge-1.20.1-1.5.2.jar"
+  },
+  {
+   "path": "mods/clientcrafting-1.20.1-2.1.jar",
+   "size": 7726,
+   "hash": "8305d002730b5a68364a3daa41d5a33bc7adb02d",
+   "url": "https://edge.forgecdn.net/files/7920/135/clientcrafting-1.20.1-2.1.jar"
+  },
+  {
+   "path": "mods/coroutil-forge-1.20.1-1.3.7.jar",
+   "size": 64187,
+   "hash": "7f5f0b62a638b6053c95919cbe8c2bea2e0c93d0",
+   "url": "https://edge.forgecdn.net/files/5096/38/coroutil-forge-1.20.1-1.3.7.jar"
+  },
+  {
+   "path": "mods/mixintracereforged-forge-1.0.0-1.20.1.jar",
+   "size": 91846,
+   "hash": "e00d8db134dfa4493ba2586198b133336c56ca5c",
+   "url": "https://edge.forgecdn.net/files/6152/628/mixintracereforged-forge-1.0.0-1.20.1.jar"
+  },
+  {
+   "path": "mods/nohurtflash-1.20.1-0.1.2.jar",
+   "size": 4227,
+   "hash": "b347da1c990d7f799ed870e735a6484da9f87b3e",
+   "url": "https://edge.forgecdn.net/files/8160/26/nohurtflash-1.20.1-0.1.2.jar"
+  },
+  {
+   "path": "mods/iglib-1.0.5-forge-1.20.1.jar",
+   "size": 15524,
+   "hash": "8312e0569793bedcad9c404250ac7748393c8153",
+   "url": "https://edge.forgecdn.net/files/7193/147/iglib-1.0.5-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/lanserverproperties-1.11-forge.jar",
+   "size": 44413,
+   "hash": "1d555c3b557ced685d634d40713d042207c09b7e",
+   "url": "https://edge.forgecdn.net/files/4666/415/lanserverproperties-1.11-forge.jar"
+  },
+  {
+   "path": "mods/watermedia_youtube_plugin-2.1.2.jar",
+   "size": 3830072,
+   "hash": "1f4d208ed9292189dd99147a9dae7c1d4bc95ad5",
+   "url": "https://edge.forgecdn.net/files/7543/999/watermedia_youtube_plugin-2.1.2.jar"
+  },
+  {
+   "path": "mods/marbledsarsenal-1.20.1-2.2.0.jar",
+   "size": 526067,
+   "hash": "16d25e0b718f68870fb1a846fbad4c99a8d9c803",
+   "url": "https://edge.forgecdn.net/files/5540/937/marbledsarsenal-1.20.1-2.2.0.jar"
+  },
+  {
+   "path": "mods/structure_layout_optimizer-forge-1.0.11.jar",
+   "size": 246413,
+   "hash": "c2f2d42c987a611c6a14769ec02099e3439dc0f3",
+   "url": "https://edge.forgecdn.net/files/7139/29/structure_layout_optimizer-forge-1.0.11.jar"
+  },
+  {
+   "path": "mods/fancymenu_forge_3.7.0_MC_1.20.1.jar",
+   "size": 3628603,
+   "hash": "f33a40f7d33585e781d90d00d156178e369ae8ed",
+   "url": "https://edge.forgecdn.net/files/6918/987/fancymenu_forge_3.7.0_MC_1.20.1.jar"
+  },
+  {
+   "path": "mods/jeffsgibbing-1.0.4-forge-1.20.1 Part II.jar",
+   "size": 580430,
+   "hash": "40bf976fc0cbf8e3331ef6140d619dc4f6f418c1",
+   "url": "https://edge.forgecdn.net/files/6620/359/jeffsgibbing-1.0.4-forge-1.20.1%20Part%20II.jar"
+  },
+  {
+   "path": "mods/Steam_Rails-1.6.15-beta+forge-mc1.20.1.jar",
+   "size": 10000104,
+   "hash": "924c3efb2187138b85a0d5285dbb65b371c4f7e9",
+   "url": "https://edge.forgecdn.net/files/7443/695/Steam_Rails-1.6.15-beta%2Bforge-mc1.20.1.jar"
+  },
+  {
+   "path": "mods/handcrafted-forge-1.20.1-3.0.6.jar",
+   "size": 7111059,
+   "hash": "f1b9a009529134c736c59d6d192d53a4a25e5e5f",
+   "url": "https://edge.forgecdn.net/files/5118/729/handcrafted-forge-1.20.1-3.0.6.jar"
+  },
+  {
+   "path": "mods/fastpaintings-1.20-1.2.7.jar",
+   "size": 309400,
+   "hash": "036137a54b8f503794cf38296ff4c7fbf2e9d5cc",
+   "url": "https://edge.forgecdn.net/files/5324/825/fastpaintings-1.20-1.2.7.jar"
+  },
+  {
+   "path": "resourcepacks/Connected_Reinforced_Glass_Textures(1.21).zip",
+   "size": 150586,
+   "hash": "272a1378397b6ac02c0261e29b29672cf863f552",
+   "url": "https://edge.forgecdn.net/files/5554/318/Connected_Reinforced_Glass_Textures%281.21%29.zip"
+  },
+  {
+   "path": "mods/chunksending-1.20.1-2.8.jar",
+   "size": 11734,
+   "hash": "befdcf1c0177c8dd97d68ebb3c5c5581065caefe",
+   "url": "https://edge.forgecdn.net/files/4894/789/chunksending-1.20.1-2.8.jar"
+  },
+  {
+   "path": "mods/majruszs-difficulty-forge-1.20.1-1.9.10.jar",
+   "size": 777242,
+   "hash": "18495da41285e8450d1b5fcd066816f6cf55f3a7",
+   "url": "https://edge.forgecdn.net/files/5293/465/majruszs-difficulty-forge-1.20.1-1.9.10.jar"
+  },
+  {
+   "path": "mods/Quest Kill Task-0.2.0+1.20.1-forge.jar",
+   "size": 201963,
+   "hash": "b62edb76dc516d83362a7da603a9fafa0b0b00fd",
+   "url": "https://edge.forgecdn.net/files/6237/236/Quest%20Kill%20Task-0.2.0%2B1.20.1-forge.jar"
+  },
+  {
+   "path": "mods/ecologics-forge-1.20.1-2.2.4.jar",
+   "size": 1828904,
+   "hash": "5f245e903af1d92fd8f34c921620e1eaf0d4a02c",
+   "url": "https://edge.forgecdn.net/files/7479/472/ecologics-forge-1.20.1-2.2.4.jar"
+  },
+  {
+   "path": "mods/immersive_optimization-forge-1.20.1-0.2.0.jar",
+   "size": 57631,
+   "hash": "d67ed8b1e1616349e486537a7f71e03353c0cdfd",
+   "url": "https://edge.forgecdn.net/files/8429/401/immersive_optimization-forge-1.20.1-0.2.0.jar"
+  },
+  {
+   "path": "mods/mobplayeranimator-forge-1.20.1-1.3.3-all.jar",
+   "size": 223397,
+   "hash": "5767ecee24e34efb138403a45de1589e38ddc624",
+   "url": "https://edge.forgecdn.net/files/6125/584/mobplayeranimator-forge-1.20.1-1.3.3-all.jar"
+  },
+  {
+   "path": "mods/CustomSkinLoader_Universal-15.1.jar",
+   "size": 222917,
+   "hash": "324e6921ecd576e44875981466e7f22170b6541a",
+   "url": "https://cdn.modrinth.com/data/idMHQ4n2/versions/yyYvYfZI/CustomSkinLoader_Universal-15.1.jar"
+  }
+ ]
+}
