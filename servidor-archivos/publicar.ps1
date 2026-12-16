@@ -3,7 +3,7 @@
 # - Config, kubejs, tacz, etc.: se copian de tu instancia de CurseForge y se suben a Cloudflare
 # - extras\<evento>\: archivos propios (pantalla de carga Copixts Co., skins...) que reemplazan a los del pack
 param([string]$Evento = 'biohazard')
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -104,8 +104,8 @@ Write-Host "  $n archivos propios + $($cdn.Count) descargas directas" -Foregroun
 
 # 3) Proyecto de Cloudflare Pages y su dirección
 Paso "Preparando Cloudflare Pages"
-npx --yes wrangler pages project create $Proyecto --production-branch main 2>&1 | Out-Null
-$proj = (npx --yes wrangler pages project list 2>&1 | Out-String)
+cmd /c "npx --yes wrangler pages project create $Proyecto --production-branch main >nul 2>&1"
+$proj = (cmd /c "npx --yes wrangler pages project list 2>&1" | Out-String)
 $m = [regex]::Match($proj, "($([regex]::Escape($Proyecto))[a-z0-9\-]*\.pages\.dev)")
 if (-not $m.Success) { Write-Host $proj; Salir "No pude leer la dirección del proyecto. ¿Sesión de Cloudflare iniciada? (npx wrangler login)" }
 $Base = "https://$($m.Groups[1].Value)"
