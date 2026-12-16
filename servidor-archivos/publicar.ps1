@@ -120,20 +120,24 @@ Paso "Subiendo a Cloudflare (la primera vez tarda varios minutos)"
 npx --yes wrangler pages deploy $pub --project-name $Proyecto --branch main --commit-dirty=true
 if ($LASTEXITCODE -ne 0) { Salir "Falló la subida." }
 
-# 5) Apuntar el launcher a la nueva lista (servidor del launcher)
+# 5) Apuntar el launcher a la nueva lista, respetando lo que se haya cambiado en el panel
 $UrlLista = "$Base/$Evento/archivos.json"
 $wk = Join-Path (Split-Path $dir -Parent) 'Servidor Launcher Copixts'
 $inst = Join-Path $wk 'predeterminado\instancias.json'
-$txt = [IO.File]::ReadAllText($inst)
-$nuevo = [regex]::Replace($txt, '"url"\s*:\s*"[^"]*"', "`"url`": `"$UrlLista`"", 1)
-if ($nuevo -ne $txt) {
-    Paso "Actualizando el servidor del launcher"
-    [IO.File]::WriteAllText($inst, $nuevo, (New-Object System.Text.UTF8Encoding $false))
-}
+Paso "Actualizando el servidor del launcher"
+$txt = $null
+try { $txt = (Invoke-WebRequest "$Worker/launcher/instancias.json" -UseBasicParsing -TimeoutSec 30).Content } catch { }
+if (-not $txt) { $txt = [IO.File]::ReadAllText($inst) }
+if ($txt -is [byte[]]) { $txt = [Text.Encoding]::UTF8.GetString($txt) }
+$nuevo = [regex]::Replace($txt, '"url"\s*:\s*("[^"]*"|null)', "`"url`": `"$UrlLista`"", 1)
+[IO.File]::WriteAllText($inst, $nuevo, (New-Object System.Text.UTF8Encoding $false))
 Push-Location $wk
-npx --yes wrangler kv key delete --binding DATOS "doc:instancias" --remote 2>&1 | Out-Null
 npx --yes wrangler deploy --var "ARCHIVOS_URL:$Base"
 if ($LASTEXITCODE -ne 0) { Pop-Location; Salir "Falló la publicación del worker." }
+$tmpJson = Join-Path $env:TEMP 'copixts-instancias.json'
+[IO.File]::WriteAllText($tmpJson, $nuevo, (New-Object System.Text.UTF8Encoding $false))
+npx --yes wrangler kv key put "doc:instancias" --path "$tmpJson" --binding DATOS --remote
+if ($LASTEXITCODE -ne 0) { Write-Host "  Aviso: no pude guardar la lista en los datos del panel; revisa la pestaña 'Servidor del evento'." -ForegroundColor Yellow }
 Pop-Location
 
 # 6) Comprobar los archivos grandes ya unidos
