@@ -268,6 +268,17 @@ class Home {
         const startedAt = Date.now();
         const gameDir = require('path').join(opt.path, 'instances', options.name);
 
+        // Copixts Co.: el modpack traía los shaders encendidos por defecto (muy pesados y causa de
+        // crasheos en PCs normales). Se apagan UNA sola vez; quien quiera los vuelve a activar.
+        if (!configClient.shaders_off_v1) {
+            try {
+                const fs = require('fs'), f = require('path').join(gameDir, 'config', 'oculus.properties');
+                if (fs.existsSync(f)) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/^enableShaders=true/m, 'enableShaders=false'));
+            } catch (e) { console.warn('No se pudo ajustar oculus.properties', e); }
+            configClient.shaders_off_v1 = true;
+            await this.db.updateData('configClient', configClient);
+        }
+
         launch.Launch(opt);
 
         playInstanceBTN.style.display = "none"

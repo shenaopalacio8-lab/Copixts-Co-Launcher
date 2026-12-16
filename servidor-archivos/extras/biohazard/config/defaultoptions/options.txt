@@ -7,7 +7,7 @@ chatColors:true
 chatLinks:true
 chatLinksPrompt:true
 enableVsync:false
-entityShadows:true
+entityShadows:false
 forceUnicodeFont:false
 discrete_mouse_scroll:false
 invertYMouse:false
@@ -34,15 +34,15 @@ highContrast:false
 gamma:0.0
 renderDistance:8
 simulationDistance:8
-entityDistanceScaling:1.0
+entityDistanceScaling:0.75
 guiScale:3
 particles:1
 maxFps:260
 graphicsMode:1
 ao:true
 prioritizeChunkUpdates:0
-biomeBlendRadius:2
-renderClouds:"true"
+biomeBlendRadius:1
+renderClouds:"fast"
 resourcePacks:["tacz_resources","vanilla","mod_resources","file/Stay_True_1.20.zip","file/staytrue1.20.1.zip","hordes-config","Moonlight Mods Dynamic Assets","file/TZP Mutant 1.20.1-1.3.zip","file/TZP_1.20.1_2.7.zip","create_questing","file/CoD Zombies Totem.zip","file/eatinganimations+ 1.10.zip","eatinganimations_compat","file/FreshAnimations_v1.9.2.zip","file/Create Simple Storage 2.1.zip","file/§6No Enchant Glint 1.20.1.zip","file/Simple_Click_Universal.zip","file/MandalasGUI+Dakmode_1.21.6_v2.0.zip","file/Mandala\u0027s GUI - Dark Mode Compat 0.3.2.zip","file/[Moonsu] Better GUI Tom\u0027s S.S. 2.0.1.zip","file/Fire_Rekindled.zip","file/boss-refreshed-v2-1.19-1.21.zip","file/enchant icons 1.20 v1.3.zip","file/Visual Potions Effect 1.0.1.zip","file/EclecticTrove-1.20.1-1.3.0.zip","file/Better Explosion sounds.zip","file/-1.21.2 Fresh Moves v3.1 (With Animated Eyes).zip","file/Camera by Arkadaa.zip","file/Create Immersive Aircrafts Resource Pack 1.20.1 - 2.0.zip","file/Copper Lighter 1.2.zip","file/Tactical_PDA_Ftbquests_v1.3.zip","file/Create_Style_for_Refined_Storage.zip","file/§7§l-§4§lRepolished§7§l-§4§lSecurity§7§l-§7.zip","file/Connected_Reinforced_Glass_Textures(1.21).zip","fabric","continuity:default","continuity:glass_pane_culling_fix","file/BiohazardCustoms.zip"]
 incompatibleResourcePacks:["hordes-config","file/CoD Zombies Totem.zip","file/eatinganimations+ 1.10.zip","file/Create Simple Storage 2.1.zip","file/Simple_Click_Universal.zip","file/MandalasGUI+Dakmode_1.21.6_v2.0.zip","file/Fire_Rekindled.zip","file/Visual Potions Effect 1.0.1.zip","file/Camera by Arkadaa.zip","file/Create_Style_for_Refined_Storage.zip","file/Connected_Reinforced_Glass_Textures(1.21).zip"]
 lastServer:blockmania.com
@@ -64,7 +64,7 @@ chatHeightUnfocused:0.4375
 chatScale:1.0
 chatWidth:1.0
 notificationDisplayTime:1.0
-mipmapLevels:4
+mipmapLevels:2
 useNativeTransport:true
 mainHand:"right"
 attackIndicator:1

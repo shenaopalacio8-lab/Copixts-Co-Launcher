@@ -1,0 +1,42 @@
+{
+  "_documentation": "https://github.com/Luke100000/ImmersiveOptimization/blob/1.20.1/common/src/main/java/net/conczin/immersive_optimization/config/Config.java",
+  "enableEntities": true,
+  "enableBlockEntities": false,
+  "optimizeForceLoadedChunks": false,
+  "enableDistanceCulling": true,
+  "enableTrackingCulling": true,
+  "enableViewportCulling": true,
+  "minDistance": 3,
+  "blocksPerLevel": 32,
+  "blocksPerLevelDistanceCulled": 5,
+  "blocksPerLevelTrackingCulled": 10,
+  "blocksPerLevelViewportCulled": 10,
+  "maxLevel": 40,
+  "blocksPerLevelBlockEntities": 32,
+  "stressedThreshold": 45,
+  "minDecreaseFactor": 0.25,
+  "dimensions": {
+    "minecraft:overworld": true,
+    "minecraft:the_nether": true,
+    "minecraft:the_end": true
+  },
+  "entities": {
+    "fromanotherworld:starship": false,
+    "minecraft:player": false,
+    "minecraft:arrow": false,
+    "minecraft:ender_dragon": false,
+    "archers_paradox:slime_arrow": false,
+    "big_explosives:atomic_bomb": false,
+    "big_explosives:atomic_bomb_explosion": false,
+    "big_explosives:bunker_buster": false,
+    "big_explosives:five_bomb": false,
+    "big_explosives:five_hundred_kg_explosion": false,
+    "big_explosives:napalm_barraage": false,
+    "big_explosives:napalm_bomb": false,
+    "big_explosives:ten_kg_bomb_airstrikes": false,
+    "big_explosives:two_fiddy": false,
+    "big_explosives:two_hundred_fifty_kg_explosion": false
+  },
+  "version": 2,
+  "name": "immersive_optimization"
+}

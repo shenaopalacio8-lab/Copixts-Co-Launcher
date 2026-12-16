@@ -112,7 +112,7 @@ class Launcher {
                     }
                 },
                 launcher_config: {
-                    download_multi: 5,
+                    download_multi: 10,
                     theme: 'dark',
                     shader: 'on',
                     closeLauncher: 'close-launcher',
@@ -123,6 +123,12 @@ class Launcher {
             // Biohazard pide 8 GB: sube la RAM una sola vez a quien tenga 6 GB o menos (si su PC lo aguanta)
             if (configClient.java_config.java_memory.max < 8 && os.totalmem() >= 12 * 1024 ** 3) configClient.java_config.java_memory.max = 8;
             configClient.ram_biohazard = true;
+            await this.db.updateData('configClient', configClient);
+        }
+        // Descargas en paralelo: 10 (el modpack tiene ~8000 archivos pequeños)
+        if (configClient?.launcher_config && !configClient.dl_multi_v1) {
+            if (!configClient.launcher_config.download_multi || configClient.launcher_config.download_multi == 5) configClient.launcher_config.download_multi = 10;
+            configClient.dl_multi_v1 = true;
             await this.db.updateData('configClient', configClient);
         }
         // Nunca dejar al juego con más RAM de la que el PC puede dar (deja ~3 GB para Windows)
