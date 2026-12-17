@@ -3,6 +3,7 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
+import { modoLigero, aplicarAjustesLigeros, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
 
 const { Launch } = require('minecraft-java-core')
 const { shell, ipcRenderer } = require('electron')
@@ -17,6 +18,62 @@ class Home {
         this.instancesSelect()
         document.querySelector('.settings-btn').addEventListener('click', e => changePanel('settings'))
         this.mostrarVersion()
+        this.cuentaRegresiva()
+    }
+
+    // Copixts Co.: cuenta regresiva del evento y bloqueo de JUGAR (se configura en el panel → Evento)
+    async nombreJugador() {
+        try {
+            const cc = await this.db.readData('configClient');
+            return (await this.db.readData('accounts', cc.account_selected))?.name || '';
+        } catch (e) { return ''; }
+    }
+
+    async cuentaRegresiva() {
+        const caja = document.querySelector('.evento-cuenta');
+        const titulo = document.querySelector('.evento-titulo');
+        const tiempo = document.querySelector('.evento-tiempo');
+        const boton = document.querySelector('.play-instance');
+        if (!caja) return;
+        clearInterval(this.eventoTimer);
+        const pintar = async () => {
+            const ev = estadoEvento(this.config, await this.nombreJugador());
+            boton?.classList.toggle('bloqueado', !!ev?.bloqueado);
+            if (!ev || ev.falta < -6 * 3600 * 1000) { caja.style.display = 'none'; return; }
+            caja.style.display = '';
+            if (ev.falta > 0) {
+                titulo.textContent = `${ev.titulo} empieza en`;
+                tiempo.textContent = textoFalta(ev.falta);
+                caja.title = fechaBonita(ev.inicio) + (ev.bloqueado ? ' · JUGAR se desbloquea a esa hora' : ev.exento ? ' · tu cuenta puede entrar antes' : '');
+            } else {
+                titulo.textContent = ev.titulo;
+                tiempo.textContent = '¡YA EMPEZÓ!';
+                caja.title = '';
+            }
+        };
+        await pintar();
+        this.eventoTimer = setInterval(pintar, 1000);
+        // Se vuelve a leer la configuración cada 2 minutos por si se cambia la hora desde el panel
+        clearInterval(this.eventoRefresco);
+        this.eventoRefresco = setInterval(async () => {
+            const cfg = await config.GetConfig().catch(() => null);
+            if (cfg && !cfg.error) this.config.evento = cfg.evento;
+        }, 120000);
+    }
+
+    // true si se puede jugar; si no, avisa cuánto falta
+    async puedeJugar() {
+        const cfg = await config.GetConfig().catch(() => null);
+        if (cfg && !cfg.error) this.config.evento = cfg.evento;
+        const ev = estadoEvento(this.config, await this.nombreJugador());
+        if (!ev?.bloqueado) return true;
+        new popup().openPopup({
+            title: 'Todavía no empieza',
+            content: `${escHTML(ev.titulo)} empieza el <b>${escHTML(fechaBonita(ev.inicio))}</b>.<br>Faltan <b>${escHTML(textoFalta(ev.falta))}</b>.<br><br>El botón JUGAR se desbloquea solo a esa hora.`,
+            color: 'var(--color)',
+            options: true
+        });
+        return false;
     }
 
     // Copixts Co.: muestra la versión instalada y si hay una más nueva en GitHub.
@@ -249,7 +306,7 @@ class Home {
                 instancePopup.style.display = 'flex'
             }
 
-            if (!e.target.classList.contains('instance-select')) this.startGame()
+            if (!e.target.classList.contains('instance-select') && await this.puedeJugar()) this.startGame()
         })
 
         instanceCloseBTN.addEventListener('click', () => instancePopup.style.display = 'none')
@@ -319,6 +376,11 @@ class Home {
             }
         }
 
+        // Copixts Co.: modo PC de 8 GB → la RAM mínima queda en 2 GB (el juego toma memoria a medida
+        // que la necesita en vez de reservarla toda de golpe) y se aplican ajustes de video ligeros una vez.
+        const ligero = modoLigero(configClient);
+        if (ligero) opt.memory.min = `${Math.min(2048, configClient.java_config.java_memory.max * 1024)}M`;
+
         // Copixts Co.: se guardan las últimas líneas del juego para explicar un cierre inesperado
         const logTail = [];
         const startedAt = Date.now();
@@ -333,6 +395,11 @@ class Home {
             } catch (e) { console.warn('No se pudo ajustar oculus.properties', e); }
             configClient.shaders_off_v1 = true;
             await this.db.updateData('configClient', configClient);
+        }
+
+        if (ligero && !configClient.ligero_aplicado_v1) {
+            const f = aplicarAjustesLigeros(gameDir);
+            if (f) { configClient.ligero_aplicado_v1 = true; await this.db.updateData('configClient', configClient); }
         }
 
         launch.Launch(opt);
@@ -402,7 +469,11 @@ class Home {
             new logger(pkg.name, '#7289da');
             console.log('Close', code);
             // code: número de salida del juego (0 = cierre normal). Si no es número, se busca un crash reciente.
-            if (typeof code === 'number' ? code !== 0 : hayCrashReciente(gameDir, startedAt)) mostrarCierreInesperado(code, logTail, gameDir, startedAt);
+            if (typeof code === 'number' ? code !== 0 : hayCrashReciente(gameDir, startedAt)) mostrarCierreInesperado(code, logTail, gameDir, startedAt, {
+                servidor: this.config.skinServer,
+                jugador: authenticator?.name,
+                ram: `${opt.memory.min}-${opt.memory.max}${ligero ? ' (modo 8 GB)' : ''}`
+            });
         });
 
         launch.on('error', err => {
@@ -492,12 +563,12 @@ function diagnosticoCierre({ crash, hserr, tail, code }) {
     if (/Missing or unsupported mandatory dependencies|Mod Loading has failed|ModLoadingException|NoClassDefFoundError|ClassNotFoundException|Mixin apply failed/i.test(crash + tail))
         return 'Algún mod no cargó bien. Cierra el launcher, vuelve a abrirlo y dale a JUGAR para que revise y repare los archivos.';
     const desc = (crash.match(/^Description:\s*(.*)$/m) || [])[1];
-    if (desc) return `Minecraft se cerró por un error ("${desc}"). Pulsa "Copiar informe" y pégaselo a Copixts.`;
-    if (frame) return `Java se cerró por un fallo nativo (${frame.slice(0, 120)}). Pulsa "Copiar informe" y pégaselo a Copixts.`;
-    return `Minecraft se cerró por un error (código ${code}). Pulsa "Copiar informe" y pégaselo a Copixts por Discord para que lo revise.`;
+    if (desc) return `Minecraft se cerró por un error ("${desc}"). Copixts recibirá el informe para revisarlo.`;
+    if (frame) return `Java se cerró por un fallo nativo (${frame.slice(0, 120)}). Copixts recibirá el informe para revisarlo.`;
+    return `Minecraft se cerró por un error (código ${code}). Copixts recibirá el informe para revisarlo.`;
 }
 
-function mostrarCierreInesperado(code, logTail, gameDir, startedAt) {
+function mostrarCierreInesperado(code, logTail, gameDir, startedAt, extra = {}) {
     const fs = require('fs'), path = require('path'), os = require('os');
     const { clipboard, shell } = require('electron');
     const leer = (f, max) => { try { const s = fs.readFileSync(f, 'utf8'); return max ? s.slice(0, max) : s; } catch (e) { return ''; } };
@@ -512,6 +583,7 @@ function mostrarCierreInesperado(code, logTail, gameDir, startedAt) {
     const informe = [
         `Informe de Copixts Co. Launcher ${pkg.version} - ${new Date().toLocaleString()}`,
         `Código de salida: ${code}`,
+        `Jugador: ${extra.jugador || '?'} | RAM del juego: ${extra.ram || '?'}`,
         `Sistema: ${os.type()} ${os.release()} | RAM total: ${Math.round(os.totalmem() / 1024 ** 3)} GB | libre: ${Math.round(os.freemem() / 1024 ** 3)} GB | CPU: ${os.cpus()[0]?.model || '?'}`,
         `Diagnóstico: ${pista}`, '',
         crash ? '===== CRASH REPORT =====\n' + crash : '(sin crash report de Minecraft)', '',
@@ -528,6 +600,7 @@ function mostrarCierreInesperado(code, logTail, gameDir, startedAt) {
         options: true,
         content: `<div style="text-align:left">${escHTML(pista)}<br><br>
             <small style="opacity:.75">Código de salida: ${escHTML(code)}. El informe se guardó en:<br>${escHTML(archivo)}</small>
+            <div id="estado-envio" style="margin-top:10px;font-weight:700">Enviando el informe a Copixts…</div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
               <button id="copiar-informe" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Copiar informe</button>
               <button id="abrir-carpeta" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Abrir carpeta</button>
@@ -537,4 +610,17 @@ function mostrarCierreInesperado(code, logTail, gameDir, startedAt) {
         clipboard.writeText(informe); e.target.textContent = '¡Copiado!';
     });
     document.getElementById('abrir-carpeta')?.addEventListener('click', () => shell.openPath(gameDir));
+
+    // Copixts Co.: el informe llega solo al panel de administración (pestaña Fallos)
+    enviarInforme(extra.servidor, {
+        jugador: extra.jugador, version: pkg.version,
+        so: `${os.type()} ${os.release()}`, ram: `${Math.round(RAM_TOTAL_GB)} GB · juego ${extra.ram || '?'}`,
+        codigo: String(code), diagnostico: pista, informe
+    }).then(() => {
+        const e = document.getElementById('estado-envio');
+        if (e) e.textContent = '✓ El informe le llegó a Copixts. No hace falta que lo copies.';
+    }).catch(() => {
+        const e = document.getElementById('estado-envio');
+        if (e) e.textContent = 'No se pudo enviar el informe solo: pulsa "Copiar informe" y pégaselo a Copixts por Discord.';
+    });
 }

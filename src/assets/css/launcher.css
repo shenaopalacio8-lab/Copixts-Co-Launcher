@@ -335,6 +335,10 @@ body {
 .active-shader {
     border: 4px solid var(--accent-blue);
 }
+.active-ligero {
+    border: 4px solid var(--accent-blue);
+}
+.reparar-btn { white-space: nowrap; }
 
 /* azul solo en detalles: selección y barra de progreso */
 .active-theme,

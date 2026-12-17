@@ -112,7 +112,60 @@ section{padding:84px 0;border-top:1px solid var(--line)}
     <div class="paso"><h3>Instala</h3><p>Elige la carpeta y si quieres un acceso directo en el escritorio.</p></div>
     <div class="paso"><h3>Entra y juega</h3><p>Inicia sesión, pulsa Jugar y espera la primera descarga del modpack (alrededor de 1 GB).</p></div>
   </div>
-  <p class="aviso"><b>¿Windows dice "Windows protegió su PC"?</b> Es normal en programas nuevos sin firma de pago. Pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>.</p>
+  <p class="aviso"><b>¿Windows dice "Windows protegió su PC"?</b> Es normal en programas nuevos sin firma de pago. Pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>. <a href="#windows">Ver la guía con dibujo</a>.</p>
+</div></section>
+
+<style>
+.guia{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin-top:36px;align-items:start}
+.guia ol{margin:0;padding:0;list-style:none;counter-reset:g;display:grid;gap:14px}
+.guia li{position:relative;padding:18px 20px 18px 70px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.guia li::before{counter-increment:g;content:counter(g);position:absolute;left:18px;top:16px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#f2f2f2;color:#0a0a0c}
+.guia li b{color:#fff}
+.guia li span{display:block;color:var(--mute);font-size:15px;margin-top:4px}
+/* dibujo simplificado del aviso (no es una captura) */
+.ss{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:"Segoe UI",system-ui,sans-serif}
+.ss .cuerpo{background:#0b5cad;color:#fff;padding:26px 26px 18px}
+.ss .titulo{font-size:22px;font-weight:600;margin-bottom:10px}
+.ss p{margin:0 0 12px;font-size:14px;line-height:1.5;color:#e6efff}
+.ss .link{color:#fff;text-decoration:underline;font-size:14px;display:inline-block;padding:4px 6px;margin-left:-6px;border-radius:6px;outline:2px dashed #fff;outline-offset:2px}
+.ss .pie{background:#0a4f96;padding:14px 20px;display:flex;justify-content:flex-end;gap:10px}
+.ss .bt{font-size:14px;padding:8px 18px;border:1px solid rgba(255,255,255,.7);color:#fff;border-radius:4px}
+.ss .bt.hi{outline:2px dashed #fff;outline-offset:3px;background:rgba(255,255,255,.12)}
+.ss .nota{background:#14141a;color:var(--mute);font-family:Montserrat,system-ui,sans-serif;font-size:13px;padding:10px 16px}
+.faq{margin-top:28px;display:grid;gap:12px}
+.faq details{border-radius:14px;background:var(--panel);border:1px solid var(--line);padding:16px 20px}
+.faq summary{cursor:pointer;font-weight:700;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;font-weight:800;color:var(--mute)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:10px 0 0;color:#d8d8de;font-size:15px}
+</style>
+<section id="windows"><div class="wrap">
+  <h2>¿Windows no te deja abrirlo?</h2>
+  <p class="lead-sec" style="color:var(--mute);max-width:720px;margin:14px 0 0">Al abrir el instalador por primera vez, Windows puede mostrar una pantalla azul que dice <b style="color:#fff">"Windows protegió su PC"</b>. Es normal: pasa con programas nuevos que no pagan una firma digital. Así lo abres:</p>
+  <div class="guia">
+    <ol>
+      <li><b>Abre el instalador</b><span>Si sale la pantalla azul "Windows protegió su PC", no la cierres.</span></li>
+      <li><b>Pulsa "Más información"</b><span>Es el texto subrayado debajo del mensaje.</span></li>
+      <li><b>Pulsa "Ejecutar de todas formas"</b><span>Aparece abajo a la derecha. El instalador se abre y ya no vuelve a preguntar.</span></li>
+    </ol>
+    <div class="ss" aria-label="Dibujo del aviso de Windows con los pasos marcados" role="img">
+      <div class="cuerpo">
+        <div class="titulo">Windows protegió su PC</div>
+        <p>Microsoft Defender SmartScreen impidió el inicio de una aplicación desconocida. Ejecutar esta aplicación puede poner en riesgo su PC.</p>
+        <span class="link">Más información</span>
+        <p style="margin-top:14px">Aplicación: CopixtsCo-Launcher-Instalador.exe<br>Editor: Editor desconocido</p>
+      </div>
+      <div class="pie"><span class="bt hi">Ejecutar de todas formas</span><span class="bt">No ejecutar</span></div>
+      <div class="nota">Dibujo simplificado. Primero pulsa "Más información" y luego aparece "Ejecutar de todas formas".</div>
+    </div>
+  </div>
+  <div class="faq">
+    <details><summary>El navegador dice que el archivo "no se descarga habitualmente"</summary><p>En Chrome o Edge, abre las descargas (Ctrl + J), pulsa los tres puntos junto al archivo y elige <b>Conservar</b> (en Edge: <b>Conservar → Mostrar más → Conservar de todos modos</b>).</p></details>
+    <details><summary>Mi antivirus lo borró o lo bloquea</summary><p>Algunos antivirus desconfían de cualquier programa nuevo. Restaura el archivo desde la cuarentena y añade la carpeta del launcher como excepción. Si el antivirus no te deja, avisa en el Discord.</p></details>
+    <details><summary>¿Es seguro?</summary><p>Sí. El launcher es de código abierto: cualquiera puede revisar el código en <a href="https://github.com/shenaopalacio8-lab/Copixts-Co-Launcher" target="_blank" rel="noopener">GitHub</a>, y GitHub lo compila directamente desde ese código. Descárgalo solo desde esta página o desde el Discord oficial; si alguien te lo pasa por otro lado, no lo abras.</p></details>
+    <details><summary>¿Y en Mac?</summary><p>Mac también bloquea apps sin firma. Haz clic derecho sobre la app → <b>Abrir</b> → <b>Abrir</b>. Si no aparece la opción, ve a Ajustes del Sistema → Privacidad y seguridad y pulsa <b>Abrir igualmente</b>.</p></details>
+  </div>
 </div></section>
 
 <style>

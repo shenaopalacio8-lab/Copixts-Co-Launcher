@@ -69,6 +69,13 @@
   .opcion { display:flex; gap:12px; align-items:flex-start; padding:14px; border:1px solid var(--line); border-radius:10px; margin-top:10px; cursor:pointer; }
   .opcion input { width:20px; height:20px; accent-color:#fff; margin-top:2px; flex:none; }
   .opcion b { display:block; } .opcion span { color:var(--muted); font-size:.85rem; }
+  .fallo { display:grid; grid-template-columns:1fr auto; gap:6px 14px; align-items:center; }
+  .fallo .quien { font-weight:800; } .fallo .cuando { color:var(--muted); font-size:.8rem; }
+  .fallo .diag { grid-column:1 / -1; color:#d8d8dc; font-size:.88rem; }
+  .fallo .acc { display:flex; gap:8px; }
+  pre.informe { background:#0d0d10; border:1px solid var(--line); border-radius:10px; padding:14px; max-height:60vh; overflow:auto; font-size:12px; white-space:pre-wrap; word-break:break-word; }
+  .tabs .num { display:inline-block; min-width:18px; padding:0 6px; margin-left:6px; border-radius:999px; background:var(--bad); color:#fff; font-size:.65rem; }
+  .cuenta { font-size:2.2rem; font-weight:800; letter-spacing:2px; font-variant-numeric:tabular-nums; }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -95,6 +102,8 @@
     <button data-go="mant">Mantenimiento</button>
     <button data-go="noticias">Noticias</button>
     <button data-go="servidor">Servidor del evento</button>
+    <button data-go="evento">Evento</button>
+    <button data-go="fallos">Fallos<span class="num" id="fNum" style="display:none"></span></button>
     <button data-go="cuentas">Cuentas</button>
     <button data-go="skins">Skins</button>
     <button data-go="respaldo">Respaldo</button>
@@ -194,6 +203,36 @@
       </details>
     </section>
 
+    <!-- EVENTO -->
+    <section data-tab="evento">
+      <h2>Cuenta regresiva del evento</h2>
+      <div class="card">
+        <label class="chk"><input type="checkbox" id="evActivo"> Mostrar la cuenta regresiva en el launcher</label>
+        <div class="row">
+          <div style="flex:2"><label for="evTitulo">Nombre del evento</label><input id="evTitulo" placeholder="Biohazard"></div>
+          <div><label for="evInicio">Empieza (tu hora local)</label><input id="evInicio" type="datetime-local"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="evBloquear"> Bloquear el botón JUGAR hasta esa hora</label>
+        <label for="evExentos">Cuentas que pueden entrar antes (una por línea: tú, staff, testers)</label>
+        <textarea id="evExentos" placeholder="Copixts_By" style="min-height:90px"></textarea>
+        <div class="preview"><span class="muted">Así lo verán:</span><div class="cuenta" id="evPrev">–</div><div class="muted" id="evPrevTxt"></div></div>
+        <div class="muted" style="margin-top:12px">El launcher revisa esta configuración al abrirse, cada 2 minutos y al pulsar JUGAR. El bloqueo es del launcher: para que nadie entre con otro launcher antes de tiempo, deja también la lista blanca del servidor activada (whitelist on) hasta la hora de inicio.</div>
+        <div class="tools"><button class="primary" id="saveEvento">Guardar</button></div>
+      </div>
+    </section>
+
+    <!-- FALLOS -->
+    <section data-tab="fallos">
+      <h2>Informes de fallos</h2>
+      <div class="muted" style="margin-bottom:12px">Cuando a un jugador se le cierra el juego inesperadamente, el launcher manda el informe aquí solo. Se guardan 30 días.</div>
+      <div class="row" style="align-items:center;margin-bottom:12px"><input id="fFiltro" placeholder="Buscar por jugador o diagnóstico"><button id="fReload" style="flex:none">Actualizar</button><button class="danger" id="fBorrarTodo" style="flex:none">Borrar todos</button></div>
+      <div id="fLista"></div>
+      <div class="card" id="fVer" style="display:none">
+        <div class="row" style="align-items:center"><b id="fVerTitulo" style="flex:3"></b><button class="small" id="fCopiar" style="flex:none">Copiar</button><button class="small" id="fBajar" style="flex:none">Descargar</button><button class="small" id="fCerrar" style="flex:none">Cerrar</button></div>
+        <pre class="informe" id="fTexto"></pre>
+      </div>
+    </section>
+
     <!-- CUENTAS -->
     <section data-tab="cuentas">
       <h2>Tipo de cuentas permitidas</h2>
@@ -261,6 +300,7 @@ function go(tab) {
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === tab));
   $$('section[data-tab]').forEach(s => s.classList.toggle('on', s.dataset.tab === tab));
   if (tab === 'skins' && !$('#skList').dataset.loaded) loadSkins();
+  if (tab === 'fallos') loadFallos();
   window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
@@ -417,6 +457,87 @@ async function launcherInfo() {
   } catch { $('#lVer').textContent = '?'; $('#lInfo').innerHTML = '<span>GitHub</span><span>no respondió</span>'; }
 }
 
+/* ---------- evento ---------- */
+function rellenarEvento() {
+  const ev = config.evento || {};
+  $('#evActivo').checked = !!ev.activo;
+  $('#evTitulo').value = ev.titulo || 'Biohazard';
+  $('#evInicio').value = ev.inicio ? toLocalInput(ev.inicio) : '';
+  $('#evBloquear').checked = !!ev.bloquear;
+  $('#evExentos').value = (ev.exentos || []).join('\n');
+  previewEvento();
+}
+const faltaTxt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), p = n => String(n).padStart(2, '0'); return (d ? d + 'd ' : '') + `${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`; };
+function previewEvento() {
+  const v = $('#evInicio').value;
+  if (!$('#evActivo').checked || !v) { $('#evPrev').textContent = 'Oculta'; $('#evPrevTxt').textContent = !v ? 'Elige la fecha de inicio.' : 'Activa la casilla para mostrarla.'; return; }
+  const falta = new Date(v).getTime() - Date.now();
+  $('#evPrev').textContent = falta > 0 ? faltaTxt(falta) : '¡YA EMPEZÓ!';
+  $('#evPrevTxt').textContent = `${$('#evTitulo').value || 'El evento'} ${falta > 0 ? 'empieza en' : ''} · ${$('#evBloquear').checked && falta > 0 ? 'JUGAR bloqueado hasta esa hora' : 'JUGAR disponible'}`;
+}
+setInterval(() => { if ($('section[data-tab=evento]').classList.contains('on')) previewEvento(); }, 1000);
+['#evActivo', '#evTitulo', '#evInicio', '#evBloquear'].forEach(s => $(s).addEventListener('input', previewEvento));
+$('#saveEvento').onclick = () => {
+  const v = $('#evInicio').value;
+  if ($('#evActivo').checked && !v) return toast('Elige la fecha de inicio', true);
+  guardarConfig({ evento: {
+    activo: $('#evActivo').checked,
+    titulo: $('#evTitulo').value.trim() || 'El evento',
+    inicio: v ? new Date(v).toISOString() : null,
+    bloquear: $('#evBloquear').checked,
+    exentos: $('#evExentos').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
+  } }, 'Evento guardado');
+};
+
+/* ---------- fallos ---------- */
+let fallos = [], falloAbierto = null;
+const cuando = ms => { const d = new Date(ms); return `${d.getDate()} ${months[d.getMonth()]} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function renderFallos() {
+  const f = $('#fFiltro').value.trim().toLowerCase();
+  const lista = fallos.filter(x => !f || `${x.jugador} ${x.diagnostico} ${x.so}`.toLowerCase().includes(f));
+  $('#fNum').textContent = fallos.length; $('#fNum').style.display = fallos.length ? '' : 'none';
+  $('#fLista').innerHTML = lista.length ? lista.map(x => `<div class="card fallo">
+      <div><span class="quien">${esc(x.jugador)}</span> <span class="cuando">· ${esc(cuando(x.fecha))} · launcher ${esc(x.version || '?')} · ${esc(x.so || '')} · RAM ${esc(x.ram || '?')}</span></div>
+      <div class="acc"><button class="small" data-ver="${esc(x.id)}">Ver</button><button class="small danger" data-borrar="${esc(x.id)}">Borrar</button></div>
+      <div class="diag">${esc(x.diagnostico || '')}</div></div>`).join('') : `<div class="card muted">${fallos.length ? 'Ningún informe coincide.' : 'No hay informes de fallos. ¡Buena señal!'}</div>`;
+}
+async function loadFallos() {
+  try { fallos = await api('fallos'); renderFallos(); }
+  catch (e) { toast(e.message, true); }
+}
+$('#fReload').onclick = loadFallos;
+$('#fFiltro').oninput = renderFallos;
+$('#fLista').onclick = async e => {
+  const ver = e.target.dataset.ver, borrar = e.target.dataset.borrar;
+  if (ver) {
+    try {
+      falloAbierto = await api('fallos/' + ver);
+      $('#fVerTitulo').textContent = `${falloAbierto.jugador} · ${cuando(falloAbierto.fecha)} · código ${falloAbierto.codigo || '?'}`;
+      $('#fTexto').textContent = falloAbierto.informe;
+      $('#fVer').style.display = 'block'; $('#fVer').scrollIntoView({ behavior: 'smooth' });
+    } catch (err) { toast(err.message, true); }
+  }
+  if (borrar) {
+    if (!confirm('¿Borrar este informe?')) return;
+    try { await api('fallos/' + borrar, 'DELETE'); fallos = fallos.filter(x => x.id !== borrar); renderFallos(); toast('Informe borrado'); }
+    catch (err) { toast(err.message, true); }
+  }
+};
+$('#fCerrar').onclick = () => { $('#fVer').style.display = 'none'; };
+$('#fCopiar').onclick = async () => { if (!falloAbierto) return; await navigator.clipboard.writeText(falloAbierto.informe); toast('Informe copiado'); };
+$('#fBajar').onclick = () => {
+  if (!falloAbierto) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([falloAbierto.informe], { type: 'text/plain' }));
+  a.download = `informe-${falloAbierto.jugador}-${new Date(falloAbierto.fecha).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('#fBorrarTodo').onclick = async () => {
+  if (!fallos.length || !confirm(`¿Borrar los ${fallos.length} informes?`)) return;
+  try { await api('fallos', 'DELETE'); fallos = []; renderFallos(); $('#fVer').style.display = 'none'; toast('Informes borrados'); }
+  catch (e) { toast(e.message, true); }
+};
+
 /* ---------- skins ---------- */
 let skins = [];
 function drawSkin(canvas, img) {
@@ -478,7 +599,8 @@ async function load() {
   try {
     [config, news, inst] = await Promise.all([api('config'), api('noticias'), api('instancias')]);
     $('#maintMsg').value = (config.maintenance_message || '').replace(/<br>/g, ' ');
-    pintarEstado(); renderNews(); renderInst();
+    pintarEstado(); renderNews(); renderInst(); rellenarEvento();
+    api('fallos').then(l => { fallos = l; renderFallos(); }).catch(() => {});
     $('#login').style.display = 'none'; $('#app').style.display = 'block';
     serverStatus(); launcherInfo();
   } catch (e) {

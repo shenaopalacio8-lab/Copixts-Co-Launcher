@@ -6,6 +6,7 @@
 import shaderBackground from '../utils/videoBackground.js';
 import { resolveSkin, isPremium, validateSkin, guessSlim, bodyDataURL, uploadSkin, newToken, hasSkinServer } from '../utils/skins.js';
 import { changePanel, accountSelect, headplayer, database, Slider, config, setStatus, popup, appdata, setBackground } from '../utils.js'
+import { modoLigero, repararInstalacion, carpetaDatos, carpetaJuego, RAM_TOTAL_GB } from '../utils/copixts.js';
 const { ipcRenderer } = require('electron');
 const os = require('os');
 
@@ -269,6 +270,30 @@ class Settings {
             await this.db.updateData('configClient', cfg);
         });
 
+        // Copixts Co.: modo PC de 8 GB
+        const pintarLigero = (cfg) => {
+            const m = cfg?.launcher_config?.modo_ligero || 'auto';
+            document.querySelectorAll('.ligero-btn').forEach(b => b.classList.toggle('active-ligero', b.dataset.ligero === m));
+            const activo = modoLigero(cfg);
+            document.querySelector('.ligero-estado').textContent =
+                `Tu PC tiene ${RAM_TOTAL_GB.toFixed(1)} GB de RAM: el modo está ${activo ? 'ACTIVADO' : 'apagado'}.`;
+        };
+        pintarLigero(configClient);
+        document.querySelector('.ligero-box').addEventListener('click', async e => {
+            const m = e.target.dataset?.ligero;
+            if (!m) return;
+            const cfg = await this.db.readData('configClient');
+            const antes = modoLigero(cfg);
+            cfg.launcher_config.modo_ligero = m;
+            // si se acaba de encender, se vuelven a aplicar los ajustes ligeros en el próximo JUGAR
+            if (!antes && modoLigero(cfg)) cfg.ligero_aplicado_v1 = false;
+            await this.db.updateData('configClient', cfg);
+            pintarLigero(cfg);
+        });
+
+        // Copixts Co.: reparar instalación
+        document.querySelector('.reparar-btn').addEventListener('click', () => this.reparar());
+
         let themeBox = document.querySelector(".theme-box");
         let theme = configClient?.launcher_config?.theme || "dark";
 
@@ -340,6 +365,48 @@ class Settings {
                 }
             }
         })
+    }
+
+    async reparar() {
+        const cfg = await this.db.readData('configClient');
+        const instancia = cfg?.instance_select;
+        if (!instancia) return;
+        const base = await appdata();
+        const dataDir = carpetaDatos(base, this.config.dataDirectory);
+        const gameDir = carpetaJuego(base, this.config.dataDirectory, instancia);
+        const p = new popup();
+        p.openPopup({
+            title: 'Reparar instalación',
+            content: `<div style="text-align:left">Se borrarán los archivos de <b>${instancia}</b> (mods, configuración del modpack, librerías dañadas…) y se descargarán de nuevo al pulsar JUGAR.<br><br>Tus opciones, mundos, capturas, mapas y micrófono se conservan.<br><br>Cierra Minecraft antes de continuar.
+                <div style="display:flex;gap:10px;margin-top:16px">
+                  <button id="reparar-si" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Reparar</button>
+                </div></div>`,
+            color: 'var(--color)',
+            options: true
+        });
+        document.getElementById('reparar-si')?.addEventListener('click', async () => {
+            const r = new popup();
+            r.openPopup({ title: 'Reparando…', content: 'Borrando archivos del evento, espera un momento…', color: 'var(--color)' });
+            await new Promise(res => setTimeout(res, 50));
+            try {
+                const n = repararInstalacion(dataDir, gameDir);
+                cfg.ligero_aplicado_v1 = false;
+                await this.db.updateData('configClient', cfg);
+                r.closePopup();
+                new popup().openPopup({
+                    title: 'Listo',
+                    content: `Se borraron ${n} elementos. Ahora ve a INICIO y dale a <b>JUGAR</b>: el launcher descargará y revisará todo de nuevo (puede tardar unos minutos).`,
+                    color: 'var(--color)', options: true
+                });
+            } catch (e) {
+                r.closePopup();
+                new popup().openPopup({
+                    title: 'No se pudo reparar',
+                    content: `Parece que Minecraft sigue abierto o el antivirus bloquea la carpeta. Cierra el juego y vuelve a intentarlo.<br><br><small style="opacity:.75">${String(e?.message || e).replace(/[<>&]/g, '')}</small>`,
+                    color: 'red', options: true
+                });
+            }
+        });
     }
 
     // ---------------- Copixts Co.: pestaña de skins ----------------

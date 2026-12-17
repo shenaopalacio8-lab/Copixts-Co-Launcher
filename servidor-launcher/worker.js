@@ -11,6 +11,10 @@
  *    GET  /api/skins                   lista de skins subidas (requiere ADMIN_KEY)
  *    GET/PUT /api/respaldo             todo junto (config, instancias, noticias) para respaldar o restaurar
  *    GET  /grande/<sha1>               archivo de más de 25 MB: une sus pedazos guardados en Cloudflare Pages
+ *    GET  /api/fallos                  informes de fallos recibidos (requiere ADMIN_KEY)
+ *    GET/DELETE /api/fallos/<id>       ver o borrar un informe; DELETE /api/fallos borra todos
+ *  Informes de fallos (los envía el launcher solo cuando el juego se cierra inesperadamente):
+ *    POST /fallos                      { jugador, version, so, ram, codigo, diagnostico, informe }
  *  Skins de jugadores no premium:
  *    GET  /skins/<nombre>.png | .json
  *    POST /skins/<nombre>   { token, slim, png(base64) }
@@ -116,6 +120,66 @@ async function skins(request, env, url) {
     return json({ error: 'Método no permitido' }, 405);
 }
 
+// ---------- Informes de fallos ----------
+// Se guardan 30 días. Clave "fallo:<tiempo invertido>-<azar>" para que la lista salga del más nuevo al más viejo;
+// los datos básicos van en la metadata para listar sin leer cada informe.
+const FALLO_TTL = 30 * 24 * 3600;
+const MAX_INFORME = 200 * 1024;
+const recorta = (v, n) => String(v ?? '').slice(0, n);
+
+async function recibirFallo(request, env) {
+    const ip = request.headers.get('CF-Connecting-IP') || 'desconocida';
+    const rlKey = `rl:fallo:${ip}`;
+    const usados = parseInt(await env.DATOS.get(rlKey) || '0', 10);
+    if (usados >= 6) return json({ error: 'Demasiados informes seguidos; espera unos minutos.' }, 429);
+    const largo = parseInt(request.headers.get('Content-Length') || '0', 10);
+    if (largo > MAX_INFORME + 8192) return json({ error: 'Informe demasiado grande' }, 413);
+    let b;
+    try { b = JSON.parse(await request.text()); } catch { return json({ error: 'Datos no válidos' }, 400); }
+    if (typeof b !== 'object' || !b || typeof b.informe !== 'string' || !b.informe.trim()) return json({ error: 'Falta el informe' }, 400);
+    const fecha = Date.now();
+    const id = `${String(9999999999999 - fecha).padStart(13, '0')}-${crypto.randomUUID().slice(0, 8)}`;
+    const meta = {
+        fecha,
+        jugador: recorta(b.jugador, 32) || '?',
+        version: recorta(b.version, 20),
+        so: recorta(b.so, 60),
+        ram: recorta(b.ram, 60),
+        diagnostico: recorta(b.diagnostico, 180)
+    };
+    const doc = { ...meta, codigo: recorta(b.codigo, 40), informe: b.informe.slice(-MAX_INFORME) };
+    await env.DATOS.put(`fallo:${id}`, JSON.stringify(doc), { expirationTtl: FALLO_TTL, metadata: meta });
+    await env.DATOS.put(rlKey, String(usados + 1), { expirationTtl: 600 });
+    return json({ ok: true, id });
+}
+
+async function adminFallos(request, env, id) {
+    if (request.method === 'GET' && !id) {
+        const out = []; let cursor;
+        do {
+            const r = await env.DATOS.list({ prefix: 'fallo:', cursor });
+            for (const k of r.keys) out.push({ id: k.name.slice(6), ...(k.metadata || {}) });
+            cursor = r.list_complete ? null : r.cursor;
+        } while (cursor && out.length < 300);
+        return json(out);
+    }
+    if (request.method === 'GET') {
+        const d = await env.DATOS.get(`fallo:${id}`, 'json');
+        return d ? json(d) : json({ error: 'No encontrado (puede que ya se haya borrado)' }, 404);
+    }
+    if (request.method === 'DELETE' && id) { await env.DATOS.delete(`fallo:${id}`); return json({ ok: true }); }
+    if (request.method === 'DELETE') {
+        let borrados = 0, cursor;
+        do {
+            const r = await env.DATOS.list({ prefix: 'fallo:', cursor });
+            for (const k of r.keys) { await env.DATOS.delete(k.name); borrados++; }
+            cursor = r.list_complete ? null : r.cursor;
+        } while (cursor);
+        return json({ ok: true, borrados });
+    }
+    return json({ error: 'Método no permitido' }, 405);
+}
+
 // Archivos de más de 25 MB (límite de Cloudflare Pages): se guardan partidos en
 // <ARCHIVOS_URL>/p/<sha1>.0, .1, ... con un índice <sha1>.json, y aquí se entregan unidos.
 async function grande(sha, env, ctx, method) {
@@ -148,6 +212,13 @@ export default {
 
         const pub = path.match(/^\/launcher\/(config|instancias|noticias)\.json$/);
         if (pub && request.method === 'GET') return json(await readDoc(env, pub[1], url.origin));
+
+        if (path === '/fallos' && request.method === 'POST') return recibirFallo(request, env);
+        const fa = path.match(/^\/api\/fallos(?:\/([0-9a-f-]{20,40}))?$/);
+        if (fa) {
+            if (!(await isAdmin(request, env))) return json({ error: 'Clave incorrecta' }, 401);
+            return adminFallos(request, env, fa[1]);
+        }
 
         if (path === '/api/skins' || path === '/api/respaldo') {
             if (!(await isAdmin(request, env))) return json({ error: 'Clave incorrecta' }, 401);
