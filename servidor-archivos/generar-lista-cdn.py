@@ -2,10 +2,11 @@
 Uso:  python generar-lista-cdn.py "ruta\\minecraftinstance.json" biohazard
 Los mods/resource packs listados aquí los baja el launcher directo de CurseForge."""
 import json, sys, urllib.parse
-QUITAR = ('BHMenu', 'e4mc')  # mods que no queremos para los jugadores
-EXTRA = [{'path': 'mods/CustomSkinLoader_Universal-15.1.jar', 'size': 222917,
-          'hash': '324e6921ecd576e44875981466e7f22170b6541a',
-          'url': 'https://cdn.modrinth.com/data/idMHQ4n2/versions/yyYvYfZI/CustomSkinLoader_Universal-15.1.jar'}]
+QUITAR = ('BHMenu', 'e4mc')  # además: lista 'quitados' del json
+# Nota: CustomSkinLoader debe ser la versión ForgeV2 (la Universal crashea con este modpack)  # mods que no queremos para los jugadores
+EXTRA = [{'path': 'mods/CustomSkinLoader_ForgeV2-14.28.jar', 'size': 153877,
+          'hash': 'c7e87169bd8b59a9414620dd0fd63ca5a17c235d',
+          'url': 'https://cdn.modrinth.com/data/idMHQ4n2/versions/Rcbx2QhV/CustomSkinLoader_ForgeV2-14.28.jar'}]
 src, evento = sys.argv[1], sys.argv[2]
 d = json.load(open(src, encoding='utf-8'))
 out, quitados = [], []

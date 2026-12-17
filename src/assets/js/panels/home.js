@@ -433,7 +433,7 @@ function diagnosticoCierre({ crash, hserr, tail, code }) {
         return 'Le pusiste más RAM de la que tu PC puede dar. Ve a Ajustes y bájala.';
     if (gpu.test(frame) || gpu.test(crash.slice(0, 4000)) || /Pixel format not accelerated|GLFW error 65542|WGL: The driver does not appear to support OpenGL/i.test(tail + crash))
         return 'El fallo viene del driver de la tarjeta de video. Actualiza los drivers (NVIDIA, AMD o Intel) desde la página del fabricante, reinicia el PC y deja los shaders apagados.';
-    if (/Missing or unsupported mandatory dependencies|Mod Loading has failed|ModLoadingException/i.test(crash + tail))
+    if (/Missing or unsupported mandatory dependencies|Mod Loading has failed|ModLoadingException|NoClassDefFoundError|ClassNotFoundException|Mixin apply failed/i.test(crash + tail))
         return 'Algún mod no cargó bien. Cierra el launcher, vuelve a abrirlo y dale a JUGAR para que revise y repare los archivos.';
     const desc = (crash.match(/^Description:\s*(.*)$/m) || [])[1];
     if (desc) return `Minecraft se cerró por un error ("${desc}"). Pulsa "Copiar informe" y pégaselo a Copixts.`;

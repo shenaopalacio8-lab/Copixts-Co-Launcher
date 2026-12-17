@@ -2910,12 +2910,6 @@
    "url": "https://edge.forgecdn.net/files/6125/584/mobplayeranimator-forge-1.20.1-1.3.3-all.jar"
   },
   {
-   "path": "mods/CustomSkinLoader_Universal-15.1.jar",
-   "size": 222917,
-   "hash": "324e6921ecd576e44875981466e7f22170b6541a",
-   "url": "https://cdn.modrinth.com/data/idMHQ4n2/versions/yyYvYfZI/CustomSkinLoader_Universal-15.1.jar"
-  },
-  {
    "path": "mods/trueuuid-1.3.0-forge-1.20.1.jar",
    "size": 296603,
    "hash": "2afe019a3b772da9c613f6145a4b7321b3daac50",
@@ -2926,6 +2920,12 @@
    "size": 28198,
    "hash": "4290ddf77848a1eaa38667087fe8f1ef766c15f8",
    "url": "https://cdn.modrinth.com/data/PjzgKfEE/versions/DFo7ANYB/reconnect-forge-3.0-1.20.1.jar"
+  },
+  {
+   "path": "mods/CustomSkinLoader_ForgeV2-14.28.jar",
+   "size": 153877,
+   "hash": "c7e87169bd8b59a9414620dd0fd63ca5a17c235d",
+   "url": "https://cdn.modrinth.com/data/idMHQ4n2/versions/Rcbx2QhV/CustomSkinLoader_ForgeV2-14.28.jar"
   }
  ],
  "motivos": {
