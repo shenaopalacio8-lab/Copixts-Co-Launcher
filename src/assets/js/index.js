@@ -115,7 +115,7 @@ class Splash {
 
         this.setStatus(`¡Actualización disponible!<br><div class="download-update">Descargar</div>`);
         document.querySelector(".download-update").addEventListener("click", () => {
-            shell.openExternal(latest.browser_download_url);
+            shell.openExternal(latest?.browser_download_url || 'https://copixts-co.pages.dev/');
             return this.shutdown("Descargando...");
         });
     }

@@ -219,6 +219,16 @@
         <div class="muted" style="margin-top:12px">El launcher revisa esta configuración al abrirse, cada 2 minutos y al pulsar JUGAR. El bloqueo es del launcher: para que nadie entre con otro launcher antes de tiempo, deja también la lista blanca del servidor activada (whitelist on) hasta la hora de inicio.</div>
         <div class="tools"><button class="primary" id="saveEvento">Guardar</button></div>
       </div>
+      <h2>En la página web</h2>
+      <div class="card">
+        <div class="muted">La página de descarga muestra la cuenta regresiva de arriba, el estado del servidor en vivo (sin enseñar la IP) y esto:</div>
+        <label for="evDesc">Descripción del evento</label>
+        <textarea id="evDesc" placeholder="3 días de supervivencia en un apocalipsis zombi con más de 400 mods…"></textarea>
+        <label for="evReglas">Reglas (una por línea)</label>
+        <textarea id="evReglas" style="min-height:150px" placeholder="Nada de trampas: ni mods extra ni texturas de rayos X."></textarea>
+        <div class="muted" style="margin-top:8px">Si dejas las reglas vacías, la página muestra unas reglas básicas (respeto, sin trampas, sin aprovechar fallos, hacer caso al staff).</div>
+        <div class="tools"><button class="primary" id="saveEventoWeb">Guardar</button></div>
+      </div>
     </section>
 
     <!-- FALLOS -->
@@ -465,6 +475,8 @@ function rellenarEvento() {
   $('#evInicio').value = ev.inicio ? toLocalInput(ev.inicio) : '';
   $('#evBloquear').checked = !!ev.bloquear;
   $('#evExentos').value = (ev.exentos || []).join('\n');
+  $('#evDesc').value = ev.descripcion || '';
+  $('#evReglas').value = (ev.reglas || []).join('\n');
   previewEvento();
 }
 const faltaTxt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), p = n => String(n).padStart(2, '0'); return (d ? d + 'd ' : '') + `${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`; };
@@ -481,6 +493,7 @@ $('#saveEvento').onclick = () => {
   const v = $('#evInicio').value;
   if ($('#evActivo').checked && !v) return toast('Elige la fecha de inicio', true);
   guardarConfig({ evento: {
+    ...(config.evento || {}),
     activo: $('#evActivo').checked,
     titulo: $('#evTitulo').value.trim() || 'El evento',
     inicio: v ? new Date(v).toISOString() : null,
@@ -488,6 +501,11 @@ $('#saveEvento').onclick = () => {
     exentos: $('#evExentos').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
   } }, 'Evento guardado');
 };
+$('#saveEventoWeb').onclick = () => guardarConfig({ evento: {
+  ...(config.evento || {}),
+  descripcion: $('#evDesc').value.trim(),
+  reglas: $('#evReglas').value.split('\n').map(s => s.trim()).filter(Boolean)
+} }, 'Texto de la página guardado');
 
 /* ---------- fallos ---------- */
 let fallos = [], falloAbierto = null;

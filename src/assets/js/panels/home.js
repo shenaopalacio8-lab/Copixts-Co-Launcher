@@ -6,6 +6,17 @@ import { config, database, logger, changePanel, appdata, setStatus, pkg, popup }
 import { modoLigero, aplicarAjustesLigeros, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
 
 const { Launch } = require('minecraft-java-core')
+
+// Copixts Co.: igual que Launch, pero solo descarga y revisa los archivos (no abre el juego).
+class Predescarga extends Launch {
+    async start() {
+        try {
+            const data = await this.DownloadGame();
+            const ok = !!data && typeof data === 'object' && !data.error;
+            this.emit('fin', ok, ok ? null : data);
+        } catch (e) { this.emit('fin', false, e); }
+    }
+}
 const { shell, ipcRenderer } = require('electron')
 
 class Home {
@@ -19,6 +30,80 @@ class Home {
         document.querySelector('.settings-btn').addEventListener('click', e => changePanel('settings'))
         this.mostrarVersion()
         this.cuentaRegresiva()
+        setTimeout(() => this.predescargar(), 2500)
+    }
+
+    // ---------- Copixts Co.: descarga en segundo plano ----------
+    // Al abrir el launcher se revisan y bajan los archivos del evento sin abrir el juego,
+    // así al pulsar JUGAR casi no hay que esperar.
+    async predescargar() {
+        if (this.predescarga) return;
+        const estado = document.querySelector('.predescarga-estado');
+        try {
+            const configClient = await this.db.readData('configClient');
+            const authenticator = await this.db.readData('accounts', configClient.account_selected);
+            const options = (await config.getInstanceList()).find(i => i.name == configClient.instance_select);
+            if (!authenticator || !options?.url) return;
+            const { opt } = await this.opcionesJuego(configClient, options, authenticator);
+            const p = new Predescarga();
+            const pd = this.predescarga = { terminado: false, ok: false, actividad: Date.now(), ui: null, pct: null };
+            const pintar = (tipo, a, b) => {
+                pd.actividad = Date.now();
+                const pct = b ? Math.min(100, Math.floor(a / b * 100)) : 0;
+                pd.pct = pct;
+                if (estado) { estado.style.display = ''; estado.textContent = `${tipo === 'check' ? 'Revisando' : 'Preparando'} el evento en segundo plano · ${pct}%`; }
+                if (pd.ui) {
+                    pd.ui.infoStarting.innerHTML = `${tipo === 'check' ? 'Verificando' : 'Descargando'} ${pct}%`;
+                    pd.ui.progressBar.value = a; pd.ui.progressBar.max = b;
+                    ipcRenderer.send('main-window-progress', { progress: a, size: b });
+                }
+            };
+            p.on('progress', (a, b) => pintar('progress', a, b));
+            p.on('check', (a, b) => pintar('check', a, b));
+            p.on('extract', () => { pd.actividad = Date.now(); });
+            p.on('patch', () => {
+                pd.actividad = Date.now();
+                if (estado) { estado.style.display = ''; estado.textContent = 'Instalando Forge en segundo plano…'; }
+                if (pd.ui) pd.ui.infoStarting.innerHTML = 'Aplicando parches...';
+            });
+            p.on('error', e => console.warn('Predescarga:', e));
+            pd.promesa = new Promise(res => p.on('fin', (ok, err) => {
+                pd.terminado = true; pd.ok = ok;
+                if (!ok) console.warn('La descarga en segundo plano no terminó; se reintentará al pulsar JUGAR', err);
+                if (estado) {
+                    if (ok && pd.pct !== null) {
+                        estado.textContent = '✓ Listo para jugar';
+                        setTimeout(() => { estado.style.display = 'none'; }, 4000);
+                    } else estado.style.display = 'none';
+                }
+                res(ok);
+            }));
+            p.Launch(opt);
+        } catch (e) {
+            console.warn('No se pudo iniciar la descarga en segundo plano', e);
+            if (this.predescarga) this.predescarga.terminado = true;
+            if (estado) estado.style.display = 'none';
+        }
+    }
+
+    // Si la descarga en segundo plano sigue en marcha, JUGAR la espera (mostrando su progreso)
+    // en vez de descargar lo mismo dos veces a la vez.
+    async esperarPredescarga(ui) {
+        const pd = this.predescarga;
+        if (!pd || pd.terminado) return;
+        pd.ui = ui;
+        ui.infoStarting.innerHTML = pd.pct !== null ? `Descargando ${pd.pct}%` : 'Preparando...';
+        await Promise.race([
+            pd.promesa,
+            new Promise(res => {
+                const t = setInterval(() => {
+                    // si lleva 90 s sin avanzar, se sigue con el inicio normal
+                    if (pd.terminado || Date.now() - pd.actividad > 90000) { clearInterval(t); res(); }
+                }, 2000);
+            })
+        ]);
+        pd.ui = null;
+        document.querySelector('.predescarga-estado')?.style.setProperty('display', 'none');
     }
 
     // Copixts Co.: cuenta regresiva del evento y bloqueo de JUGAR (se configura en el panel → Evento)
@@ -115,6 +200,13 @@ class Home {
     }
 
     actualizarAhora(estado) {
+        // En Mac la app no lleva firma de pago de Apple, así que no puede actualizarse sola:
+        // se abre la página para descargar la versión nueva.
+        if (process.platform === 'darwin') {
+            shell.openExternal('https://copixts-co.pages.dev/');
+            estado.textContent = 'Descarga la nueva versión en la página';
+            return;
+        }
         estado.onclick = null;
         estado.className = 'launcher-version-estado';
         estado.textContent = 'Descargando actualización...';
@@ -312,19 +404,9 @@ class Home {
         instanceCloseBTN.addEventListener('click', () => instancePopup.style.display = 'none')
     }
 
-    async startGame() {
-        let launch = new Launch()
-        let configClient = await this.db.readData('configClient')
-        let instance = await config.getInstanceList()
-        let authenticator = await this.db.readData('accounts', configClient.account_selected)
-        let options = instance.find(i => i.name == configClient.instance_select)
-
-        let playInstanceBTN = document.querySelector('.play-instance')
-        let infoStartingBOX = document.querySelector('.info-starting-game')
-        let infoStarting = document.querySelector(".info-starting-game-text")
-        let progressBar = document.querySelector('.progress-bar')
-
-        let opt = {
+    // Copixts Co.: opciones de minecraft-java-core (las usan JUGAR y la descarga en segundo plano)
+    async opcionesJuego(configClient, options, authenticator) {
+        const opt = {
             url: options.url,
             authenticator: authenticator,
             timeout: 10000,
@@ -380,6 +462,29 @@ class Home {
         // que la necesita en vez de reservarla toda de golpe) y se aplican ajustes de video ligeros una vez.
         const ligero = modoLigero(configClient);
         if (ligero) opt.memory.min = `${Math.min(2048, configClient.java_config.java_memory.max * 1024)}M`;
+
+        return { opt, ligero };
+    }
+
+    async startGame() {
+        let launch = new Launch()
+        let configClient = await this.db.readData('configClient')
+        let instance = await config.getInstanceList()
+        let authenticator = await this.db.readData('accounts', configClient.account_selected)
+        let options = instance.find(i => i.name == configClient.instance_select)
+
+        let playInstanceBTN = document.querySelector('.play-instance')
+        let infoStartingBOX = document.querySelector('.info-starting-game')
+        let infoStarting = document.querySelector(".info-starting-game-text")
+        let progressBar = document.querySelector('.progress-bar')
+
+        // Copixts Co.: si la descarga en segundo plano sigue, se espera a que termine
+        playInstanceBTN.style.display = "none"
+        infoStartingBOX.style.display = "block"
+        progressBar.style.display = "";
+        await this.esperarPredescarga({ infoStarting, progressBar });
+
+        const { opt, ligero } = await this.opcionesJuego(configClient, options, authenticator);
 
         // Copixts Co.: se guardan las últimas líneas del juego para explicar un cierre inesperado
         const logTail = [];

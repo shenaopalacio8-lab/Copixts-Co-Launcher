@@ -2,11 +2,15 @@
  * Copixts Co. — pone el icono y los datos del programa en el .exe de Windows
  * sin necesitar Wine (se usa al compilar desde Linux/Mac).
  * electron-builder lo llama como "afterPack".
+ * En Mac pone una firma "ad-hoc" (gratis, sin certificado de Apple): sin ninguna firma,
+ * los Mac con chip Apple dicen que la app "está dañada"; con ella basta con aprobarla una
+ * vez en Ajustes del Sistema → Privacidad y seguridad → "Abrir igualmente".
  */
 const fs = require('fs');
 const path = require('path');
 
 exports.default = async function (context) {
+    if (context.electronPlatformName === 'darwin') return firmaMac(context);
     if (context.electronPlatformName !== 'win32') return;
     const ResEdit = await import('resedit');
     const PE = await import('pe-library');
@@ -41,3 +45,19 @@ exports.default = async function (context) {
     fs.writeFileSync(exePath, Buffer.from(exe.generate()));
     console.log('  • icono de Copixts Co. aplicado a', path.basename(exePath));
 };
+
+async function firmaMac(context) {
+    // Con "universal" se llama 3 veces (x64, arm64 y la unión): solo se firma la app final.
+    const { Arch } = require('builder-util');
+    if (context.arch !== Arch.universal && context.arch !== Arch.arm64 && context.arch !== Arch.x64) return;
+    if (context.arch !== Arch.universal && /-temp$/.test(context.appOutDir)) return;
+    const { execFileSync } = require('child_process');
+    const app = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
+    try {
+        execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' });
+        execFileSync('codesign', ['--verify', '--deep', '--strict', app], { stdio: 'inherit' });
+        console.log('  • firma ad-hoc aplicada a', path.basename(app));
+    } catch (e) {
+        console.warn('  • no se pudo firmar la app de Mac (se publica sin firma):', e.message);
+    }
+}

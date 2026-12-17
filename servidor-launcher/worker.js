@@ -5,6 +5,9 @@
  *    GET  /launcher/config.json        configuración (mantenimiento, cuentas, skins)
  *    GET  /launcher/instancias.json    eventos (versión, servidor, archivos)
  *    GET  /launcher/noticias.json      noticias de la pantalla principal
+ *  Página web (con CORS, para copixts-co.pages.dev):
+ *    GET  /launcher/estado.json        servidor en línea y jugadores (sin mostrar la IP), caché 60 s
+ *    GET  /launcher/youtube.json       últimos videos del canal de YouTube, caché 30 min
  *  Panel de administración:
  *    GET  /admin                       página para editar noticias y mantenimiento
  *    GET/PUT /api/<config|instancias|noticias>   (requiere ADMIN_KEY)
@@ -120,6 +123,64 @@ async function skins(request, env, url) {
     return json({ error: 'Método no permitido' }, 405);
 }
 
+// ---------- Para la página web ----------
+const CORS = { 'Access-Control-Allow-Origin': '*' };
+const CANAL_YOUTUBE = 'UCq2MPWh2UGYzwIyC-VV9p3A'; // @Copixts_ (se puede cambiar con "youtubeCanal" en config)
+
+async function cacheado(request, ctx, segundos, generar) {
+    const u = new URL(request.url);
+    const clave = new Request(u.origin + u.pathname);
+    const cache = caches.default;
+    const hit = await cache.match(clave);
+    if (hit) return hit;
+    const datos = await generar();
+    const r = new Response(JSON.stringify(datos), {
+        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${segundos}`, ...CORS }
+    });
+    ctx.waitUntil(cache.put(clave, r.clone()));
+    return r;
+}
+
+// Se consulta desde aquí (no desde la página) para que la IP del servidor no aparezca en la web.
+async function estadoServidor(env, origin) {
+    const inst = await readDoc(env, 'instancias', origin);
+    const s = Object.values(inst)[0]?.status || {};
+    if (!s.ip) return { online: false, configurado: false };
+    const host = s.port && s.port != 25565 ? `${s.ip}:${s.port}` : s.ip;
+    try {
+        const r = await fetch('https://api.mcsrvstat.us/3/' + encodeURIComponent(host), { headers: { 'User-Agent': 'CopixtsCo-Launcher (copixts-co.pages.dev)' } });
+        const d = await r.json();
+        return { online: !!d.online, jugadores: d.players?.online ?? 0, max: d.players?.max ?? 0, nombre: s.nameServer || 'Biohazard', comprobado: Date.now() };
+    } catch (e) { return { online: null, comprobado: Date.now() }; }
+}
+
+const desentidad = s => String(s || '').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+export function parsearFeed(xml, max = 6) {
+    const out = [];
+    for (const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+        const e = m[1];
+        const id = (e.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1];
+        if (!id) continue;
+        out.push({
+            id,
+            titulo: desentidad((e.match(/<title>([^<]*)<\/title>/) || [])[1]),
+            fecha: (e.match(/<published>([^<]+)<\/published>/) || [])[1] || null,
+            corto: /youtube\.com\/shorts\//.test(e)
+        });
+        if (out.length >= max) break;
+    }
+    return out;
+}
+async function videosYoutube(env, origin) {
+    const cfg = await readDoc(env, 'config', origin);
+    const canal = /^UC[\w-]{22}$/.test(cfg.youtubeCanal || '') ? cfg.youtubeCanal : CANAL_YOUTUBE;
+    try {
+        const r = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${canal}`);
+        if (!r.ok) return [];
+        return parsearFeed(await r.text());
+    } catch (e) { return []; }
+}
+
 // ---------- Informes de fallos ----------
 // Se guardan 30 días. Clave "fallo:<tiempo invertido>-<azar>" para que la lista salga del más nuevo al más viejo;
 // los datos básicos van en la metadata para listar sin leer cada informe.
@@ -211,7 +272,9 @@ export default {
         if (path === '/admin') return new Response(ADMIN_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 
         const pub = path.match(/^\/launcher\/(config|instancias|noticias)\.json$/);
-        if (pub && request.method === 'GET') return json(await readDoc(env, pub[1], url.origin));
+        if (pub && request.method === 'GET') return json(await readDoc(env, pub[1], url.origin), 200, CORS);
+        if (path === '/launcher/estado.json' && request.method === 'GET') return cacheado(request, ctx, 60, () => estadoServidor(env, url.origin));
+        if (path === '/launcher/youtube.json' && request.method === 'GET') return cacheado(request, ctx, 1800, () => videosYoutube(env, url.origin));
 
         if (path === '/fallos' && request.method === 'POST') return recibirFallo(request, env);
         const fa = path.match(/^\/api\/fallos(?:\/([0-9a-f-]{20,40}))?$/);
