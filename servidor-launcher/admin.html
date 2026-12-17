@@ -636,6 +636,7 @@ async function load() {
     pintarEstado(); renderNews(); renderInst(); rellenarEvento();
     api('fallos').then(l => { fallos = l; renderFallos(); }).catch(() => {});
     $('#login').style.display = 'none'; $('#app').style.display = 'block';
+    $('#key').value = ''; // la clave ya está en la sesión: no se deja escrita en la página
     serverStatus(); launcherInfo();
   } catch (e) {
     sessionStorage.removeItem('copixts-key'); KEY = '';
