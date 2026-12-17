@@ -111,9 +111,13 @@ autoUpdater.on('update-downloaded', () => {
 autoUpdater.on('download-progress', (progress) => {
     const updateWindow = UpdateWindow.getWindow();
     if (updateWindow) updateWindow.webContents.send('download-progress', progress);
+    const mainWindow = MainWindow.getWindow();
+    if (mainWindow) mainWindow.webContents.send('main-update-progress', progress);
 })
 
 autoUpdater.on('error', (err) => {
     const updateWindow = UpdateWindow.getWindow();
     if (updateWindow) updateWindow.webContents.send('error', err);
+    const mainWindow = MainWindow.getWindow();
+    if (mainWindow) mainWindow.webContents.send('main-update-error', String(err?.message || err));
 });

@@ -16,6 +16,62 @@ class Home {
         this.socialLick()
         this.instancesSelect()
         document.querySelector('.settings-btn').addEventListener('click', e => changePanel('settings'))
+        this.mostrarVersion()
+    }
+
+    // Copixts Co.: muestra la versión instalada y si hay una más nueva en GitHub.
+    async mostrarVersion() {
+        const num = document.querySelector('.launcher-version-num');
+        const estado = document.querySelector('.launcher-version-estado');
+        if (!num || !estado) return;
+        num.textContent = `Launcher v${pkg.version}`;
+        const cmp = (a, b) => {
+            const x = String(a).replace(/^v/, '').split('.').map(n => parseInt(n) || 0);
+            const y = String(b).replace(/^v/, '').split('.').map(n => parseInt(n) || 0);
+            for (let i = 0; i < Math.max(x.length, y.length); i++) {
+                if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+            }
+            return 0;
+        };
+        try {
+            const repo = String(pkg.repository?.url || '').match(/github\.com\/([^/]+\/[^/.]+)/)?.[1];
+            if (!repo) throw new Error('sin repositorio');
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 8000);
+            const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { signal: ctrl.signal, cache: 'no-store' });
+            clearTimeout(t);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const ultima = String((await res.json()).tag_name || '').replace(/^v/, '');
+            if (ultima && cmp(ultima, pkg.version) > 0) {
+                estado.textContent = `Nueva versión v${ultima} · Actualizar`;
+                estado.className = 'launcher-version-estado nueva';
+                estado.title = 'Descarga e instala la nueva versión (el launcher se reinicia solo)';
+                estado.onclick = () => this.actualizarAhora(estado);
+            } else {
+                estado.textContent = 'Actualizado ✓';
+                estado.className = 'launcher-version-estado ok';
+            }
+        } catch (e) {
+            estado.textContent = 'versión instalada';
+            estado.className = 'launcher-version-estado';
+        }
+    }
+
+    actualizarAhora(estado) {
+        estado.onclick = null;
+        estado.className = 'launcher-version-estado';
+        estado.textContent = 'Descargando actualización...';
+        ipcRenderer.removeAllListeners('main-update-progress');
+        ipcRenderer.on('main-update-progress', (_, p) => {
+            estado.textContent = `Descargando... ${Math.round(p.percent || 0)}%`;
+        });
+        ipcRenderer.removeAllListeners('main-update-error');
+        ipcRenderer.on('main-update-error', () => {
+            estado.textContent = 'Error. Cierra y abre el launcher';
+        });
+        ipcRenderer.invoke('update-app')
+            .then(() => ipcRenderer.send('start-update'))
+            .catch(() => { estado.textContent = 'Error. Cierra y abre el launcher'; });
     }
 
     async news() {

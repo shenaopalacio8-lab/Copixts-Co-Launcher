@@ -391,3 +391,39 @@
     text-transform: uppercase;
     letter-spacing: 1px;
 }
+
+/* Copixts Co.: versión del launcher junto al botón de ajustes */
+.sidebar-right {
+    display: flex;
+    align-items: center;
+}
+
+.launcher-version {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.25;
+    color: var(--element-color);
+    user-select: none;
+}
+
+.launcher-version-num {
+    font-size: 0.95rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.launcher-version-estado {
+    font-size: 0.75rem;
+    opacity: 0.75;
+    white-space: nowrap;
+}
+
+.launcher-version-estado.ok { color: #3fb950; opacity: 1; }
+.launcher-version-estado.nueva {
+    color: #f0a020;
+    opacity: 1;
+    cursor: pointer;
+    text-decoration: underline;
+}
+.launcher-version-estado.nueva:hover { color: #ffbf47; }

@@ -53,7 +53,7 @@ class Splash {
     }
 
     async checkUpdate() {
-        this.setStatus(`Buscando actualizaciones...`);
+        this.setStatus(`Buscando actualizaciones... (v${pkg.version})`);
 
         // Copixts Co.: si no se pueden buscar actualizaciones (sin internet o
         // sin repositorio configurado) el launcher abre igual.
