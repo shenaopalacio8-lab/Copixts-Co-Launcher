@@ -345,7 +345,8 @@ class Home {
             infoStarting.innerHTML = `Verificando`
             new logger(pkg.name, '#7289da');
             console.log('Close', code);
-            if (code !== 0 && code !== null && code !== undefined) mostrarCierreInesperado(code, logTail, gameDir, startedAt);
+            // code: número de salida del juego (0 = cierre normal). Si no es número, se busca un crash reciente.
+            if (typeof code === 'number' ? code !== 0 : hayCrashReciente(gameDir, startedAt)) mostrarCierreInesperado(code, logTail, gameDir, startedAt);
         });
 
         launch.on('error', err => {
@@ -406,41 +407,59 @@ function explicarError(err) {
     return `<div style="text-align:left">${escHTML(pista)}<br><br><small style="opacity:.75">Detalle técnico: ${escHTML(t).slice(0, 600)}</small></div>`;
 }
 
-function diagnosticoCierre(texto) {
-    if (/OutOfMemoryError|Java heap space|GC overhead limit/i.test(texto))
+function archivosRecientes(dir, startedAt, filtro) {
+    const fs = require('fs'), path = require('path');
+    try {
+        return fs.readdirSync(dir).filter(filtro).map(n => path.join(dir, n))
+            .filter(p => fs.statSync(p).mtimeMs >= startedAt - 5000)
+            .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+    } catch (e) { return []; }
+}
+function hayCrashReciente(gameDir, startedAt) {
+    const path = require('path');
+    return archivosRecientes(path.join(gameDir, 'crash-reports'), startedAt, n => n.endsWith('.txt')).length > 0
+        || archivosRecientes(gameDir, startedAt, n => /^hs_err_pid.*\.log$/.test(n)).length > 0;
+}
+
+// Diagnóstico a partir de: crash report de Minecraft, hs_err de Java (fallo nativo) y final del log
+function diagnosticoCierre({ crash, hserr, tail, code }) {
+    const frame = (hserr.match(/^#\s*Problematic frame:\s*\n#\s*(.*)$/m) || [])[1] || '';
+    const gpu = /atio6axx|atioglxx|amdxx|nvoglv|nvwgf|ig[0-9]+icd|igxelpicd|igvk|opengl32|ati[a-z0-9]*\.dll/i;
+    if (/OutOfMemoryError|Java heap space|GC overhead limit/i.test(crash + tail + hserr))
         return 'Al juego le faltó memoria RAM. Ve a Ajustes y sube la RAM (con este modpack se necesitan 6–8 GB) y cierra otros programas (navegador, Discord, OBS).';
-    if (/Could not reserve enough space|Invalid maximum heap size|Error occurred during initialization of VM/i.test(texto))
-        return 'Le pusiste más RAM de la que tu PC puede dar. Ve a Ajustes y bájala (deja al menos 4 GB libres para Windows).';
-    if (/EXCEPTION_ACCESS_VIOLATION|nvoglv|atio6axx|atioglxx|ig[0-9]*icd|igxelpicd|Pixel format not accelerated|GLFW error|OpenGL/i.test(texto))
-        return 'El fallo viene de la tarjeta de video. Actualiza los drivers de video (NVIDIA, AMD o Intel) y reinicia el PC. Si tienes shaders activados, desactívalos.';
-    if (/Missing or unsupported mandatory dependencies|Mod Loading has failed|ModLoadingException/i.test(texto))
+    if (/Native memory allocation|malloc\) failed|Out of Memory Error|insufficient memory/i.test(hserr))
+        return 'El PC se quedó sin memoria RAM física. Cierra todos los demás programas y en Ajustes baja un poco la RAM del juego (que quede al menos 3–4 GB libre para Windows).';
+    if (/Could not reserve enough space|Invalid maximum heap size|Error occurred during initialization of VM/i.test(tail + hserr))
+        return 'Le pusiste más RAM de la que tu PC puede dar. Ve a Ajustes y bájala.';
+    if (gpu.test(frame) || gpu.test(crash.slice(0, 4000)) || /Pixel format not accelerated|GLFW error 65542|WGL: The driver does not appear to support OpenGL/i.test(tail + crash))
+        return 'El fallo viene del driver de la tarjeta de video. Actualiza los drivers (NVIDIA, AMD o Intel) desde la página del fabricante, reinicia el PC y deja los shaders apagados.';
+    if (/Missing or unsupported mandatory dependencies|Mod Loading has failed|ModLoadingException/i.test(crash + tail))
         return 'Algún mod no cargó bien. Cierra el launcher, vuelve a abrirlo y dale a JUGAR para que revise y repare los archivos.';
-    if (/watermedia|vlc/i.test(texto))
-        return 'Falló el reproductor de video del juego (watermedia/VLC). Avísale a Copixts.';
-    return 'Minecraft se cerró por un error. Pulsa "Copiar informe" y pégaselo a Copixts por Discord para que lo revise.';
+    const desc = (crash.match(/^Description:\s*(.*)$/m) || [])[1];
+    if (desc) return `Minecraft se cerró por un error ("${desc}"). Pulsa "Copiar informe" y pégaselo a Copixts.`;
+    if (frame) return `Java se cerró por un fallo nativo (${frame.slice(0, 120)}). Pulsa "Copiar informe" y pégaselo a Copixts.`;
+    return `Minecraft se cerró por un error (código ${code}). Pulsa "Copiar informe" y pégaselo a Copixts por Discord para que lo revise.`;
 }
 
 function mostrarCierreInesperado(code, logTail, gameDir, startedAt) {
-    const fs = require('fs'), path = require('path');
+    const fs = require('fs'), path = require('path'), os = require('os');
     const { clipboard, shell } = require('electron');
-    let crash = '';
-    try {
-        const dir = path.join(gameDir, 'crash-reports');
-        const f = fs.readdirSync(dir).map(n => path.join(dir, n)).filter(p => fs.statSync(p).mtimeMs >= startedAt - 5000)
-            .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
-        if (f) crash = fs.readFileSync(f, 'utf8');
-    } catch (e) { /* no hay crash-report */ }
+    const leer = (f, max) => { try { const s = fs.readFileSync(f, 'utf8'); return max ? s.slice(0, max) : s; } catch (e) { return ''; } };
+    const crashFile = archivosRecientes(path.join(gameDir, 'crash-reports'), startedAt, n => n.endsWith('.txt'))[0];
+    const hsFile = archivosRecientes(gameDir, startedAt, n => /^hs_err_pid.*\.log$/.test(n))[0];
+    const crash = crashFile ? leer(crashFile, 30000) : '';
+    const hserr = hsFile ? leer(hsFile, 30000) : '';
     let latest = '';
     try { latest = fs.readFileSync(path.join(gameDir, 'logs', 'latest.log'), 'utf8').split(/\r?\n/).slice(-300).join('\n'); } catch (e) { }
-    const todo = [crash, latest, logTail.join('\n')].join('\n');
-    const pista = diagnosticoCierre(todo);
-    const os = require('os');
+    const tail = (latest || logTail.join('\n')).split(/\r?\n/).slice(-120).join('\n');
+    const pista = diagnosticoCierre({ crash, hserr, tail, code });
     const informe = [
         `Informe de Copixts Co. Launcher ${pkg.version} - ${new Date().toLocaleString()}`,
         `Código de salida: ${code}`,
-        `Sistema: ${os.type()} ${os.release()} | RAM total: ${Math.round(os.totalmem() / 1024 ** 3)} GB | CPU: ${os.cpus()[0]?.model || '?'}`,
+        `Sistema: ${os.type()} ${os.release()} | RAM total: ${Math.round(os.totalmem() / 1024 ** 3)} GB | libre: ${Math.round(os.freemem() / 1024 ** 3)} GB | CPU: ${os.cpus()[0]?.model || '?'}`,
         `Diagnóstico: ${pista}`, '',
-        crash ? '===== CRASH REPORT =====\n' + crash.slice(0, 20000) : '(sin crash report)', '',
+        crash ? '===== CRASH REPORT =====\n' + crash : '(sin crash report de Minecraft)', '',
+        hserr ? '===== FALLO NATIVO DE JAVA (hs_err) =====\n' + hserr.slice(0, 15000) : '(sin hs_err)', '',
         '===== ÚLTIMAS LÍNEAS DEL JUEGO =====', (latest || logTail.join('\n')).slice(-20000)
     ].join('\n');
     const archivo = path.join(gameDir, 'informe-copixts.txt');
@@ -452,7 +471,7 @@ function mostrarCierreInesperado(code, logTail, gameDir, startedAt) {
         color: 'var(--color)',
         options: true,
         content: `<div style="text-align:left">${escHTML(pista)}<br><br>
-            <small style="opacity:.75">Código de salida ${escHTML(code)}. El informe se guardó en:<br>${escHTML(archivo)}</small>
+            <small style="opacity:.75">Código de salida: ${escHTML(code)}. El informe se guardó en:<br>${escHTML(archivo)}</small>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
               <button id="copiar-informe" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Copiar informe</button>
               <button id="abrir-carpeta" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Abrir carpeta</button>

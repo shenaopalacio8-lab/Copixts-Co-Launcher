@@ -47,3 +47,17 @@ for (const rel of archivos) {
     fs.writeFileSync(f, t);
     console.log('[parche-mjc] aplicado:', rel);
 }
+
+// Parche 2: la librería avisaba "Minecraft closed" en vez del código de salida del juego.
+// El launcher necesita el código para saber si el juego se cerró normal (0) o por un fallo.
+for (const rel of ['build/Launch.js', 'build/esm/Launch.js']) {
+    const f = path.join(base, rel);
+    if (!fs.existsSync(f)) continue;
+    let t = fs.readFileSync(f, 'utf8');
+    if (t.includes("this.emit('close', code)")) { console.log('[parche-mjc] ya aplicado:', rel); continue; }
+    const viejo = "minecraftDebug.on('close', (code) => this.emit('close', 'Minecraft closed'));";
+    if (!t.includes(viejo)) { console.warn('[parche-mjc] AVISO: no se encontró el aviso de cierre en', rel); continue; }
+    t = t.replace(viejo, "minecraftDebug.on('close', (code) => this.emit('close', code));");
+    fs.writeFileSync(f, t);
+    console.log('[parche-mjc] aplicado (código de salida):', rel);
+}
