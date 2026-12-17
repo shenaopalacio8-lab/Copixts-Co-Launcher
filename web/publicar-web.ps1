@@ -8,7 +8,11 @@ $sitio = Join-Path $dir 'sitio'
 if (Test-Path $sitio) { Remove-Item $sitio -Recurse -Force }
 New-Item -ItemType Directory $sitio | Out-Null
 Copy-Item (Join-Path $dir 'index.html') $sitio
-if (Test-Path (Join-Path $dir 'ads.txt')) { Copy-Item (Join-Path $dir 'ads.txt') $sitio }
+# Archivos extra para buscadores y redes: robots.txt, sitemap.xml, portada.jpg (imagen al compartir),
+# ads.txt (anuncios) y los archivos de verificación de Google (googleXXXX.html) o Bing (BingSiteAuth.xml)
+foreach ($pat in 'ads.txt', 'robots.txt', 'sitemap.xml', 'portada.jpg', 'google*.html', 'BingSiteAuth.xml') {
+    Get-ChildItem $dir -Filter $pat -File -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName $sitio }
+}
 cmd /c "npx --yes wrangler pages project create $Proyecto --production-branch main >nul 2>&1"
 npx --yes wrangler pages deploy $sitio --project-name $Proyecto --branch main --commit-dirty=true
 $lista = (cmd /c "npx --yes wrangler pages project list 2>&1" | Out-String)
