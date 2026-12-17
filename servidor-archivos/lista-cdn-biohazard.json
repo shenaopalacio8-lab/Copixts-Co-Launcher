@@ -13,7 +13,6 @@
   "lanserverproperties-1.11-forge.jar",
   "sodiumdynamiclights-forge-1.0.10-1.20.1.jar",
   "waterframes-FORGE-mc1.20.1-v2.1.22.jar",
-  "watermedia-2.1.37.jar",
   "watermedia_youtube_plugin-2.1.2.jar"
  ],
  "archivos": [
@@ -2916,12 +2915,6 @@
    "url": "https://cdn.modrinth.com/data/fMgRLYNA/versions/DBcYjyan/trueuuid-1.3.0-forge-1.20.1.jar"
   },
   {
-   "path": "mods/reconnect-forge-3.0-1.20.1.jar",
-   "size": 28198,
-   "hash": "4290ddf77848a1eaa38667087fe8f1ef766c15f8",
-   "url": "https://cdn.modrinth.com/data/PjzgKfEE/versions/DFo7ANYB/reconnect-forge-3.0-1.20.1.jar"
-  },
-  {
    "path": "mods/CustomSkinLoader_ForgeV2-14.28.jar",
    "size": 153877,
    "hash": "c7e87169bd8b59a9414620dd0fd63ca5a17c235d",
@@ -2932,13 +2925,24 @@
    "size": 18851,
    "hash": "e3b44efcba514823fd685024e99aaa15758b6fea",
    "url": "https://cdn.modrinth.com/data/G2Z02IvF/versions/dYyKLvaf/ezac-0.3.2.jar"
+  },
+  {
+   "path": "mods/watermedia-2.1.37.jar",
+   "size": 37046674,
+   "hash": "4a91d20d9a3aa8d66e01f7962d77c974ad538f4f",
+   "url": "https://edge.forgecdn.net/files/7281/929/watermedia-2.1.37.jar"
+  },
+  {
+   "path": "mods/dreconnect-forge-1.0-ALPHA.jar",
+   "size": 14375,
+   "hash": "9db886afbdfb41eeb99a80cc7578032f180f99cc",
+   "url": "https://cdn.modrinth.com/data/m4rRg6tN/versions/bvhmSOr4/dreconnect-forge-1.0-ALPHA.jar"
   }
  ],
  "motivos": {
   "CraftPresence-2.7.0+1.20.1-forge.jar": "estado de Discord; trabajo extra al iniciar y en segundo plano",
   "sodiumdynamiclights-forge-1.0.10-1.20.1.jar": "luces dinámicas; de lo que más FPS quita",
   "fallingleaves-1.20.1-2.1.2.jar": "partículas de hojas; cuesta FPS",
-  "watermedia-2.1.37.jar": "reproductor de video con librerías VLC (37 MB); fuente común de crasheos",
   "waterframes-FORGE-mc1.20.1-v2.1.22.jar": "marcos de video (necesita watermedia); también se quita del servidor",
   "DeleteWorldsToTrash-v8.0.0-1.20.1-Forge.jar": "solo para mundos de un jugador",
   "cherishedworlds-forge-6.1.7+1.20.1.jar": "solo sirve para mundos de un jugador",
@@ -2947,6 +2951,7 @@
   "PresenceFootsteps-1.20.1-1.9.1-beta.1.jar": "sonido de pasos de cada criatura; pesado con hordas de zombis",
   "farsight-1.20.1-4.5.jar": "guarda chunks extra en memoria para ver más lejos; mucha RAM",
   "lanserverproperties-1.11-forge.jar": "solo para abrir mundos en LAN",
-  "watermedia_youtube_plugin-2.1.2.jar": "reproductor de YouTube dentro del juego"
+  "watermedia_youtube_plugin-2.1.2.jar": "reproductor de YouTube dentro del juego",
+  "watermedia-2.1.37.jar (VUELVE)": "Lo necesita watervision (sin él el juego no abre: \"watervision requires watermedia\"). 17/12/2026."
  }
 }

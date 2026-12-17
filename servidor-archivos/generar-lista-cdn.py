@@ -3,9 +3,10 @@ Uso:  python generar-lista-cdn.py "ruta\\minecraftinstance.json" biohazard
 Los mods/resource packs listados aquí los baja el launcher directo de CurseForge."""
 import json, sys, urllib.parse
 QUITAR = ('BHMenu', 'e4mc')  # además: lista 'quitados' del json
+# OJO: watermedia NO se puede quitar (lo necesita watervision).
 # Nota: CustomSkinLoader debe ser la versión ForgeV2 (la Universal crashea con este modpack)  # mods que no queremos para los jugadores
 # Mods añadidos por Copixts Co. que no vienen en el modpack (los baja el launcher de Modrinth):
-#  CustomSkinLoader ForgeV2 (skins no premium), TrueUUID (premium verificado), Reconnect (botón reconectar),
+#  CustomSkinLoader ForgeV2 (skins no premium), TrueUUID (premium verificado), dReconnect (reconectar solo; el 'Reconnect' 3.0 pide Forge 47.4.28 y no sirve),
 #  ezac / Trusted Clients (anti-trampas: el servidor revisa los mods y texturas del jugador)
 EXTRA = [
  {
@@ -15,10 +16,10 @@ EXTRA = [
   "url": "https://cdn.modrinth.com/data/fMgRLYNA/versions/DBcYjyan/trueuuid-1.3.0-forge-1.20.1.jar"
  },
  {
-  "path": "mods/reconnect-forge-3.0-1.20.1.jar",
-  "size": 28198,
-  "hash": "4290ddf77848a1eaa38667087fe8f1ef766c15f8",
-  "url": "https://cdn.modrinth.com/data/PjzgKfEE/versions/DFo7ANYB/reconnect-forge-3.0-1.20.1.jar"
+  "path": "mods/dreconnect-forge-1.0-ALPHA.jar",
+  "size": 14375,
+  "hash": "9db886afbdfb41eeb99a80cc7578032f180f99cc",
+  "url": "https://cdn.modrinth.com/data/m4rRg6tN/versions/bvhmSOr4/dreconnect-forge-1.0-ALPHA.jar"
  },
  {
   "path": "mods/CustomSkinLoader_ForgeV2-14.28.jar",
