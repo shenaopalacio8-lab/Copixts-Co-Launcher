@@ -2920,6 +2920,12 @@
    "size": 296603,
    "hash": "2afe019a3b772da9c613f6145a4b7321b3daac50",
    "url": "https://cdn.modrinth.com/data/fMgRLYNA/versions/DBcYjyan/trueuuid-1.3.0-forge-1.20.1.jar"
+  },
+  {
+   "path": "mods/reconnect-forge-3.0-1.20.1.jar",
+   "size": 28198,
+   "hash": "4290ddf77848a1eaa38667087fe8f1ef766c15f8",
+   "url": "https://cdn.modrinth.com/data/PjzgKfEE/versions/DFo7ANYB/reconnect-forge-3.0-1.20.1.jar"
   }
  ],
  "motivos": {

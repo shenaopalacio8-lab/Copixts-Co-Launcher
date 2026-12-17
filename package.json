@@ -1,7 +1,7 @@
 {
     "name": "copixts-co-launcher",
     "preductname": "Copixts Co Launcher",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "description": "Launcher de Minecraft para los eventos de Copixts Co. (basado en Selvania Launcher de Luuxis)",
     "main": "src/app.js",
     "author": {
@@ -14,7 +14,8 @@
         "dev": "cross-env-shell DEV_TOOL=open nodemon --exec npm start",
         "build": "node build.js --obf=false --build=platform",
         "icon": "node build.js --icon",
-        "build:win": "node build.js --obf=false --build=win"
+        "build:win": "node build.js --obf=false --build=win",
+        "postinstall": "node herramientas/parche-mjc.js"
     },
     "license": "SEE LICENSE IN LICENSE.md",
     "nodemonConfig": {
