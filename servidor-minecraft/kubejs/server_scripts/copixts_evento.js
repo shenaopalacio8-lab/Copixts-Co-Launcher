@@ -54,7 +54,9 @@ function responder(ctx, texto) {
 function quien(ctx) {
   try { const p = ctx.source.getPlayer(); return p ? String(p.getGameProfile().getName()) : null } catch (e) { return null }
 }
-function esStaff(server, n) { return cmd(server, 'execute if entity @a[name=' + n + ',tag=copixts_staff]') > 0 }
+// staff = tag copixts_staff o estar en creativo/espectador (los OP que construyen o vigilan no se tocan)
+function esStaff(server, n) { return cmd(server, 'execute if entity @a[name=' + n + ',tag=copixts_staff]') > 0 || esCreativo(server, n) }
+function esCreativo(server, n) { return cmd(server, 'execute if entity @a[name=' + n + ',gamemode=!survival,gamemode=!adventure]') > 0 }
 function enLobby(server, n) { return cmd(server, 'execute as ' + n + ' at @s if dimension ' + LOBBY) > 0 }
 function enMundo(server, n) { return cmd(server, 'execute as ' + n + ' at @s if dimension minecraft:overworld') > 0 }
 
@@ -124,7 +126,7 @@ function iniciar(server) {
     guardar(server, 'copixts_inicio_ms', ahora)
     guardar(server, 'copixts_oleada_ms', ahora + MINUTOS_OLEADA * 60000)
     guardar(server, 'copixts_avisado', '')
-    cmd(server, 'tag @a[tag=!copixts_staff] add copixts_salida')
+    cmd(server, 'tag @a[tag=!copixts_staff,gamemode=!creative,gamemode=!spectator] add copixts_salida')
     salidaAlMundo(server, '@a[tag=copixts_salida]')
     cmd(server, 'tag @a remove copixts_salida')
     titulo(server, '@a', 'BIOHAZARD', 'Sobrevive 3 días. La primera horda llega en ' + MINUTOS_OLEADA + ' minutos', 'dark_red')
@@ -203,9 +205,10 @@ ServerEvents.tick(event => {
 
   if (t % 100 == 0) {
     // sala de espera: nadie se hace daño, nadie pasa hambre, nadie se cae al vacío
+    // solo se pasa a aventura a quien esté en supervivencia: si un OP se pone en creativo o espectador, se respeta
     cmd(server, 'execute in ' + LOBBY + ' positioned 0 62 0 run effect give @a[distance=..300] minecraft:resistance 12 4 true')
     cmd(server, 'execute in ' + LOBBY + ' positioned 0 62 0 run effect give @a[distance=..300] minecraft:saturation 12 0 true')
-    cmd(server, 'execute in ' + LOBBY + ' positioned 0 62 0 run gamemode adventure @a[distance=..300,gamemode=!adventure,tag=!copixts_staff]')
+    cmd(server, 'execute in ' + LOBBY + ' positioned 0 62 0 run gamemode adventure @a[distance=..300,gamemode=survival,tag=!copixts_staff]')
     cmd(server, 'execute in ' + LOBBY + ' as @a[x=-90,y=-64,z=-90,dx=180,dy=118,dz=180] run tp @s ' + LOBBY_SPAWN)
 
     jugadores(server).forEach(n => {
