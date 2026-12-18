@@ -327,19 +327,8 @@ for x in range(42, 58):
 for x in range(42, 58):
     for y in range(3, 11):
         pon(x, y, 39, 'minecraft:polished_blackstone' if x in (42, 57) or y in (3, 10) else 'minecraft:black_concrete')
-# logo de Copixts Co. (cubo con "C") incrustado en el panel, en bloques blancos
-LOGO = ["..####..",
-        ".######.",
-        "##.##.##",
-        "##.##...",
-        "##.##.##",
-        ".######."]
-for r, fila in enumerate(LOGO):
-    for c, ch in enumerate(fila):
-        if ch == '#':
-            pon(43 + c, 9 - r, 39, 'minecraft:white_concrete')
-
-
+# El logo de Copixts Co. va en el panel como IMAGEN: 14x6 mapas (números 20000-20083) en marcos invisibles,
+# los cuelga copixts_evento.js al colocar la sala. Panel interior: x 43..56, y 4..9 (local), cara sur (z=40).
 def texto(lineas, color='red'):
     msgs = List[String]([String('{"text":"%s"}' % t) for t in (lineas + ['', '', '', ''])[:4]])
     vacio = List[String]([String('{"text":""}')] * 4)
@@ -348,9 +337,10 @@ def texto(lineas, color='red'):
                      'back_text': Compound({'messages': vacio, 'color': String('black'), 'has_glowing_text': Byte(0)})})
 
 
-pon(54, 8, 40, 'minecraft:dark_oak_wall_sign[facing=south]', texto(['COPIXTS CO.', '', 'B I O H A Z A R D', ''], 'white'))
-pon(53, 6, 40, 'minecraft:dark_oak_wall_sign[facing=south]', texto(['Sala de espera', '', 'El evento empieza', 'muy pronto'], 'red'))
-pon(55, 6, 40, 'minecraft:dark_oak_wall_sign[facing=south]', texto(['Mantente cerca', 'de tu equipo', '', 'Sobrevive 3 dias'], 'red'))
+# letreros en la base del panel (a la altura de los ojos no, a los pies: el panel es para el logo)
+pon(47, 2, 42, 'minecraft:dark_oak_wall_sign[facing=south]', texto(['Sala de espera', '', 'El evento empieza', 'muy pronto'], 'red'))
+pon(49, 2, 42, 'minecraft:dark_oak_wall_sign[facing=south]', texto(['COPIXTS CO.', '', 'B I O H A Z A R D', ''], 'white'))
+pon(51, 2, 42, 'minecraft:dark_oak_wall_sign[facing=south]', texto(['Mantente cerca', 'de tu equipo', '', 'Sobrevive 3 dias'], 'red'))
 # escalones y fogatas a los lados
 for x in (40, 59):
     pon(x, 2, 40, 'minecraft:barrel[facing=up]'); pon(x, 3, 40, 'minecraft:soul_campfire[lit=true]')
@@ -456,6 +446,6 @@ try:
                 col = (60 + h % 120, 60 + (h // 7) % 120, 60 + (h // 13) % 120)
             k = min(1.6, 0.75 + y * 0.04)
             img.putpixel((x, z), tuple(min(255, int(c * k)) for c in col))
-    img.resize((W * 6, D * 6), Image.NEAREST).save(os.path.join(os.path.dirname(SALIDA), '..', '..', '..', '..', 'lobby-vista.png'))
+    import tempfile; img.resize((W * 6, D * 6), Image.NEAREST).save(os.path.join(tempfile.gettempdir(), 'lobby-vista.png'))
 except Exception as e:
     print('vista previa:', e)

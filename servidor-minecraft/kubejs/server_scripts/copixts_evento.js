@@ -9,7 +9,7 @@
 const LOBBY = 'copixts:lobby'
 const LOBBY_SPAWN = '0.5 62 0.5'           // centro de la plaza (marca roja)
 const LOBBY_ESQUINA = '-50 60 -50'         // la estructura ocupa de -50 a 49 en X y Z
-const LOBBY_VERSION = '1'                  // súbelo si cambias lobby.nbt y quieres que se vuelva a colocar
+const LOBBY_VERSION = '2'                  // súbelo si cambias lobby.nbt y quieres que se vuelva a colocar
 const MINUTOS_OLEADA = 90                  // cada cuánto llega una oleada
 const DURACION_OLEADA = [2100, 3100, 4100] // ticks de horda según el día (1 tanda de zombis cada ~1000 ticks)
 const AVISO_MS = 60 * 1000                 // aviso 1 minuto antes
@@ -66,7 +66,7 @@ function quien(ctx) {
 // Ejecuta un comando COMO el jugador que escribió /evento (@s = él). Si no se puede, usa su nombre.
 function comoJugador(ctx, c) {
   const server = ctx.source.server
-  try { return Number(server.getCommands().performPrefixedCommand(ctx.source.withSuppressedOutput(), c)) || 1 } catch (e) {
+  try { return Number(server.getCommands().performPrefixedCommand(ctx.source.withSuppressedOutput(), c)) || 0 } catch (e) {
     const n = quien(ctx)
     if (!n) { console.warn('[Copixts] comoJugador falló: ' + e); return 0 }
     return cmd(server, c.split('@s').join(n))
@@ -87,7 +87,14 @@ function enMundo(server, n) { return cmd(server, 'execute as ' + n + ' at @s if 
 function centro(server) {
   const cx = leer(server, 'copixts_centro_x', ''), cz = leer(server, 'copixts_centro_z', '')
   if (cx != '' && cz != '') return [Number(cx), Number(cz)]
-  try { const p = server.overworld().getSharedSpawnPos(); return [Number(p.getX()), Number(p.getZ())] } catch (e) { return [0, 0] }
+  // punto de aparición del mundo: lo escribe 2-INICIAR-SERVIDOR (lee world/level.dat) en kubejs/config/copixts-centro.json
+  try { const j = JsonIO.read('kubejs/config/copixts-centro.json'); if (j && j.x != null) return [Number(j.x), Number(j.z)] } catch (e) { console.warn('[Copixts] centro (json): ' + e) }
+  const intentos = [() => server.overworld.getSharedSpawnPos(), () => server.getOverworld().getSharedSpawnPos(), () => server.overworld().getSharedSpawnPos()]
+  for (let i = 0; i < intentos.length; i++) {
+    try { const p = intentos[i](); return [Number(p.getX()), Number(p.getZ())] } catch (e) { }
+  }
+  console.warn('[Copixts] No pude leer el punto de aparición; uso 0 0. Ponlo con /evento centro')
+  return [0, 0]
 }
 
 // ---------------- sala de espera ----------------
@@ -109,6 +116,7 @@ function construirLobby(server, intento) {
   server.scheduleInTicks(100, () => {
     const ok = cmd(server, 'execute in ' + LOBBY + ' run place template copixts:lobby ' + LOBBY_ESQUINA)
     if (ok > 0) {
+      colgarLogo(server)
       guardar(server, 'copixts_lobby', LOBBY_VERSION)
       cmd(server, 'execute in ' + LOBBY + ' run forceload remove all')
       console.info('[Copixts] Sala de espera lista.')
@@ -120,10 +128,22 @@ function construirLobby(server, intento) {
   })
 }
 
+// Logo de Copixts Co. en el panel de la plaza: 14x6 mapas (map_20000 a map_20083, carpeta mapas-evento,
+// los copia 2-INICIAR-SERVIDOR a world/data) en marcos invisibles. Panel: x -7..6, y 64..69, delante de z=-11.
+function colgarLogo(server) {
+  cmd(server, 'execute in ' + LOBBY + ' run kill @e[type=minecraft:glow_item_frame,tag=copixts_logo]')
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 14; c++) {
+    const id = 20000 + r * 14 + c
+    cmd(server, 'execute in ' + LOBBY + ' run summon minecraft:glow_item_frame ' + (-7 + c + 0.5) + ' ' + (69 - r + 0.5) + ' -9.5 ' +
+      '{Facing:3b,Fixed:1b,Invisible:1b,Invulnerable:1b,Tags:["copixts_logo","copixts_img"],Item:{id:"minecraft:filled_map",Count:1b,tag:{map:' + id + '}}}')
+  }
+}
+
 // ---------------- inicio del evento ----------------
 function salidaAlMundo(server, sel) {
   const c = centro(server)
-  const ok = cmd(server, 'execute in minecraft:overworld run spreadplayers ' + c[0] + ' ' + c[1] + ' 4 60 false ' + sel)
+  let ok = cmd(server, 'execute in minecraft:overworld run spreadplayers ' + c[0] + ' ' + c[1] + ' 4 60 false ' + sel)
+  if (ok <= 0) ok = cmd(server, 'execute in minecraft:overworld run spreadplayers ' + c[0] + ' ' + c[1] + ' 2 200 false ' + sel)
   if (ok <= 0) {
     // si no encuentra sitio para repartirlos, todos al punto de aparición
     cmd(server, 'execute in minecraft:overworld positioned ' + c[0] + ' 0 ' + c[1] + ' positioned over motion_blocking_no_leaves run tp ' + sel + ' ~ ~ ~')
@@ -338,18 +358,22 @@ ServerEvents.commandRegistry(event => {
       jugadores(s).forEach(n => { if (!esStaff(s, n)) aLobby(s, n) })
       responder(ctx, 'Todos de vuelta a la sala de espera (el evento queda en pausa: sin oleadas).')
     })))
+    .then(Commands.literal('logo').executes(ctx => ok(ctx, s => { colgarLogo(s); responder(ctx, 'Logo del panel colgado otra vez.') })))
     .then(Commands.literal('reconstruir_lobby').executes(ctx => ok(ctx, s => {
       guardar(s, 'copixts_lobby', ''); construirLobby(s, 1); responder(ctx, 'Volviendo a colocar la sala de espera...')
     })))
     .then(Commands.literal('ir').executes(ctx => ok(ctx, s => {
-      if (comoJugador(ctx, 'tag @s add copixts_staff') <= 0) { responder(ctx, 'Este comando lo tiene que usar un jugador (desde la consola: /evento staff <nombre>).'); return }
+      comoJugador(ctx, 'tag @s add copixts_staff')
+      if (comoJugador(ctx, 'execute if entity @s[tag=copixts_staff]') <= 0) { responder(ctx, 'Este comando lo tiene que usar un jugador (desde la consola: /evento staff <nombre>).'); return }
       const c = centro(s)
-      // spreadplayers carga el terreno y busca suelo seguro (tp a la altura del suelo podría caer bajo el mundo si no está cargado)
-      comoJugador(ctx, 'execute in minecraft:overworld run spreadplayers ' + c[0] + ' ' + c[1] + ' 0 8 false @s')
+      // spreadplayers carga el terreno y busca suelo seguro; si no encuentra en 32 bloques, prueba en 150
+      if (comoJugador(ctx, 'execute in minecraft:overworld run spreadplayers ' + c[0] + ' ' + c[1] + ' 0 32 false @s') <= 0)
+        comoJugador(ctx, 'execute in minecraft:overworld run spreadplayers ' + c[0] + ' ' + c[1] + ' 0 150 false @s')
       comoJugador(ctx, 'tellraw @s ' + JSON.stringify([{ text: '[Copixts Co.] ', color: 'gold', bold: true }, { text: 'Estás en el mundo del evento como staff (no te mandan a la sala). Para volver: /evento volver', color: 'yellow' }]))
     })))
     .then(Commands.literal('volver').executes(ctx => ok(ctx, s => {
-      if (comoJugador(ctx, 'tag @s remove copixts_staff') <= 0) { responder(ctx, 'Este comando lo tiene que usar un jugador.'); return }
+      if (comoJugador(ctx, 'execute if entity @s') <= 0) { responder(ctx, 'Este comando lo tiene que usar un jugador.'); return }
+      comoJugador(ctx, 'tag @s remove copixts_staff')
       if (estado(s) != 'iniciado') {
         comoJugador(ctx, 'execute in ' + LOBBY + ' run tp @s ' + LOBBY_SPAWN + ' 180 0')
         comoJugador(ctx, 'gamemode adventure @s')
@@ -411,6 +435,7 @@ function ayuda(ctx) {
     '/evento oleada  - lanza una horda ya',
     '/evento oleadas pausar | reanudar | cada <min>',
     '/evento dia <1-3>  - entrega los suministros hasta ese día',
-    '/evento reconstruir_lobby'
+    '/evento reconstruir_lobby | logo  - vuelve a poner la sala / el logo del panel',
+    'Imágenes en paredes: PONER-IMAGEN.bat y luego /function copixts:imagen/<nombre>'
   ].forEach(l => responder(ctx, l))
 }

@@ -89,6 +89,34 @@ function Copiar-DatapacksEvento {
         Copy-Item -LiteralPath $dp.FullName $d -Recurse -Force
         Write-Host "  + datapack del evento: $($dp.Name)" -ForegroundColor DarkGray
     }
+    # Imágenes (mapas en marcos): mapas-evento\map_N.dat -> <mundo>\data (logo de la sala = 20000-20083)
+    $mapas = Join-Path $dir 'mapas-evento'
+    if (Test-Path $mapas) {
+        New-Item -ItemType Directory (Join-Path $dir "$nivel\data") -Force | Out-Null
+        Copy-Item (Join-Path $mapas 'map_*.dat') (Join-Path $dir "$nivel\data") -Force
+    }
+    # Punto de aparición del mundo para el script del evento (kubejs\config\copixts-centro.json)
+    try {
+        $ld = Join-Path $dir "$nivel\level.dat"
+        if (Test-Path $ld) {
+            $in = New-Object IO.Compression.GZipStream ([IO.File]::OpenRead($ld)), ([IO.Compression.CompressionMode]::Decompress)
+            $ms = New-Object IO.MemoryStream; $in.CopyTo($ms); $in.Close(); $b = $ms.ToArray()
+            $leer = {
+                param($nombre)
+                $pat = [byte[]](@(3, 0, $nombre.Length) + [Text.Encoding]::ASCII.GetBytes($nombre))
+                for ($i = 0; $i -lt $b.Length - $pat.Length - 4; $i++) {
+                    $ok = $true; for ($j = 0; $j -lt $pat.Length; $j++) { if ($b[$i + $j] -ne $pat[$j]) { $ok = $false; break } }
+                    if ($ok) { $p = $i + $pat.Length; return [BitConverter]::ToInt32([byte[]]@($b[$p + 3], $b[$p + 2], $b[$p + 1], $b[$p]), 0) }
+                }
+                return $null
+            }
+            $sx = & $leer 'SpawnX'; $sz = & $leer 'SpawnZ'
+            if ($null -ne $sx -and $null -ne $sz) {
+                New-Item -ItemType Directory (Join-Path $dir 'kubejs\config') -Force | Out-Null
+                [IO.File]::WriteAllText((Join-Path $dir 'kubejs\config\copixts-centro.json'), "{`"x`":$sx,`"z`":$sz}")
+            }
+        }
+    } catch { Write-Host "  (no pude leer el punto de aparición del mundo: $($_.Exception.Message))" -ForegroundColor DarkGray }
 }
 
 function Respaldo-AlIniciar {
