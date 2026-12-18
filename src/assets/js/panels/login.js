@@ -49,6 +49,16 @@ class Login {
                 if (account_connect == 'cancel' || !account_connect) {
                     popupLogin.closePopup();
                     return;
+                } else if (account_connect.error) {
+                    // Copixts Co.: Microsoft/Xbox respondió con error: avisar en vez de guardar una cuenta rota
+                    popupLogin.openPopup({
+                        title: 'Error',
+                        content: account_connect.errorType == 'network'
+                            ? 'No se pudo conectar con Microsoft. Revisa tu internet y vuelve a intentar.'
+                            : `Microsoft no aceptó el inicio de sesión (${account_connect.error}). ¿La cuenta tiene Minecraft Java comprado?`,
+                        options: true
+                    });
+                    return;
                 } else {
                     await this.saveData(account_connect)
                     popupLogin.closePopup();
@@ -57,7 +67,7 @@ class Login {
             }).catch(err => {
                 popupLogin.openPopup({
                     title: 'Error',
-                    content: err,
+                    content: String(err?.message || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''),
                     options: true
                 });
             });

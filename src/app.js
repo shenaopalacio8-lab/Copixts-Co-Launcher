@@ -3,7 +3,14 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 
-const { app, ipcMain, nativeTheme } = require('electron');
+const { app, ipcMain, nativeTheme, net } = require('electron');
+
+// Copixts Co.: el inicio de sesión con Microsoft (minecraft-java-core) usa fetch en este proceso. El fetch de
+// Node no usa los certificados ni el proxy de Windows: con antivirus que revisan HTTPS (Avast, Kaspersky,
+// ESET, Bitdefender...), VPN o proxies falla con "TypeError: fetch failed" y el premium no puede entrar.
+// El fetch de Chromium (net.fetch) usa la red de Windows igual que el navegador, así que se usa ese.
+const fetchNode = globalThis.fetch;
+globalThis.fetch = (url, opciones) => app.isReady() ? net.fetch(url, opciones) : fetchNode(url, opciones);
 const { Microsoft } = require('minecraft-java-core');
 const { autoUpdater } = require('electron-updater')
 
@@ -64,7 +71,14 @@ ipcMain.on('main-window-hide', () => MainWindow.getWindow().hide())
 ipcMain.on('main-window-show', () => MainWindow.getWindow().show())
 
 ipcMain.handle('Microsoft-window', async (_, client_id) => {
-    return await new Microsoft(client_id).getAuth();
+    try {
+        return await new Microsoft(client_id).getAuth();
+    } catch (e) {
+        const causa = e?.cause?.code || e?.cause?.message || e?.message || String(e);
+        console.error('[Microsoft] error iniciando sesión:', e, e?.cause);
+        throw new Error(`No se pudo conectar con Microsoft / Xbox (${causa}). Revisa tu internet y vuelve a intentar. ` +
+            `Si sigue: desactiva un momento la VPN o el "análisis HTTPS" del antivirus.`);
+    }
 })
 
 ipcMain.handle('is-dark-theme', (_, theme) => {
