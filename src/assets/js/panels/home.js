@@ -5,7 +5,7 @@
 import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
 import { modoLigero, aplicarAjustesLigeros, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
 
-const { Launch } = require('minecraft-java-core')
+const { Launch, Microsoft } = require('minecraft-java-core')
 
 // Copixts Co.: igual que Launch, pero solo descarga y revisa los archivos (no abre el juego).
 class Predescarga extends Launch {
@@ -468,6 +468,29 @@ class Home {
         return { opt, ligero };
     }
 
+    // Copixts Co.: renueva la sesión de Microsoft justo antes de jugar. Antes solo se renovaba al abrir
+    // el launcher; si quedaba abierto mucho rato el token caducaba, Mojang no confirmaba la cuenta y
+    // el servidor (TrueUUID) echaba al jugador premium con "This name is already bound to a premium
+    // UUID. Offline login is not allowed after authentication failure".
+    async cuentaFresca(acc) {
+        if (acc?.meta?.type !== 'Xbox') return { acc, ok: true };
+        try {
+            const ms = new Microsoft(this.config.client_id);
+            let r = await ms.refresh(acc);
+            if (r?.error) r = await ms.refresh({ ...acc, meta: { ...acc.meta, access_token_expires_in: 0 } }); // fuerza token nuevo
+            if (r?.error) {
+                console.warn('[Cuenta] no se pudo renovar la sesión:', r);
+                return { acc, ok: r.errorType === 'network' };   // sin internet: se intenta igual
+            }
+            r.ID = acc.ID;
+            await this.db.updateData('accounts', r, acc.ID);
+            return { acc: r, ok: true };
+        } catch (e) {
+            console.warn('[Cuenta] error renovando la sesión', e);
+            return { acc, ok: true };
+        }
+    }
+
     async startGame() {
         let launch = new Launch()
         let configClient = await this.db.readData('configClient')
@@ -485,6 +508,21 @@ class Home {
         infoStartingBOX.style.display = "block"
         progressBar.style.display = "";
         await this.esperarPredescarga({ infoStarting, progressBar });
+
+        infoStarting.innerHTML = 'Verificando tu cuenta...';
+        const sesion = await this.cuentaFresca(authenticator);
+        authenticator = sesion.acc;
+        if (!sesion.ok) {
+            playInstanceBTN.style.display = "flex"
+            infoStartingBOX.style.display = "none"
+            new popup().openPopup({
+                title: 'Tu sesión de Microsoft caducó',
+                content: 'No se pudo confirmar tu cuenta premium con Microsoft y el servidor no te dejaría entrar.<br><br>Ve a <b>Ajustes → Cuentas</b>, quita tu cuenta y vuelve a iniciar sesión con Microsoft. Después pulsa JUGAR.',
+                color: 'var(--color)',
+                options: true
+            });
+            return;
+        }
 
         const { opt, ligero } = await this.opcionesJuego(configClient, options, authenticator);
 
