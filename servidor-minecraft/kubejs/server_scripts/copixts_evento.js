@@ -255,6 +255,16 @@ function oleada(server, forzada) {
   return lanzadas
 }
 
+// Prueba: manda una horda a UN jugador aunque sea staff o esté en creativo (solo necesita estar en el mundo)
+function probarOleada(ctx, server, n) {
+  if (cmd(server, 'execute if entity @a[name=' + n + ']') <= 0) { responder(ctx, n + ' no está conectado.'); return }
+  if (!enMundo(server, n)) { responder(ctx, n + ' no está en el mundo del evento (está en la sala de espera u otra dimensión). Usa /evento ir primero.'); return }
+  var valido = lugarValido(server, n)
+  hordaA(server, n)
+  responder(ctx, 'Horda enviada a ' + n + (valido ? '.' : ' (OJO: alrededor no hay sitios buenos para que aparezcan; en una oleada normal no le habría llegado).') +
+    ' Aparecen a ~75 bloques y caminan hacia él. En creativo no te atacan: ponte en supervivencia para probarla de verdad.')
+}
+
 // ---------------- reloj del evento ----------------
 ServerEvents.tick(event => {
   var server = event.server
@@ -417,8 +427,12 @@ ServerEvents.commandRegistry(event => {
       responder(ctx, 'Los jugadores aparecerán alrededor de aquí al iniciar el evento.')
     })))
     .then(Commands.literal('oleada').executes(ctx => ok(ctx, s => {
-      responder(ctx, 'Oleada lanzada a ' + oleada(s, true) + ' jugador(es).')
-    })))
+      var n = oleada(s, true)
+      responder(ctx, 'Oleada lanzada a ' + n + ' jugador(es).' + (n == 0 ? ' Solo les llega a quienes estén en el mundo, en SUPERVIVENCIA y sin ser staff. Para probarla contigo: /evento oleada_a ' + (quien(ctx) || '<jugador>') : ''))
+    }))
+      .then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => probarOleada(ctx, s, String(Arguments.WORD.getResult(ctx, 'jugador')))))))
+    .then(Commands.literal('oleada_a')
+      .then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => probarOleada(ctx, s, String(Arguments.WORD.getResult(ctx, 'jugador')))))))
     .then(Commands.literal('oleadas')
       .then(Commands.literal('pausar').executes(ctx => ok(ctx, s => { guardar(s, 'copixts_oleadas', 'no'); responder(ctx, 'Oleadas en pausa.') })))
       .then(Commands.literal('reanudar').executes(ctx => ok(ctx, s => {
@@ -449,7 +463,7 @@ function ayuda(ctx) {
     '/evento ir | volver  - tú al mundo como staff / de vuelta',
     '/evento staff <jugador>  - quita o pone staff',
     '/evento centro  - los jugadores aparecerán donde estás',
-    '/evento oleada  - lanza una horda ya',
+    '/evento oleada  - lanza una horda ya a todos | /evento oleada_a <jugador>  - prueba con uno (aunque sea staff)',
     '/evento oleadas pausar | reanudar | cada <min>',
     '/evento dia <1-3>  - entrega los suministros hasta ese día',
     '/evento reconstruir_lobby | logo  - vuelve a poner la sala / el logo del panel',
