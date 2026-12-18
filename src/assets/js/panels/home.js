@@ -461,6 +461,8 @@ class Home {
         // Copixts Co.: modo PC de 8 GB → la RAM mínima queda en 2 GB (el juego toma memoria a medida
         // que la necesita en vez de reservarla toda de golpe) y se aplican ajustes de video ligeros una vez.
         const ligero = modoLigero(configClient);
+        // menos memoria repetida en textos (ayuda con ~500 mods)
+        if (ligero) opt.JVM_ARGS.push('-XX:+UseStringDeduplication');
         if (ligero) opt.memory.min = `${Math.min(2048, configClient.java_config.java_memory.max * 1024)}M`;
 
         return { opt, ligero };
@@ -667,6 +669,10 @@ function diagnosticoCierre({ crash, hserr, tail, code }) {
         return 'El fallo viene del driver de la tarjeta de video. Actualiza los drivers (NVIDIA, AMD o Intel) desde la página del fabricante, reinicia el PC y deja los shaders apagados.';
     if (/Missing or unsupported mandatory dependencies|Mod Loading has failed|ModLoadingException|NoClassDefFoundError|ClassNotFoundException|Mixin apply failed/i.test(crash + tail))
         return 'Algún mod no cargó bien. Cierra el launcher, vuelve a abrirlo y dale a JUGAR para que revise y repare los archivos.';
+    // -805306369 (Windows a veces lo da como 3489660927): el juego se congeló y Windows lo cerró,
+    // casi siempre por falta de memoria mientras cargaba los mods.
+    if (String(code) === '-805306369' || String(code) === '3489660927')
+        return 'El juego se congeló y se cerró (normalmente por falta de memoria mientras carga los mods). Cierra el navegador, Discord y otros programas, deja la RAM del juego en 5 GB (Ajustes) y vuelve a intentarlo. La primera carga puede tardar varios minutos: espera aunque parezca congelado.';
     const desc = (crash.match(/^Description:\s*(.*)$/m) || [])[1];
     if (desc) return `Minecraft se cerró por un error ("${desc}"). Copixts recibirá el informe para revisarlo.`;
     if (frame) return `Java se cerró por un fallo nativo (${frame.slice(0, 120)}). Copixts recibirá el informe para revisarlo.`;

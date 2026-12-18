@@ -132,14 +132,22 @@ class Launcher {
             await this.db.updateData('configClient', configClient);
         }
         // Nunca dejar al juego con más RAM de la que el PC puede dar (deja ~3 GB para Windows)
+        // (Windows dice ~7,7 GB en un PC de 8 GB: se redondea, si no el tope quedaba en 4 GB y con
+        // este modpack el juego se congelaba al cargar.)
         if (configClient?.java_config?.java_memory) {
-            const totalGB = Math.floor(os.totalmem() / 1024 ** 3);
+            const totalGB = Math.round(os.totalmem() / 1024 ** 3);
             const tope = Math.max(4, totalGB - 3);
             const mem = configClient.java_config.java_memory;
-            if (mem.max > tope || mem.min > mem.max) {
-                mem.max = Math.min(mem.max, tope); mem.min = Math.min(mem.min, mem.max);
-                await this.db.updateData('configClient', configClient);
+            let cambio = false;
+            // Una vez: los PCs de 8 GB que quedaron en 4 GB por el error anterior suben a 5 GB
+            if (!configClient.ram_8gb_v1) {
+                if (mem.max < 5 && tope >= 5) { mem.max = 5; cambio = true; }
+                configClient.ram_8gb_v1 = true; cambio = true;
             }
+            if (mem.max > tope || mem.min > mem.max) {
+                mem.max = Math.min(mem.max, tope); mem.min = Math.min(mem.min, mem.max); cambio = true;
+            }
+            if (cambio) await this.db.updateData('configClient', configClient);
         }
     }
 
