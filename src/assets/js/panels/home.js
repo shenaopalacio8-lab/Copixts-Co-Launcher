@@ -3,7 +3,7 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
-import { modoLigero, aplicarAjustesLigeros, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
+import { modoLigero, aplicarAjustesLigeros, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
 
 const { Launch } = require('minecraft-java-core')
 
@@ -508,6 +508,15 @@ class Home {
             const f = aplicarAjustesLigeros(gameDir);
             if (f) { configClient.ligero_aplicado_v1 = true; await this.db.updateData('configClient', configClient); }
         }
+
+        // Copixts Co.: el servidor del evento siempre aparece arriba en Multijugador (si la primera
+        // conexión falla, el jugador puede volver a entrar desde la lista).
+        try {
+            if (options.status?.ip) {
+                const dir = options.status.port && options.status.port != 25565 ? `${options.status.ip}:${options.status.port}` : options.status.ip;
+                asegurarServidorEnLista(gameDir, `Copixts Co. - ${options.status.nameServer || options.name}`, dir);
+            }
+        } catch (e) { console.warn('No se pudo añadir el servidor a la lista', e); }
 
         launch.Launch(opt);
 

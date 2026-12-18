@@ -150,3 +150,78 @@ export async function enviarInforme(servidor, datos) {
         return r.id;
     } finally { clearTimeout(t); }
 }
+
+// ---------- Servidor del evento en la lista de Multijugador (servers.dat) ----------
+// JUGAR entra directo con Quick Play, pero ese modo NO guarda el servidor en la lista. Si la primera
+// conexión falla (el servidor tarda en cargar, se corta el internet...), el juego te deja en la lista
+// de servidores y no aparecía el del evento para volver a intentarlo. Esto lo añade arriba del todo.
+// servers.dat es NBT sin comprimir: { servers: [ {name, ip, hidden?, acceptTextures?, icon?}, ... ] }
+function nbtLeer(buf) {
+    let o = 0;
+    const u8 = () => buf.readUInt8(o++), i16 = () => { const v = buf.readInt16BE(o); o += 2; return v; };
+    const i32 = () => { const v = buf.readInt32BE(o); o += 4; return v; };
+    const str = () => { const n = buf.readUInt16BE(o); o += 2; const s = buf.toString('utf8', o, o + n); o += n; return s; };
+    function valor(t) {
+        switch (t) {
+            case 1: return { t, v: buf.readInt8(o++) };
+            case 2: return { t, v: i16() };
+            case 3: return { t, v: i32() };
+            case 4: { const v = buf.readBigInt64BE(o); o += 8; return { t, v }; }
+            case 5: { const v = buf.readFloatBE(o); o += 4; return { t, v }; }
+            case 6: { const v = buf.readDoubleBE(o); o += 8; return { t, v }; }
+            case 7: { const n = i32(); const v = buf.subarray(o, o + n); o += n; return { t, v }; }
+            case 8: return { t, v: str() };
+            case 9: { const et = u8(), n = i32(), v = []; for (let i = 0; i < n; i++) v.push(valor(et)); return { t, et, v }; }
+            case 10: { const v = {}; for (;;) { const ct = u8(); if (ct === 0) break; const k = str(); v[k] = valor(ct); } return { t, v }; }
+            case 11: { const n = i32(), v = []; for (let i = 0; i < n; i++) v.push(i32()); return { t, v }; }
+            case 12: { const n = i32(), v = []; for (let i = 0; i < n; i++) { v.push(buf.readBigInt64BE(o)); o += 8; } return { t, v }; }
+            default: throw new Error('NBT: etiqueta desconocida ' + t);
+        }
+    }
+    const t = u8(); str();
+    return valor(t);
+}
+function nbtEscribir(raiz) {
+    const partes = [];
+    const b = (n, f) => { const x = Buffer.alloc(n); f(x); partes.push(x); };
+    const str = s => { const d = Buffer.from(s, 'utf8'); b(2, x => x.writeUInt16BE(d.length)); partes.push(d); };
+    function valor(n) {
+        switch (n.t) {
+            case 1: return b(1, x => x.writeInt8(n.v));
+            case 2: return b(2, x => x.writeInt16BE(n.v));
+            case 3: return b(4, x => x.writeInt32BE(n.v));
+            case 4: return b(8, x => x.writeBigInt64BE(n.v));
+            case 5: return b(4, x => x.writeFloatBE(n.v));
+            case 6: return b(8, x => x.writeDoubleBE(n.v));
+            case 7: b(4, x => x.writeInt32BE(n.v.length)); return partes.push(Buffer.from(n.v));
+            case 8: return str(n.v);
+            case 9: b(1, x => x.writeUInt8(n.v.length ? n.v[0].t : (n.et || 0))); b(4, x => x.writeInt32BE(n.v.length)); return n.v.forEach(valor);
+            case 10: for (const [k, c] of Object.entries(n.v)) { b(1, x => x.writeUInt8(c.t)); str(k); valor(c); } return b(1, x => x.writeUInt8(0));
+            case 11: b(4, x => x.writeInt32BE(n.v.length)); return n.v.forEach(i => b(4, x => x.writeInt32BE(i)));
+            case 12: b(4, x => x.writeInt32BE(n.v.length)); return n.v.forEach(i => b(8, x => x.writeBigInt64BE(i)));
+        }
+    }
+    b(1, x => x.writeUInt8(10)); str(''); valor(raiz);
+    return Buffer.concat(partes);
+}
+export function asegurarServidorEnLista(gameDir, nombre, direccion) {
+    if (!gameDir || !direccion) return false;
+    const archivo = path.join(gameDir, 'servers.dat');
+    let raiz = { t: 10, v: {} };
+    try { if (fs.existsSync(archivo)) raiz = nbtLeer(fs.readFileSync(archivo)); }
+    catch (e) { console.warn('servers.dat dañado, se crea de nuevo', e); raiz = { t: 10, v: {} }; }
+    if (!raiz.v.servers || raiz.v.servers.t !== 9) raiz.v.servers = { t: 9, et: 10, v: [] };
+    const lista = raiz.v.servers.v;
+    const ipDe = s => (s.v.ip && s.v.ip.v || '').toLowerCase();
+    const esNuestro = s => ipDe(s) === direccion.toLowerCase() || /^copixts co\./i.test(s.v.name && s.v.name.v || '');
+    const i = lista.findIndex(esNuestro);
+    if (i === 0 && ipDe(lista[0]) === direccion.toLowerCase() && lista[0].v.name.v === nombre) return false; // ya está bien
+    const viejo = i >= 0 ? lista.splice(i, 1)[0] : null;
+    for (let j = lista.length - 1; j >= 0; j--) if (esNuestro(lista[j])) lista.splice(j, 1); // duplicados
+    const entrada = { t: 10, v: { name: { t: 8, v: nombre }, ip: { t: 8, v: direccion }, hidden: { t: 1, v: 0 } } };
+    if (viejo && viejo.v.icon && ipDe(viejo) === direccion.toLowerCase()) entrada.v.icon = viejo.v.icon;
+    lista.unshift(entrada);
+    fs.mkdirSync(gameDir, { recursive: true });
+    fs.writeFileSync(archivo, nbtEscribir(raiz));
+    return true;
+}
