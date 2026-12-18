@@ -1,0 +1,9 @@
+Intro animada del evento Biohazard (estilo Minecraft, ~2 min, 1920x1080 30 fps).
+Requisitos (Linux/WSL): gcc, python3, numpy, opencv-python, pillow, ffmpeg.
+  gcc -O3 -march=native -ffast-math -shared -fPIC -o librender.so render.c -lm
+  python3 anim.py stills 25 42 90        -> fotogramas sueltos para revisar (/tmp/still_<t>.png)
+  python3 anim.py render 0 121.5 v.mp4   -> video sin sonido
+  python3 audio.py audio.wav             -> sonido
+  ffmpeg -i v.mp4 -i audio.wav -c:v copy -c:a aac -b:a 160k -shortest intro.mp4
+Escenas y cámaras en anim.py; texturas/escenario en world.py; logo final en post.py
+(usa marca/logo_brillo_grande.png del repo). Skin de Copixts_By sacada de Mojang (skins/copixts.png).
