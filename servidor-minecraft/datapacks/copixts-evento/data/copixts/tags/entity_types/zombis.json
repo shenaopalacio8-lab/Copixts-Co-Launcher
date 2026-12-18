@@ -80,6 +80,58 @@
     {
       "id": "undead_revamp2:theswarmer",
       "required": false
+    },
+    {
+      "id": "spore:inf_player",
+      "required": false
+    },
+    {
+      "id": "spore:howler",
+      "required": false
+    },
+    {
+      "id": "spore:stalker",
+      "required": false
+    },
+    {
+      "id": "spore:scamper",
+      "required": false
+    },
+    {
+      "id": "spore:volatile",
+      "required": false
+    },
+    {
+      "id": "spore:plagued",
+      "required": false
+    },
+    {
+      "id": "spore:lacerator",
+      "required": false
+    },
+    {
+      "id": "spore:bloater",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:thesmoker",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:thepregnant",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:bigsucker",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:theimmortal",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:bomber",
+      "required": false
     }
   ]
 }

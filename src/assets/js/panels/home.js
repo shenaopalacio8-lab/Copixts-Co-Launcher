@@ -406,6 +406,13 @@ class Home {
 
     // Copixts Co.: opciones de minecraft-java-core (las usan JUGAR y la descarga en segundo plano)
     async opcionesJuego(configClient, options, authenticator) {
+        // Copixts Co.: cuentas no premium. minecraft-java-core les pone de token un UUID inventado; el
+        // cliente con TrueUUID lo toma como sesión real, intenta validarla con Mojang, falla y el
+        // servidor lo echa ("Offline login was denied to protect your premium save"). Con token "0"
+        // TrueUUID sabe que es una cuenta sin sesión y el servidor la deja entrar como no premium.
+        if (authenticator?.meta?.type !== 'Xbox' && authenticator?.meta?.online === false) {
+            authenticator = { ...authenticator, access_token: '0' };
+        }
         const opt = {
             url: options.url,
             authenticator: authenticator,

@@ -7,6 +7,8 @@
 //  - Oleadas de zombis cada 1h30 (The Hordes) a cada jugador, solo si alrededor hay sitio donde puedan aparecer
 //  - Suministros automáticos: día 1 al empezar, día 2 a las 24 h, día 3 a las 48 h (para llegar bien armados al final)
 // Casi todo se hace con comandos normales de Minecraft para que sea fácil de revisar y cambiar.
+//  - Luna de sangre: cada 5 noches (y cuando quieras con /evento luna), cielo rojo y zombis de todo tipo
+//  - Ping y TPS del servidor arriba a la derecha (pequeño), avión estrellado con /evento avion
 // Comandos: /evento ayuda   (necesitan ser OP)
 
 var LOBBY = 'copixts:lobby'
@@ -21,7 +23,13 @@ var DIA_MS = 24 * 60 * 60 * 1000
 // en su PC (carpeta de la instancia\video) y se reproduce desde ahí, de cualquier tamaño y sin cortes.
 var URL_INTRO = 'water://local/video/intro.mp4'
 
+var LUNA_CADA = 5                        // luna de sangre automática cada cuántas noches (durante el evento)
+var LUNA_HORDA_SEG = 150                 // en luna de sangre: una horda a cada jugador cada 2,5 minutos
+var LUNA_HORDA_TICKS = 1600              // duración de cada horda de luna de sangre
+var HUD_TICKS = 40                       // cada cuánto se actualiza el ping/TPS de la esquina (2 s)
+
 var pendientes = {}   // jugadores sin sitio válido para la horda: nombre -> {ms, intentos}
+var hudError = false
 
 // ---------------- utilidades ----------------
 function D(server) { return server.persistentData }
@@ -188,6 +196,8 @@ function iniciar(server) {
     cmd(server, 'tag @a[tag=!copixts_staff,gamemode=!creative,gamemode=!spectator] add copixts_salida')
     salidaAlMundo(server, '@a[tag=copixts_salida]')
     cmd(server, 'tag @a remove copixts_salida')
+    cmd(server, 'effect give @a[gamemode=survival] minecraft:blindness 4 0 true')
+    cmd(server, 'effect give @a[gamemode=survival] minecraft:nausea 8 0 true')
     titulo(server, '@a', 'BIOHAZARD', 'Sobrevive 3 días. La primera horda llega en ' + MINUTOS_OLEADA + ' minutos', 'dark_red')
     cmd(server, 'execute as @a at @s run playsound minecraft:event.raid.horn master @s ~ ~ ~ 1 0.8')
     entregarDia(server, 1)
@@ -275,12 +285,183 @@ function contarZombis(ctx, server, n, seg) {
   })
 }
 
+// ---------------- ping y TPS en la esquina superior derecha ----------------
+// Lo dibuja KubeJS en el cliente (el launcher ya trae KubeJS): texto pequeño, se actualiza cada 2 s.
+function tpsDe(server) {
+  var ms = NaN
+  try { ms = Number(server.getAverageTickTime()) } catch (e) { }
+  if (isNaN(ms) || ms <= 0) {
+    try { var a = server.tickTimes, sum = 0; for (var i = 0; i < a.length; i++) sum += Number(a[i]); ms = sum / a.length / 1000000 } catch (e) { }
+  }
+  if (isNaN(ms) || ms <= 0) ms = 50
+  return Math.min(20, 1000 / ms)
+}
+function pingDe(p) {
+  var v = null
+  try { v = p.latency } catch (e) { }
+  if (v == null || isNaN(Number(v))) { try { v = p.connection.latency } catch (e) { v = null } }
+  return v == null || isNaN(Number(v)) ? -1 : Number(v)
+}
+function tieneTag(p, tag) {
+  try { return p.getTags().contains(tag) } catch (e) { }
+  try { return p.tags.contains(tag) } catch (e) { }
+  return false
+}
+function textoHud(ping, tps) {
+  var S = '\u00a7'
+  var cp = ping < 0 ? '7' : ping < 80 ? 'a' : ping < 160 ? 'e' : 'c'
+  var ct = tps >= 19 ? 'a' : tps >= 15 ? 'e' : 'c'
+  return S + '7Ping ' + S + cp + (ping < 0 ? '?' : ping) + 'ms ' + S + '8| ' + S + '7TPS ' + S + ct + (Math.round(tps * 10) / 10).toFixed(1)
+}
+function pintarUno(p, tps) {
+  if (tieneTag(p, 'copixts_sin_hud')) { p.paint({ copixts_hud: { remove: true } }); return }
+  p.paint({ copixts_hud: { type: 'text', text: textoHud(pingDe(p), tps), x: -3, y: 3, alignX: 'right', alignY: 'top', scale: 0.75, shadow: true, draw: 'ingame' } })
+}
+function quitarHud(p) { try { p.paint({ copixts_hud: { remove: true } }) } catch (e) { } }
+function pintarHud(server) {
+  if (leer(server, 'copixts_hud', 'si') != 'si') return
+  var tps = tpsDe(server)
+  var l = server.getPlayerList().getPlayers()
+  for (var i = 0; i < l.size(); i++) {
+    try { pintarUno(l.get(i), tps) } catch (e) { if (!hudError) { hudError = true; console.warn('[Copixts] HUD de ping/TPS: ' + e) } }
+  }
+}
+function hudTodos(server, on) {
+  guardar(server, 'copixts_hud', on ? 'si' : 'no')
+  if (!on) { var l = server.getPlayerList().getPlayers(); for (var i = 0; i < l.size(); i++) quitarHud(l.get(i)) }
+  else pintarHud(server)
+}
+
+// ---------------- luna de sangre (Enhanced Celestials + hordas de todos los zombis) ----------------
+// El cielo rojo y que aparezcan más zombis de los mods por todas partes lo hace Enhanced Celestials
+// (datapack copixts-evento: data/enhancedcelestials/.../blood_moon.json, solo sale cuando la pide el evento).
+// Además el evento manda hordas de la tabla copixts_luna (TODOS los tipos de zombis, también los grandes).
+function horaMC(server) { return cmd(server, 'time query daytime') }      // 0-23999 (13000 = anochece)
+function diaMC(server) { return cmd(server, 'time query day') }
+function lunaActiva(server) { return num(server, 'copixts_luna_activa', -1) >= 0 }
+function lunaSangre(server) {
+  guardar(server, 'copixts_luna_activa', diaMC(server))
+  guardar(server, 'copixts_luna_horda_ms', Date.now() + 25000)
+  cmd(server, 'weather clear')
+  if (cmd(server, 'enhancedcelestials setLunarEvent enhancedcelestials:blood_moon') <= 0)
+    console.warn('[Copixts] Enhanced Celestials no aceptó la luna de sangre (cielo rojo). Las hordas de luna salen igual.')
+  titulo(server, '@a', 'LUNA DE SANGRE', 'Esta noche salen todos los zombis. Busca refugio.', 'dark_red')
+  cmd(server, 'execute as @a at @s run playsound minecraft:entity.wither.spawn master @s ~ ~ ~ 0.6 0.5')
+  msg(server, '@a', 'Sale la luna de sangre: aparecen zombis de todo tipo y llegan hordas cada pocos minutos hasta que amanezca. No se puede dormir.', 'red')
+  console.info('[Copixts] Luna de sangre.')
+}
+function finLuna(server, forzada) {
+  guardar(server, 'copixts_luna_activa', -1)
+  if (forzada) cmd(server, 'enhancedcelestials setLunarEvent enhancedcelestials:default')
+  titulo(server, '@a', forzada ? 'Se acabó la luna de sangre' : 'Amaneció', 'Sobreviviste a la luna de sangre', 'gold')
+}
+function hordaLuna(server, n) {
+  if (cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS + ' hordes:copixts_luna') <= 0) cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS)
+  cmd(server, 'execute as ' + n + ' at @s run playsound minecraft:entity.zombie.ambient master @s ~ ~ ~ 1 0.5')
+}
+function relojLuna(server, est) {
+  var h = horaMC(server)
+  if (lunaActiva(server)) {
+    if (h < 12900 || h >= 23000) { finLuna(server, false); return }
+    if (Date.now() >= num(server, 'copixts_luna_horda_ms', 0)) {
+      guardar(server, 'copixts_luna_horda_ms', Date.now() + LUNA_HORDA_SEG * 1000)
+      var n = 0
+      jugadores(server).forEach(j => { if (elegible(server, j) && lugarValido(server, j)) { hordaLuna(server, j); n++ } })
+      if (n) console.info('[Copixts] Horda de luna de sangre a ' + n + ' jugador(es)')
+    }
+    return
+  }
+  if (h < 13000 || h >= 13600) return
+  var d = diaMC(server)
+  if (num(server, 'copixts_luna_revisada', -1) == d) return
+  guardar(server, 'copixts_luna_revisada', d)
+  if (leer(server, 'copixts_luna_pedida', '') == 'si') { guardar(server, 'copixts_luna_pedida', ''); lunaSangre(server); return }
+  if (est != 'iniciado' || leer(server, 'copixts_luna_auto', 'si') != 'si') return
+  var noches = num(server, 'copixts_noches', 0) + 1
+  guardar(server, 'copixts_noches', noches)
+  if (noches % num(server, 'copixts_luna_cada', LUNA_CADA) == 0) lunaSangre(server)
+}
+
+// ---------------- avión estrellado (estructura copixts:avion, 70x22x44) ----------------
+// Se coloca centrado donde estás, con el suelo de la estructura a la altura del suelo que pisas.
+var ROTACIONES = { '0': ['none', -35, -22], '90': ['clockwise_90', 22, -35], '180': ['180', 35, 22], '270': ['counterclockwise_90', -22, 35] }
+function posicionDe(server, n) {
+  cmd(server, 'scoreboard objectives add copixts_pos dummy')
+  cmd(server, 'execute store result score #x copixts_pos run data get entity ' + n + ' Pos[0]')
+  cmd(server, 'execute store result score #y copixts_pos run data get entity ' + n + ' Pos[1]')
+  cmd(server, 'execute store result score #z copixts_pos run data get entity ' + n + ' Pos[2]')
+  var sb = server.getScoreboard(), obj = sb.getObjective('copixts_pos')
+  return [sb.getOrCreatePlayerScore('#x', obj).getScore(), sb.getOrCreatePlayerScore('#y', obj).getScore(), sb.getOrCreatePlayerScore('#z', obj).getScore()]
+}
+function despejarVegetacion(server, n) {
+  // quita árboles, hojas y plantas donde va a quedar el avión (no toca la tierra ni las construcciones)
+  var filtros = ['#minecraft:leaves', '#minecraft:logs', 'minecraft:grass', 'minecraft:tall_grass', '#minecraft:flowers', 'minecraft:fern', 'minecraft:large_fern', 'minecraft:snow']
+  for (var i = 0; i < filtros.length; i++) {
+    despejarCuarto(server, n, '~-38 ~ ~-25 ~-1 ~20 ~', filtros[i])
+    despejarCuarto(server, n, '~-38 ~ ~1 ~-1 ~20 ~25', filtros[i])
+    despejarCuarto(server, n, '~ ~ ~-25 ~38 ~20 ~', filtros[i])
+    despejarCuarto(server, n, '~ ~ ~1 ~38 ~20 ~25', filtros[i])
+  }
+}
+function despejarCuarto(server, n, zona, filtro) {
+  cmd(server, 'execute as ' + n + ' at @s run fill ' + zona + ' minecraft:air replace ' + filtro)   // fill admite máx. 32768 bloques
+}
+function ponerAvion(ctx, server, rot) {
+  var n = quien(ctx)
+  if (!n) { responder(ctx, 'Este comando lo tiene que usar un jugador parado donde quiere el avión.'); return }
+  var r = ROTACIONES[String(rot)]
+  if (!r) { responder(ctx, 'Rotación no válida: usa 0, 90, 180 o 270.'); return }
+  if (!enMundo(server, n)) { responder(ctx, 'Ponte en el mundo del evento (no en la sala de espera) donde quieras el avión.'); return }
+  despejarVegetacion(server, n)
+  var ok = cmd(server, 'execute as ' + n + ' at @s run place template copixts:avion ~' + r[1] + ' ~-3 ~' + r[2] + ' ' + r[0])
+  if (ok <= 0) { responder(ctx, 'No se pudo colocar el avión (¿está el datapack copixts-evento con avion.nbt? Reinicia el servidor con 2-INICIAR-SERVIDOR).'); return }
+  var p = posicionDe(server, n)
+  guardar(server, 'copixts_avion', p[0] + ' ' + p[1] + ' ' + p[2])
+  guardar(server, 'copixts_centro_x', p[0]); guardar(server, 'copixts_centro_z', p[2])
+  responder(ctx, 'Avión estrellado colocado en ' + p.join(' ') + ' (rotación ' + rot + '). También quedó como punto de salida: al iniciar, todos aparecen alrededor de los restos. Si no te gusta: /evento avion otra vez en otro sitio (el anterior hay que quitarlo a mano o restaurar copia).')
+}
+
+// ---------------- otros comandos del evento ----------------
+function pvp(server, on) {
+  cmd(server, 'team add copixts_jugadores')
+  cmd(server, 'team modify copixts_jugadores friendlyFire ' + (on ? 'true' : 'false'))
+  cmd(server, 'team modify copixts_jugadores seeFriendlyInvisibles false')
+  cmd(server, 'team modify copixts_jugadores nametagVisibility always')
+  cmd(server, 'team join copixts_jugadores @a')
+  guardar(server, 'copixts_pvp', on ? 'si' : 'no')
+}
+function curar(server, sel) {
+  cmd(server, 'effect give ' + sel + ' minecraft:instant_health 1 10 true')
+  cmd(server, 'effect give ' + sel + ' minecraft:saturation 3 10 true')
+  cmd(server, 'effect clear ' + sel + ' minecraft:poison')
+  cmd(server, 'effect clear ' + sel + ' minecraft:wither')
+  cmd(server, 'effect clear ' + sel + ' minecraft:hunger')
+  cmd(server, 'extinguish ' + sel)
+}
+function congelar(server, on) {
+  var sel = '@a[tag=!copixts_staff,gamemode=!creative,gamemode=!spectator]'
+  if (on) {
+    cmd(server, 'effect give ' + sel + ' minecraft:slowness infinite 255 true')
+    cmd(server, 'effect give ' + sel + ' minecraft:jump_boost infinite 200 true')   // salto negativo = no salta
+    cmd(server, 'effect give ' + sel + ' minecraft:mining_fatigue infinite 255 true')
+    cmd(server, 'effect give ' + sel + ' minecraft:weakness infinite 255 true')
+    cmd(server, 'effect give ' + sel + ' minecraft:resistance infinite 4 true')
+    titulo(server, '@a', 'PAUSA', 'El evento está detenido un momento', 'aqua')
+  } else {
+    ['slowness', 'jump_boost', 'mining_fatigue', 'weakness', 'resistance'].forEach(e => cmd(server, 'effect clear ' + sel + ' minecraft:' + e))
+    titulo(server, '@a', 'SIGAN', '', 'green')
+  }
+  guardar(server, 'copixts_congelado', on ? 'si' : 'no')
+}
+
 // ---------------- reloj del evento ----------------
 ServerEvents.tick(event => {
   var server = event.server
   var t = Number(server.getTickCount())
   if (t % 20 != 0) return
   var est = estado(server)
+  if (t % HUD_TICKS == 0) pintarHud(server)
+  relojLuna(server, est)
 
   if (t % 100 == 0) {
     // sala de espera: nadie se hace daño, nadie pasa hambre, nadie se cae al vacío
@@ -348,6 +529,7 @@ PlayerEvents.loggedIn(event => {
     var est = estado(server)
     if (est == 'espera' && !esStaff(server, n) && !enLobby(server, n)) aLobby(server, n)
     if (est == 'iniciado' && !esStaff(server, n) && enLobby(server, n)) salidaAlMundo(server, n)
+    if (leer(server, 'copixts_pvp', '') != '') cmd(server, 'team join copixts_jugadores ' + n)
   })
 })
 
@@ -365,6 +547,11 @@ ServerEvents.commandRegistry(event => {
       var falta = prox ? Math.max(0, Math.round((prox - Date.now()) / 60000)) : '-'
       responder(ctx, 'Estado: ' + estado(s) + ' | día ' + diaActual(s) + ' | suministros entregados hasta el día ' + num(s, 'copixts_dia_entregado', 0) +
         ' | oleadas: ' + leer(s, 'copixts_oleadas', 'si') + ' cada ' + num(s, 'copixts_oleada_min', MINUTOS_OLEADA) + ' min | próxima en ' + falta + ' min')
+      var cadaL = num(s, 'copixts_luna_cada', LUNA_CADA), noches = num(s, 'copixts_noches', 0)
+      responder(ctx, 'Luna de sangre: ' + (lunaActiva(s) ? 'AHORA' : leer(s, 'copixts_luna_pedida', '') == 'si' ? 'esta noche' : 'no') +
+        ' | automática: ' + leer(s, 'copixts_luna_auto', 'si') + ' cada ' + cadaL + ' noches (faltan ' + (cadaL - (noches % cadaL)) + ')' +
+        ' | ping/TPS en pantalla: ' + leer(s, 'copixts_hud', 'si') + ' | PvP: ' + leer(s, 'copixts_pvp', 'sin tocar') +
+        ' | avión: ' + leer(s, 'copixts_avion', 'no colocado'))
     })))
     .then(Commands.literal('iniciar').executes(ctx => ok(ctx, s => {
       responder(ctx, iniciar(s) ? 'Cuenta regresiva iniciada.' : 'El evento ya había empezado (usa /evento lobby para volver a la sala de espera).')
@@ -454,6 +641,96 @@ ServerEvents.commandRegistry(event => {
         guardar(s, 'copixts_oleada_min', m); guardar(s, 'copixts_oleada_ms', Date.now() + m * 60000)
         responder(ctx, 'Oleadas cada ' + m + ' minutos (la próxima en ' + m + ').')
       })))))
+    .then(Commands.literal('fin').executes(ctx => ok(ctx, s => {
+      guardar(s, 'copixts_estado', 'fin'); guardar(s, 'copixts_luna_pedida', '')
+      if (lunaActiva(s)) finLuna(s, true)
+      titulo(s, '@a', 'FIN DEL EVENTO', '¡Gracias por jugar Biohazard!', 'gold')
+      cmd(s, 'execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1')
+      responder(ctx, 'Evento terminado: ya no hay oleadas ni lunas de sangre. (/evento lobby para volver a la sala.)')
+    })))
+    .then(Commands.literal('avion').executes(ctx => ok(ctx, s => ponerAvion(ctx, s, 0)))
+      .then(Commands.argument('rotacion', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => ponerAvion(ctx, s, Arguments.INTEGER.getResult(ctx, 'rotacion'))))))
+    .then(Commands.literal('avion_ir').executes(ctx => ok(ctx, s => {
+      var a = leer(s, 'copixts_avion', '')
+      if (!a) { responder(ctx, 'Todavía no has colocado el avión (/evento avion).'); return }
+      comoJugador(ctx, 'tag @s add copixts_staff')
+      comoJugador(ctx, 'execute in minecraft:overworld run tp @s ' + a)
+      responder(ctx, 'Estás en el avión (como staff, para que no te muevan).')
+    })))
+    .then(Commands.literal('luna').executes(ctx => ok(ctx, s => {
+      guardar(s, 'copixts_luna_pedida', 'si'); guardar(s, 'copixts_luna_revisada', -1)
+      responder(ctx, 'La próxima noche habrá luna de sangre. Para ya mismo: /evento luna ahora')
+    }))
+      .then(Commands.literal('ahora').executes(ctx => ok(ctx, s => {
+        cmd(s, 'time set 13000'); lunaSangre(s); responder(ctx, 'Luna de sangre YA (se hizo de noche).')
+      })))
+      .then(Commands.literal('fin').executes(ctx => ok(ctx, s => {
+        guardar(s, 'copixts_luna_pedida', '')
+        if (lunaActiva(s)) finLuna(s, true)
+        responder(ctx, 'Luna de sangre terminada.')
+      })))
+      .then(Commands.literal('auto')
+        .then(Commands.literal('on').executes(ctx => ok(ctx, s => { guardar(s, 'copixts_luna_auto', 'si'); responder(ctx, 'Lunas de sangre automáticas cada ' + num(s, 'copixts_luna_cada', LUNA_CADA) + ' noches.') })))
+        .then(Commands.literal('off').executes(ctx => ok(ctx, s => { guardar(s, 'copixts_luna_auto', 'no'); responder(ctx, 'Lunas de sangre automáticas apagadas (solo con /evento luna).') }))))
+      .then(Commands.literal('cada').then(Commands.argument('noches', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+        var c = Math.max(1, Arguments.INTEGER.getResult(ctx, 'noches'))
+        guardar(s, 'copixts_luna_cada', c); guardar(s, 'copixts_noches', 0)
+        responder(ctx, 'Luna de sangre automática cada ' + c + ' noches (cuenta desde hoy).')
+      })))))
+    .then(Commands.literal('hud')
+      .then(Commands.literal('on').executes(ctx => ok(ctx, s => { hudTodos(s, true); responder(ctx, 'Ping y TPS visibles arriba a la derecha.') })))
+      .then(Commands.literal('off').executes(ctx => ok(ctx, s => { hudTodos(s, false); responder(ctx, 'Ping y TPS ocultos para todos.') })))
+      .then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
+        var n = String(Arguments.WORD.getResult(ctx, 'jugador'))
+        if (cmd(s, 'execute if entity @a[name=' + n + ',tag=copixts_sin_hud]') > 0) { cmd(s, 'tag ' + n + ' remove copixts_sin_hud'); responder(ctx, n + ' vuelve a ver el ping/TPS.') }
+        else { cmd(s, 'tag ' + n + ' add copixts_sin_hud'); responder(ctx, n + ' ya no ve el ping/TPS.') }
+      }))))
+    .then(Commands.literal('traer').executes(ctx => ok(ctx, s => {
+      var n = quien(ctx); if (!n) { responder(ctx, 'Úsalo como jugador.'); return }
+      cmd(s, 'execute as ' + n + ' at @s run tp @a[name=!' + n + ',tag=!copixts_staff] @s')
+      responder(ctx, 'Todos (menos staff) traídos a tu posición.')
+    }))
+      .then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
+        var n = quien(ctx), j = String(Arguments.WORD.getResult(ctx, 'jugador')); if (!n) { responder(ctx, 'Úsalo como jugador.'); return }
+        responder(ctx, cmd(s, 'execute as ' + n + ' at @s run tp ' + j + ' @s') > 0 ? j + ' traído.' : j + ' no está conectado.')
+      }))))
+    .then(Commands.literal('ir_a').then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
+      var j = String(Arguments.WORD.getResult(ctx, 'jugador'))
+      comoJugador(ctx, 'tag @s add copixts_staff')
+      responder(ctx, comoJugador(ctx, 'tp @s ' + j) > 0 ? 'Fuiste hasta ' + j + ' (como staff).' : j + ' no está conectado.')
+    }))))
+    .then(Commands.literal('curar').executes(ctx => ok(ctx, s => { curar(s, '@a'); responder(ctx, 'Todos curados y alimentados.') }))
+      .then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
+        var j = String(Arguments.WORD.getResult(ctx, 'jugador')); curar(s, j); responder(ctx, j + ' curado.')
+      }))))
+    .then(Commands.literal('anuncio').then(Commands.argument('texto', Arguments.GREEDY_STRING.create(event)).executes(ctx => ok(ctx, s => {
+      var tx = String(Arguments.GREEDY_STRING.getResult(ctx, 'texto'))
+      titulo(s, '@a', tx, '', 'gold'); msg(s, '@a', tx, 'yellow')
+      cmd(s, 'execute as @a at @s run playsound minecraft:block.note_block.pling master @s ~ ~ ~ 1 1')
+    }))))
+    .then(Commands.literal('hora')
+      .then(Commands.literal('dia').executes(ctx => ok(ctx, s => { cmd(s, 'time set 1000'); responder(ctx, 'Es de día.') })))
+      .then(Commands.literal('mediodia').executes(ctx => ok(ctx, s => { cmd(s, 'time set 6000'); responder(ctx, 'Mediodía.') })))
+      .then(Commands.literal('noche').executes(ctx => ok(ctx, s => { cmd(s, 'time set 13000'); responder(ctx, 'Es de noche.') })))
+      .then(Commands.literal('medianoche').executes(ctx => ok(ctx, s => { cmd(s, 'time set 18000'); responder(ctx, 'Medianoche.') }))))
+    .then(Commands.literal('clima')
+      .then(Commands.literal('despejado').executes(ctx => ok(ctx, s => { cmd(s, 'weather clear'); responder(ctx, 'Cielo despejado.') })))
+      .then(Commands.literal('lluvia').executes(ctx => ok(ctx, s => { cmd(s, 'weather rain'); responder(ctx, 'Lluvia.') })))
+      .then(Commands.literal('tormenta').executes(ctx => ok(ctx, s => { cmd(s, 'weather thunder'); responder(ctx, 'Tormenta.') }))))
+    .then(Commands.literal('pvp')
+      .then(Commands.literal('on').executes(ctx => ok(ctx, s => { pvp(s, true); responder(ctx, 'PvP activado: los jugadores pueden hacerse daño.') })))
+      .then(Commands.literal('off').executes(ctx => ok(ctx, s => { pvp(s, false); responder(ctx, 'PvP desactivado: los jugadores no se pueden hacer daño entre ellos.') }))))
+    .then(Commands.literal('congelar').executes(ctx => ok(ctx, s => { congelar(s, true); responder(ctx, 'Jugadores congelados (menos staff). /evento descongelar para seguir.') })))
+    .then(Commands.literal('descongelar').executes(ctx => ok(ctx, s => { congelar(s, false); responder(ctx, 'Jugadores descongelados.') })))
+    .then(Commands.literal('limpiar_zombis').executes(ctx => ok(ctx, s => {
+      var n = quien(ctx); if (!n) { responder(ctx, 'Úsalo como jugador (o /evento limpiar_zombis todos).'); return }
+      responder(ctx, 'Zombis eliminados cerca de ti: ' + cmd(s, 'execute as ' + n + ' at @s run kill @e[type=#copixts:zombis,distance=..64]'))
+    }))
+      .then(Commands.literal('todos').executes(ctx => ok(ctx, s => { responder(ctx, 'Zombis eliminados en todo el mundo cargado: ' + cmd(s, 'kill @e[type=#copixts:zombis]')) })))
+      .then(Commands.argument('radio', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+        var n = quien(ctx), r = Math.max(1, Arguments.INTEGER.getResult(ctx, 'radio')); if (!n) { responder(ctx, 'Úsalo como jugador.'); return }
+        responder(ctx, 'Zombis eliminados a menos de ' + r + ' bloques: ' + cmd(s, 'execute as ' + n + ' at @s run kill @e[type=#copixts:zombis,distance=..' + r + ']'))
+      }))))
     .then(Commands.literal('dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
       for (var i = num(s, 'copixts_dia_entregado', 0) + 1; i <= d; i++) entregarDia(s, i)
@@ -464,6 +741,7 @@ ServerEvents.commandRegistry(event => {
 
 function ayuda(ctx) {
   [
+    '--- EVENTO ---',
     '/evento estado  - cómo va el evento',
     '/evento intro  - muestra el video de intro a todos',
     '/evento iniciar  - cuenta regresiva y todos al mundo',
@@ -476,6 +754,20 @@ function ayuda(ctx) {
     '/evento oleada  - lanza una horda ya a todos | /evento oleada_a <jugador>  - prueba con uno (aunque sea staff)',
     '/evento oleadas pausar | reanudar | cada <min>',
     '/evento dia <1-3>  - entrega los suministros hasta ese día',
+    '/evento fin  - termina el evento (sin oleadas ni lunas)',
+    '--- AVIÓN ---',
+    '/evento avion [0|90|180|270]  - pone el avión estrellado donde estás (y lo deja como punto de salida)',
+    '/evento avion_ir  - te lleva al avión',
+    '--- LUNA DE SANGRE ---',
+    '/evento luna  - esta noche | luna ahora | luna fin | luna auto on|off | luna cada <noches>',
+    '--- JUGADORES ---',
+    '/evento traer [jugador]  - trae a todos (o a uno) | /evento ir_a <jugador>',
+    '/evento curar [jugador]  - cura y alimenta | /evento congelar | descongelar',
+    '/evento pvp on|off  | /evento limpiar_zombis [radio|todos]',
+    '--- MUNDO Y PANTALLA ---',
+    '/evento hora dia|mediodia|noche|medianoche | /evento clima despejado|lluvia|tormenta',
+    '/evento anuncio <texto>  - título grande para todos',
+    '/evento hud on|off | hud <jugador>  - ping y TPS arriba a la derecha',
     '/evento reconstruir_lobby | logo  - vuelve a poner la sala / el logo del panel',
     'Imágenes en paredes: PONER-IMAGEN.bat y luego /function copixts:imagen/<nombre>'
   ].forEach(l => responder(ctx, l))
