@@ -3,7 +3,7 @@ Uso:  python generar-lista-cdn.py "ruta\\minecraftinstance.json" biohazard
 Los mods/resource packs listados aquí los baja el launcher directo de CurseForge."""
 import json, sys, urllib.parse
 QUITAR = ('BHMenu', 'e4mc')  # además: lista 'quitados' del json
-# OJO: watermedia NO se puede quitar (lo necesita watervision).
+# OJO: watermedia solo se puede quitar junto con watervision (en el modo ligero se quitan los dos).
 # Nota: CustomSkinLoader debe ser la versión ForgeV2 (la Universal crashea con este modpack)  # mods que no queremos para los jugadores
 # Mods añadidos por Copixts Co. que no vienen en el modpack (los baja el launcher de Modrinth):
 #  CustomSkinLoader ForgeV2 (skins no premium), TrueUUID (premium verificado), dReconnect (reconectar solo; el 'Reconnect' 3.0 pide Forge 47.4.28 y no sirve),

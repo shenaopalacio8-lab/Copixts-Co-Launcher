@@ -210,8 +210,8 @@
   },
   {
    "nombre": "Vehículos extra (se quedan aviones Immersive y planeadores)",
-   "activo": true,
-   "motivo": "Planos extra, maquinaria, carretas y botes.",
+   "activo": false,
+   "motivo": "Planos extra, maquinaria, carretas y botes. (17/12/2026: Copixts decidió CONSERVARLOS para que los jugadores se transporten.)",
    "mundo_nuevo": false,
    "capitulos_misiones": [],
    "mods": [
@@ -317,6 +317,31 @@
     "visual_keybinder-1.20.1 - 0.1.12.jar",
     "warriorrage-forge-1.20.1-1.0.2.jar",
     "worldplaytime-1.2.3-1.20.x-FORGE.jar"
+   ]
+  },
+  {
+   "nombre": "Optimización extra (17/12/2026)",
+   "activo": true,
+   "motivo": "Segunda pasada: watermedia (librería de video VLC de 35 MB que solo usaba watervision), fuego mejorado Burnt (1.165 texturas), Supplementaries/Amendments (1.300 texturas), biomas subterráneos Undermod, explosivos repetidos (se quedan Big Explosives y PSG), trozos de cuerpos como entidades (jeffsgibbing), sonidos de disparos lejanos (Gunfire Overhaul, 5,8 MB), animaciones de combate de mobs, 2 zooms repetidos (se quedan los binoculares), diario de botín, muñeco de prácticas y Crash Utilities.",
+   "mundo_nuevo": true,
+   "capitulos_misiones": [],
+   "mods": [
+    "amendments-1.20-2.2.5.jar",
+    "bettermobcombat-forge-1.20.1-1.3.0-all.jar",
+    "burnt_basic-1.10.4.1-forge-1.20.1.jar",
+    "crashutilities-8.1.4.jar",
+    "dummmmmmy-1.20-2.0.9.jar",
+    "Gunfire Overhaul-0.1.5-a Forge-1.20.1.jar",
+    "homyatos_explosives-0.9.6-1.20-1.20.1.jar",
+    "jeffsgibbing-1.0.4-forge-1.20.1 Part II.jar",
+    "loot_journal-forge-1.20.1-6.2.1.jar",
+    "mobplayeranimator-forge-1.20.1-1.3.3-all.jar",
+    "spyglass_improvements-forge-1.5.12b+mc1.20+forge.jar",
+    "supplementaries-1.20-3.1.42-forge.jar",
+    "Undermod-1.20.1-0.2.1r.jar",
+    "usefulspyglass-forge-1.20.1-1.0.2.jar",
+    "watermedia-2.1.37.jar",
+    "watervision-FG-mc1.20.1-v0.1.0-alpha.jar"
    ]
   },
   {
@@ -451,6 +476,9 @@
   "melody_forge_1.0.3_MC_1.20.1-1.20.4.jar": [
    "fancymenu_forge_3.7.0_MC_1.20.1.jar"
   ],
+  "mobplayeranimator-forge-1.20.1-1.3.3-all.jar": [
+   "bettermobcombat-forge-1.20.1-1.3.0-all.jar"
+  ],
   "monolib-forge-1.20.1-2.1.0.jar": [
    "stackable_stew_and_soup-forge-1.20.1-2.1.0.jar"
   ],
@@ -465,6 +493,9 @@
   ],
   "temporalapi-1.6.7.jar": [
    "extra_compat-1.5.25.jar"
+  ],
+  "watermedia-2.1.37.jar": [
+   "watervision-FG-mc1.20.1-v0.1.0-alpha.jar"
   ]
  }
 }
