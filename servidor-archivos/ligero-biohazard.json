@@ -111,7 +111,7 @@
   {
    "nombre": "Biomas y mundo extra",
    "activo": true,
-   "motivo": "Biomes O' Plenty y compañía añaden cientos de bloques, sonidos y generación pesada. Se queda Terralith (relieve) y las estructuras apocalípticas. Requiere mundo nuevo.",
+   "motivo": "Biomes O' Plenty y compañía añaden cientos de bloques, sonidos y generación pesada. Se queda Terralith (relieve) y las estructuras apocalípticas (Structory se queda). Requiere mundo nuevo.",
    "mundo_nuevo": true,
    "capitulos_misiones": [],
    "mods": [
@@ -129,7 +129,6 @@
     "puffish_biome_dither-1.0.0-1.19.2-forge.jar",
     "SereneSeasons-forge-1.20.1-9.1.0.3.jar",
     "snowundertrees-1.20.1-1.4.12.jar",
-    "Structory_1.20.x_v1.3.5.jar",
     "TerraBlender-forge-1.20.1-3.0.1.10.jar",
     "ThisRocks-1.20.1-1.5.1.jar",
     "Tumbleweed-forge-1.20.1-0.5.5.jar",
@@ -139,16 +138,14 @@
   {
    "nombre": "Estructuras que no son del apocalipsis",
    "activo": true,
-   "motivo": "Templos de selva, monumentos oceánicos, barcos hundidos, faros, puentes, aldeas de saqueadores... Se quedan búnkeres, ruinas urbanas, cabañas y torres abandonadas.",
+   "motivo": "Templos de selva, monumentos oceánicos, barcos hundidos, faros, puentes, puestos y fuertes de saqueadores, aldea de ranas. Se quedan búnkeres, ruinas urbanas (ciudades abandonadas, gasolineras, moteles, aviones estrellados), laboratorios de Spore, cabañas, torres abandonadas, Philips Ruins, Structory, Strayed Fates: Forsaken (edificios abandonados) y Lost Cities.",
    "mundo_nuevo": true,
    "capitulos_misiones": [],
    "mods": [
     "dungeons-and-taverns-pillager-outpost-rework-1.1 [Forge].jar",
-    "forest_ruins-1.0.0-forge-1.20.1.jar",
     "Revamped Shipwrecks 1.1.0.jar",
     "Ribbits-1.20.1-Forge-3.0.5.jar",
     "ruined_lighthouse-1.0.1-forge-1.20.1.jar",
-    "strayed-fates-forsaken-v1.1.3.2.jar",
     "takesapillage-1.0.3-1.20.1.jar",
     "YungsBetterJungleTemples-1.20-Forge-2.0.5.jar",
     "YungsBetterOceanMonuments-1.20-Forge-3.0.4.jar",
