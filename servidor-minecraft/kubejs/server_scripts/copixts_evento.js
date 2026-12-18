@@ -1,6 +1,7 @@
 // Copixts Co. - control del evento (KubeJS 6, Forge 1.20.1)
 // OJO (Rhino de KubeJS): NO usar const/let dentro de bucles ni de try: Rhino deja el primer valor para
 // siempre o da "redeclaration of var". Por eso todo es var y los cierres en bucles van en funciones aparte.
+// Tampoco existe Math.PI (sale undefined). Probado con el rhino-forge-2001.2.3 del servidor.
 //  - Sala de espera: dimensión copixts:lobby (ciudad en ruinas de 100x100). Nadie puede salir de ahí hasta /evento iniciar
 //  - /evento iniciar: cuenta regresiva y todos al mundo del evento (repartidos alrededor del punto de aparición)
 //  - Oleadas de zombis cada 1h30 (The Hordes) a cada jugador, solo si alrededor hay sitio donde puedan aparecer
@@ -90,7 +91,13 @@ function centro(server) {
   var cx = leer(server, 'copixts_centro_x', ''), cz = leer(server, 'copixts_centro_z', '')
   if (cx != '' && cz != '') return [Number(cx), Number(cz)]
   // punto de aparición del mundo: lo escribe 2-INICIAR-SERVIDOR (lee world/level.dat) en kubejs/config/copixts-centro.json
-  try { var j = JsonIO.read('kubejs/config/copixts-centro.json'); if (j && j.x != null) return [Number(j.x), Number(j.z)] } catch (e) { console.warn('[Copixts] centro (json): ' + e) }
+  var j = null
+  try { j = JsonIO.read('kubejs/config/copixts-centro.json') } catch (e) { console.warn('[Copixts] centro (json): ' + e) }
+  if (j) {
+    var jx = j.x, jz = j.z
+    try { if (jx == null && j.get) { jx = j.get('x'); jz = j.get('z') } } catch (e) { }
+    if (jx != null && jz != null && !isNaN(Number(jx))) return [Math.floor(Number(jx)), Math.floor(Number(jz))]
+  }
   var intentos = [() => server.overworld.getSharedSpawnPos(), () => server.getOverworld().getSharedSpawnPos(), () => server.overworld().getSharedSpawnPos()]
   for (var i = 0; i < intentos.length; i++) {
     try { var p = intentos[i](); return [Number(p.getX()), Number(p.getZ())] } catch (e) { }
@@ -214,7 +221,7 @@ function lugarValido(server, n) {
   // y que no estén lejísimos en altura (si el jugador está en una cueva profunda, no cuenta)
   var buenos = 0
   for (var i = 0; i < 12 && buenos < 2; i++) {
-    var a = (Math.PI * 2 * i) / 12
+    var a = (6.283185307179586 * i) / 12   // Math.PI no existe en el Rhino de KubeJS
     var dx = Math.round(Math.cos(a) * 28), dz = Math.round(Math.sin(a) * 28)
     var c = 'execute as ' + n + ' at @s positioned ~' + dx + ' ~ ~' + dz + ' positioned over motion_blocking_no_leaves' +
       ' unless block ~ ~-1 ~ minecraft:water unless block ~ ~-1 ~ minecraft:lava' +
