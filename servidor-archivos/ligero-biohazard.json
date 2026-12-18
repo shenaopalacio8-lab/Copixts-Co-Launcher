@@ -109,47 +109,29 @@
    ]
   },
   {
-   "nombre": "Biomas y mundo extra",
+   "nombre": "Biomas pesados (se quedan Terralith y Undermod)",
    "activo": true,
-   "motivo": "Biomes O' Plenty y compañía añaden cientos de bloques, sonidos y generación pesada. Se queda Terralith (relieve) y las estructuras apocalípticas (Structory se queda). Requiere mundo nuevo.",
+   "motivo": "Biomes O' Plenty (345 bloques, 19 MB de sonidos), Ecologics, las cuevas de YUNG (12 MB) y las estaciones (Serene Seasons). SE QUEDAN: Terralith (~95 biomas nuevos con bloques normales), Undermod (biomas subterráneos), el reemplazo de biomas que quita las islas flotantes de Terralith, y la ambientación del terreno (rocas, troncos caídos, plantas rodantes, nieve bajo los árboles, árboles grandes, mezcla suave de biomas). Requiere mundo nuevo.",
    "mundo_nuevo": true,
    "capitulos_misiones": [],
    "mods": [
-    "betterbiomereblend-1.5.3.jar",
-    "bigger_vanilla_trees-forge-1.20-1.0.jar",
-    "biomereplacer-2.2-hippo-forge.jar",
     "BiomesOPlenty-1.20.1-18.0.0.592.jar",
     "ecologics-forge-1.20.1-2.2.4.jar",
     "farmers-cutting-biomes-o-plenty-1.0.0.jar",
-    "GeophilicReforged-v1.2.0.jar",
-    "giant_brown_mushroom-1.0.1-forge-1.20.1.jar",
-    "giant_swamp_tree-1.0.1-forge-1.20.1.jar",
     "GlitchCore-forge-1.20.1-0.0.1.1.jar",
-    "projectvibrantjourneys-1.20.1-6.3.0.jar",
-    "puffish_biome_dither-1.0.0-1.19.2-forge.jar",
     "SereneSeasons-forge-1.20.1-9.1.0.3.jar",
-    "snowundertrees-1.20.1-1.4.12.jar",
     "TerraBlender-forge-1.20.1-3.0.1.10.jar",
-    "ThisRocks-1.20.1-1.5.1.jar",
-    "Tumbleweed-forge-1.20.1-0.5.5.jar",
     "YungsCaveBiomes-1.20.1-Forge-2.0.5.jar"
    ]
   },
   {
-   "nombre": "Estructuras que no son del apocalipsis",
+   "nombre": "Aldea de ranas (Ribbits)",
    "activo": true,
-   "motivo": "Templos de selva, monumentos oceánicos, barcos hundidos, faros, puentes, puestos y fuertes de saqueadores, aldea de ranas. Se quedan búnkeres, ruinas urbanas (ciudades abandonadas, gasolineras, moteles, aviones estrellados), laboratorios de Spore, cabañas, torres abandonadas, Philips Ruins, Structory, Strayed Fates: Forsaken (edificios abandonados) y Lost Cities.",
+   "motivo": "La única estructura que se quita: aldeas de ranas con sus propios mobs. TODAS las demás estructuras se quedan (17/12/2026: Copixts pidió estructuras por todo el mapa).",
    "mundo_nuevo": true,
    "capitulos_misiones": [],
    "mods": [
-    "dungeons-and-taverns-pillager-outpost-rework-1.1 [Forge].jar",
-    "Revamped Shipwrecks 1.1.0.jar",
-    "Ribbits-1.20.1-Forge-3.0.5.jar",
-    "ruined_lighthouse-1.0.1-forge-1.20.1.jar",
-    "takesapillage-1.0.3-1.20.1.jar",
-    "YungsBetterJungleTemples-1.20-Forge-2.0.5.jar",
-    "YungsBetterOceanMonuments-1.20-Forge-3.0.4.jar",
-    "YungsBridges-1.20-Forge-4.0.3.jar"
+    "Ribbits-1.20.1-Forge-3.0.5.jar"
    ]
   },
   {
@@ -222,16 +204,14 @@
    ]
   },
   {
-   "nombre": "Efectos visuales, animaciones y menús pesados (solo cliente)",
+   "nombre": "Efectos visuales, animaciones y menús pesados (se queda la ambientación)",
    "activo": true,
-   "motivo": "Cosas bonitas que comen RAM y FPS: shaders Euphoria, modelos de entidades, partículas extra, menú personalizado, animaciones, pantallas de carga.",
+   "motivo": "Shaders Euphoria, modelos de entidades (EMF/ETF), menú personalizado, pantallas de carga, animaciones de jugador, física del sonido (gasta mucha CPU), hojas sin culling (bajan FPS), música de instrumentos, tooltips decorados, etc. SE QUEDA la ambientación: sonidos de ambiente, goteo, lluvia bonita con su sonido, rayos mejorados, partículas sutiles (luciérnagas, polvo), Visuality y los efectos de pantalla (sangre) de Enhanced Visuals.",
    "mundo_nuevo": false,
    "capitulos_misiones": [],
    "mods": [
     "AdvancementPlaques-1.20.1-forge-1.6.9.jar",
-    "AmbientEnvironment-forge-1.20.1-11.0.0.1.jar",
     "BetterAdvancements-Forge-1.20.1-0.6.0.73.jar",
-    "betterlightning-1.1.0-1.20.1.jar",
     "chat_heads-0.15.7-forge-1.20.jar",
     "clean_tooltips-1.0-forge-1.20.1.jar",
     "cleanview-1.20.1-v1.jar",
@@ -240,7 +220,6 @@
     "coroutil-forge-1.20.1-1.3.7.jar",
     "CullLessLeaves-Reforged-1.20.1-1.0.5.jar",
     "damageindicator-2.2.1-1.20.1.jar",
-    "Drip Sounds-0.5.2+1.20.4-Forge.jar",
     "drippyloadingscreen_forge_3.0.12_MC_1.20.1.jar",
     "eatinganimation-1.20.1-5.1.0.jar",
     "emotecraft-for-MC1.20.1-2.2.7-b.build.50-forge.jar",
@@ -248,7 +227,6 @@
     "entity_texture_features_1.20.1-forge-7.1.jar",
     "EquipmentCompare-1.20.1-forge-1.3.7.jar",
     "EuphoriaPatcher-1.9.3-r5.8.1-forge.jar",
-    "ExtraSoundsNext-forge-1.20.1-1.4.jar",
     "fancymenu_forge_3.7.0_MC_1.20.1.jar",
     "gamediscs-0.3.2-forge.jar",
     "gml-4.0.11-all.jar",
@@ -264,16 +242,12 @@
     "NekosEnchantedBooks-1.19.3-2.0.3.jar",
     "notenoughanimations-forge-1.12.4-mc1.20.1.jar",
     "OctoLib-FORGE-0.5.0.1+1.20.1.jar",
-    "Pretty Rain-1.20.1-Forge-1.1.3.jar",
     "Prism-1.20.1-forge-1.0.5.jar",
     "screenshot_viewer-1.3.2-forge-mc1.20.1.jar",
     "sound-physics-remastered-forge-1.20.1-1.4.10.jar",
-    "soundofrain-0.5.0.jar",
-    "SubtleEffects-forge-1.20.1-1.13.2.jar",
     "Tips-Forge-1.20.1-12.1.8.jar",
     "ToastControl-1.20.1-8.0.3.jar",
     "vintage_animations-forge-1.3.0.jar",
-    "visuality-forge-2.0.2.jar",
     "watut-forge-1.20.1-1.2.3.jar",
     "weaponmaster_ydm-forge-1.20.1-4.2.3.jar"
    ]
@@ -319,7 +293,7 @@
   {
    "nombre": "Optimización extra (17/12/2026)",
    "activo": true,
-   "motivo": "Segunda pasada: watermedia (librería de video VLC de 35 MB que solo usaba watervision), fuego mejorado Burnt (1.165 texturas), Supplementaries/Amendments (1.300 texturas), biomas subterráneos Undermod, explosivos repetidos (se quedan Big Explosives y PSG), trozos de cuerpos como entidades (jeffsgibbing), sonidos de disparos lejanos (Gunfire Overhaul, 5,8 MB), animaciones de combate de mobs, 2 zooms repetidos (se quedan los binoculares), diario de botín, muñeco de prácticas y Crash Utilities.",
+   "motivo": "Segunda pasada: watermedia (librería de video VLC de 35 MB que solo usaba watervision), fuego mejorado Burnt (1.165 texturas), Supplementaries/Amendments (1.300 texturas), explosivos repetidos (se quedan Big Explosives y PSG), trozos de cuerpos como entidades (jeffsgibbing), sonidos de disparos lejanos (Gunfire Overhaul, 5,8 MB), animaciones de combate de mobs, 2 zooms repetidos (se quedan los binoculares), diario de botín, muñeco de prácticas y Crash Utilities.",
    "mundo_nuevo": true,
    "capitulos_misiones": [],
    "mods": [
@@ -335,10 +309,32 @@
     "mobplayeranimator-forge-1.20.1-1.3.3-all.jar",
     "spyglass_improvements-forge-1.5.12b+mc1.20+forge.jar",
     "supplementaries-1.20-3.1.42-forge.jar",
-    "Undermod-1.20.1-0.2.1r.jar",
     "usefulspyglass-forge-1.20.1-1.0.2.jar",
     "watermedia-2.1.37.jar",
     "watervision-FG-mc1.20.1-v0.1.0-alpha.jar"
+   ]
+  },
+  {
+   "nombre": "Jugabilidad no esencial (17/12/2026)",
+   "activo": true,
+   "motivo": "Se deja solo lo esencial para sobrevivir a los zombis. Se quitan: ataques de artillería, saqueadores con armas, mesas de crafteo/yunques/afilador/flechas mejorados, trampas de peces y pesca por bioma, cosechar con clic derecho, la lluvia apaga fogatas, fuego mejorado, escudos sin retraso y abrir puertas de golpe. Se QUEDAN: armas TACZ y cuerpo a cuerpo (Better Combat), arcos y flechas (misiones), parkour, cargar cofres, talar árboles, mochilas, almacenamiento simple, tiendas de campaña, kits de reparación, vacunas (Cure), revivir compañeros, cadáver al morir, bonos de armaduras, cordura, radio, linternas, bengalas, alarmas, trampas, Security Craft, explosivos y pólvora (PSG).",
+   "mundo_nuevo": false,
+   "capitulos_misiones": [],
+   "mods": [
+    "artillerysupport-1.3.4-forge-mc1.20.1.jar",
+    "bdo-1.0.0.jar",
+    "BetterBurning-Forge-1.20.1-9.0.3.jar",
+    "EasyAnvils-v8.0.2-1.20.1-Forge.jar",
+    "fishermens_trap-2.1.4.jar",
+    "grindstonesharpertools-1.20.1-4.2.jar",
+    "localizedfishingtables-1.1.jar",
+    "nocube's_better_grindstone_1.0.1_forge_1.20.1.jar",
+    "nocubes_better_fletching_table_1.0.1_forge_1.20.1.jar",
+    "Pillagers Gun-1.20.1-forge-3.2.1.jar",
+    "Rain should extinguish campfires-forge-1.20.1-2.0.0.jar",
+    "reap-forge-1.20.1-1.1.2.jar",
+    "responsiveshields-2.3-mc1.18-19-20.x.jar",
+    "VisualWorkbench-v8.0.1-1.20.1-Forge.jar"
    ]
   },
   {
