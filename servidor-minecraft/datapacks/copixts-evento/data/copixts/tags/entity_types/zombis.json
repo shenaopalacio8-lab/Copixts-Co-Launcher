@@ -1,0 +1,85 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:zombie",
+    "minecraft:husk",
+    "minecraft:drowned",
+    "minecraft:zombie_villager",
+    {
+      "id": "cannibal:cannibal",
+      "required": false
+    },
+    {
+      "id": "cannibal:cannibal_butcher",
+      "required": false
+    },
+    {
+      "id": "mutantmonsters:mutant_zombie",
+      "required": false
+    },
+    {
+      "id": "spore:brute",
+      "required": false
+    },
+    {
+      "id": "spore:inf_hazmat",
+      "required": false
+    },
+    {
+      "id": "spore:inf_human",
+      "required": false
+    },
+    {
+      "id": "spore:inf_husk",
+      "required": false
+    },
+    {
+      "id": "spore:inf_villager",
+      "required": false
+    },
+    {
+      "id": "spore:knight",
+      "required": false
+    },
+    {
+      "id": "spore:leaper",
+      "required": false
+    },
+    {
+      "id": "spore:slasher",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:clogger",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:thebidy",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:theheavy",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:thehunter",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:thelurker",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:therabidus",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:thespitter",
+      "required": false
+    },
+    {
+      "id": "undead_revamp2:theswarmer",
+      "required": false
+    }
+  ]
+}

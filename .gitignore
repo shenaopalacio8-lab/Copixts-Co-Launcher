@@ -6,3 +6,6 @@ dist
 node-v*
 data
 .DS_Store
+
+# Carpetas data de los datapacks / kubejs / hordes del servidor (sí se guardan)
+!servidor-minecraft/**/data/
