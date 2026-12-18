@@ -1,0 +1,34 @@
+SERVIDOR BIOHAZARD - COPIXTS CO.
+================================
+
+1) Doble clic en 1-INSTALAR.bat
+   Descarga Java 17 y Forge 1.20.1 dentro de esta carpeta, ajusta la RAM
+   según tu PC y te pide aceptar el EULA de Minecraft. Solo se hace una vez.
+
+2) Doble clic en 2-INICIAR-SERVIDOR.bat
+   La primera vez tarda en crear el mundo. Cuando veas "Done", está listo.
+   Si Windows pregunta por el firewall, permite el acceso a Java.
+   Mientras la ventana esté abierta, el PC no se suspende.
+   Para apagarlo bien, escribe "stop" en la ventana.
+
+3) Probar tú mismo: en Minecraft (o en el launcher), entra a  localhost
+
+4) Que entren tus amigos (sin abrir puertos del router): playit.gg
+   - Crea una cuenta en https://playit.gg y descarga el programa para Windows.
+   - Ábrelo, vincúlalo a tu cuenta y crea un túnel "Minecraft Java" hacia el puerto 25565.
+   - Te dará una dirección fija (ej. algo.joinmc.link). Esa es la IP del servidor.
+   - playit tiene que estar abierto al mismo tiempo que el servidor.
+
+LISTA BLANCA Y PERMISOS
+   En modo no premium la lista blanca no reconoce bien a los jugadores, por eso viene apagada.
+   La seguridad se hará con un mod de login (/register y /login).
+   Para darte permisos de administrador: entra al servidor una vez y luego escribe en la ventana:
+     op Copixts_By
+
+MODS
+   Copia en la carpeta "mods" los mismos mods del modpack, salvo los que son solo
+   de cliente (FancyMenu, Drippy, CustomSkinLoader, minimapas, shaders...).
+
+PASAR A TU PC DE TORRE (enero)
+   Apaga el servidor (stop), copia esta carpeta entera a la otra PC e instala
+   playit allí con la misma cuenta. La dirección del servidor no cambia.

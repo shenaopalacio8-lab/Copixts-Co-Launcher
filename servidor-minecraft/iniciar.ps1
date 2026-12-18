@@ -1,0 +1,118 @@
+﻿# Copixts Co. - inicia el servidor, hace un respaldo del mundo antes de cada arranque
+# y evita que el PC se suspenda mientras está encendido
+$dir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $dir
+$ProgressPreference = 'SilentlyContinue'
+$java = Join-Path $dir 'java\bin\java.exe'
+# Versión del servidor: VERSION-SERVIDOR.txt (la escribe NUEVO-EVENTO.bat). Si no existe, es el Biohazard original.
+$V = @{ evento = 'Biohazard'; minecraft = '1.20.1'; forge = ''; lista = 'biohazard' }
+$vf = Join-Path $dir 'VERSION-SERVIDOR.txt'
+if (Test-Path $vf) { foreach ($l in Get-Content $vf) { if ($l -match '^\s*([a-z]+)\s*=\s*(.+?)\s*$') { $V[$Matches[1]] = $Matches[2] } } }
+if (-not $V.forge -and (Test-Path (Join-Path $dir 'VERSION-FORGE.txt'))) { $V.forge = (Get-Content (Join-Path $dir 'VERSION-FORGE.txt') -Raw).Trim() }
+$mc = $V.minecraft; $forge = $V.forge
+$winArgs = "libraries/net/minecraftforge/forge/$mc-$forge/win_args.txt"
+if (-not (Test-Path $java) -or -not (Test-Path $winArgs)) {
+    Write-Host "Falta instalar: abre primero 1-INSTALAR.bat" -ForegroundColor Red; Read-Host "Enter para salir"; exit
+}
+
+# ---------- Respaldos ----------
+$respaldos = Join-Path $dir 'Respaldos-mundo'
+$alIniciar = Join-Path $respaldos 'al-iniciar'
+New-Item -ItemType Directory (Join-Path $respaldos 'automaticos') -Force | Out-Null
+New-Item -ItemType Directory $alIniciar -Force | Out-Null
+$GuardarAlIniciar = 5   # cuántos respaldos "al iniciar" se guardan
+
+# Mods que van SOLO en el servidor (o que el servidor exige): se descargan solos la primera vez
+#  - Simple Backups: respaldos automáticos cada hora
+#  - ezac (Trusted Clients): anti-trampas; revisa los mods y paquetes de texturas de cada jugador
+$modsServidor = @(
+    @{ n = 'SimpleBackups-1.20.1-3.1.24.jar'; u = 'https://cdn.modrinth.com/data/fzSKSXVK/versions/27zw3anx/SimpleBackups-1.20.1-3.1.24.jar'; h = 'dcbb71212dd474e160152d12c37b807e580f5043' },
+    # El anti-trampas exige que el jugador también lo tenga: solo se instala cuando el launcher ya lo
+    # reparte (está en la lista publicada con PUBLICAR-ARCHIVOS.bat). Si no, nadie podría entrar.
+    @{ n = 'ezac-0.3.2.jar'; u = 'https://cdn.modrinth.com/data/G2Z02IvF/versions/dYyKLvaf/ezac-0.3.2.jar'; h = 'e3b44efcba514823fd685024e99aaa15758b6fea'; publicado = 'ezac-0.3.2.jar' }
+)
+if ($mc -ne '1.20.1') {
+    # Otra versión de Minecraft (evento nuevo): se buscan en Modrinth las versiones que correspondan
+    function Mod-Modrinth($id, [switch]$Publicado) {
+        try {
+            $q = "https://api.modrinth.com/v2/project/$id/version?loaders=%5B%22forge%22%5D&game_versions=%5B%22$mc%22%5D"
+            $vs = Invoke-RestMethod $q -UserAgent 'CopixtsCo-Servidor/1.0' -TimeoutSec 30
+            $v = @($vs | Where-Object { $_.version_type -eq 'release' }) + @($vs) | Select-Object -First 1
+            if (-not $v) { return $null }
+            $f = @($v.files | Where-Object { $_.primary }) + @($v.files) | Select-Object -First 1
+            $r = @{ n = $f.filename; u = $f.url; h = $f.hashes.sha1 }
+            if ($Publicado) { $r.publicado = $f.filename }
+            return $r
+        } catch { return $null }
+    }
+    $modsServidor = @()
+    $sb = Mod-Modrinth 'fzSKSXVK'; if ($sb) { $modsServidor += $sb } else { Write-Host "Simple Backups no tiene versión para Minecraft $mc (no habrá respaldos cada hora)." -ForegroundColor Yellow }
+    $ac = Mod-Modrinth 'G2Z02IvF' -Publicado; if ($ac) { $modsServidor += $ac }
+}
+$listaPublicada = $null
+foreach ($m in $modsServidor) {
+    $dest = Join-Path $dir "mods\$($m.n)"
+    if (Test-Path $dest) { continue }
+    if ($m.publicado) {
+        if ($null -eq $listaPublicada) {
+            try { $listaPublicada = (Invoke-WebRequest "https://copixts-archivos.pages.dev/$($V.lista)/archivos.json" -UseBasicParsing -TimeoutSec 30).Content } catch { $listaPublicada = '' }
+        }
+        if ($listaPublicada -notlike "*$($m.publicado)*") {
+            Write-Host "El anti-trampas ($($m.n)) se instalará cuando publiques los archivos del launcher con PUBLICAR-ARCHIVOS.bat." -ForegroundColor Yellow
+            continue
+        }
+    }
+    Write-Host "Instalando $($m.n)..." -ForegroundColor Cyan
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest $m.u -OutFile $dest -UseBasicParsing -TimeoutSec 120
+        if ((Get-FileHash $dest -Algorithm SHA1).Hash.ToLower() -ne $m.h) { Remove-Item $dest -Force; throw "archivo dañado" }
+        Write-Host "  + listo" -ForegroundColor Green
+    } catch {
+        Write-Host "  No se pudo descargar ($($_.Exception.Message)). El servidor arranca igual; se reintenta la próxima vez." -ForegroundColor Yellow
+    }
+}
+
+function Respaldo-AlIniciar {
+    $mundo = Join-Path $dir 'world'
+    if (-not (Test-Path (Join-Path $mundo 'level.dat'))) { return }
+    $libreGB = [math]::Round((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($dir))).AvailableFreeSpace / 1GB, 1)
+    if ($libreGB -lt 5) {
+        Write-Host "AVISO: solo quedan $libreGB GB libres en el disco. No se hace el respaldo al iniciar." -ForegroundColor Red
+        Write-Host "       Borra respaldos viejos de la carpeta Respaldos-mundo o libera espacio." -ForegroundColor Red
+        return
+    }
+    $destino = Join-Path $alIniciar ("world_inicio_{0}.zip" -f (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))
+    Write-Host "Respaldando el mundo antes de arrancar (unos segundos)..." -ForegroundColor Cyan
+    try {
+        Add-Type -AssemblyName System.IO.Compression
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::CreateFromDirectory($mundo, $destino, [IO.Compression.CompressionLevel]::Fastest, $true)
+        $mb = [math]::Round((Get-Item $destino).Length / 1MB)
+        Write-Host "  + Respaldo guardado: Respaldos-mundo\al-iniciar\$(Split-Path $destino -Leaf) ($mb MB, quedan $libreGB GB libres)" -ForegroundColor Green
+        Get-ChildItem $alIniciar -Filter 'world_inicio_*.zip' | Sort-Object LastWriteTime -Descending |
+            Select-Object -Skip $GuardarAlIniciar | Remove-Item -Force -ErrorAction SilentlyContinue
+    } catch {
+        Remove-Item $destino -Force -ErrorAction SilentlyContinue
+        Write-Host "  No se pudo hacer el respaldo al iniciar: $($_.Exception.Message). El servidor arranca igual." -ForegroundColor Yellow
+    }
+}
+# --------------------------------
+
+Add-Type -Namespace Win32 -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
+[Win32.Power]::SetThreadExecutionState([uint32]2147483649) | Out-Null  # ES_CONTINUOUS + ES_SYSTEM_REQUIRED  # mantener el PC despierto
+$host.UI.RawUI.WindowTitle = "Servidor $($V.evento) - Copixts Co."
+while ($true) {
+    Respaldo-AlIniciar
+    Write-Host "Iniciando servidor $($V.evento) (Minecraft $mc, Forge $forge)..." -ForegroundColor Cyan
+    $inicio = Get-Date
+    & $java "@user_jvm_args.txt" "@$winArgs" nogui
+    Write-Host ""
+    if (((Get-Date) - $inicio).TotalMinutes -lt 3) {
+        Write-Host "El servidor falló al arrancar (duró menos de 3 minutos), así que NO se reinicia." -ForegroundColor Red
+        Write-Host "Revisa logs\latest.log o mándaselo a Claude." -ForegroundColor Red
+        Read-Host "Enter para salir"; exit
+    }
+    Write-Host "El servidor se detuvo. Se reinicia en 10 s (cierra la ventana para apagarlo del todo)." -ForegroundColor Yellow
+    Start-Sleep 10
+}

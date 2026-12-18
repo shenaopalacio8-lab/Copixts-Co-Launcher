@@ -2,7 +2,7 @@
 # - Mods y resource packs: se descargan directo de CurseForge/Modrinth (lista-cdn-<evento>.json)
 # - Config, kubejs, tacz, etc.: se copian de tu instancia de CurseForge y se suben a Cloudflare
 # - extras\<evento>\: archivos propios (pantalla de carga Copixts Co., skins...) que reemplazan a los del pack
-param([string]$Evento = 'biohazard')
+param([string]$Evento = 'biohazard', [string]$Instancia = '')
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -13,7 +13,10 @@ function Paso($t) { Write-Host ""; Write-Host "== $t" -ForegroundColor Cyan }
 function Salir($t) { Write-Host $t -ForegroundColor Red; Read-Host "Enter para salir"; exit 1 }
 
 # ---------- ajustes ----------
-$Instancia = Join-Path $env:USERPROFILE 'curseforge\minecraft\Instances\Biohazard Project Genesis - The Ultimate Apocalypse'
+# Instancia de CurseForge del evento: parámetro -Instancia, o el archivo instancia-<evento>.txt (una línea con la ruta)
+$instTxt = Join-Path $dir "instancia-$Evento.txt"
+if (-not $Instancia -and (Test-Path $instTxt)) { $Instancia = (Get-Content $instTxt -Raw).Trim() }
+if (-not $Instancia) { $Instancia = Join-Path $env:USERPROFILE 'curseforge\minecraft\Instances\Biohazard Project Genesis - The Ultimate Apocalypse' }
 $Proyecto  = 'copixts-archivos'          # proyecto de Cloudflare Pages
 $Carpetas  = 'config','defaultconfigs','kubejs','scripts','tacz','emotes','quests_structures','shaderpacks','resourcepacks','mods'
 $NoSubir   = '(^|/)(saves|logs|crash-reports|screenshots|local|journeymap|xaero)(/|$)|\.log$|^mods/(BHMenu|e4mc)'

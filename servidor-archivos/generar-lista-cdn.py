@@ -34,8 +34,10 @@ EXTRA = [
   "url": "https://cdn.modrinth.com/data/G2Z02IvF/versions/dYyKLvaf/ezac-0.3.2.jar"
  }
 ]
+import os
 src, evento = sys.argv[1], sys.argv[2]
 d = json.load(open(src, encoding='utf-8'))
+mc = str(d.get('gameVersion') or '1.20.1')
 out, quitados = [], []
 for x in d['installedAddons']:
     f = x['installedFile']; sec = x['categorySection']['path']; n = f['fileNameOnDisk']
@@ -44,6 +46,35 @@ for x in d['installedAddons']:
     sha = [h['value'] for h in f['hashes'] if h['type'] == 1][0]
     out.append({'path': f'{sec}/{n}', 'size': f['fileLength'], 'hash': sha,
                 'url': base + '/' + urllib.parse.quote(urllib.parse.unquote(name), safe='')})
-json.dump({'quitados': quitados, 'archivos': out + EXTRA}, open(f'lista-cdn-{evento}.json', 'w', encoding='utf-8'),
-          ensure_ascii=False, indent=1)
-print(len(out) + len(EXTRA), 'archivos; quitados:', quitados)
+if mc == '1.20.1':
+    out += EXTRA
+else:
+    print(f'OJO: el modpack es de Minecraft {mc}. Los mods propios (TrueUUID, CustomSkinLoader, anti-trampas, '
+          'dReconnect) son de 1.20.1 y NO se añadieron: búscalos para esa versión y agrégalos a la lista.')
+# Conserva los quitados/motivos que ya tuviera la lista anterior
+dest = f'lista-cdn-{evento}.json'
+completa = f'lista-cdn-{evento}.completa.json'
+doc = {'quitados': quitados, 'archivos': out}
+viejo = completa if os.path.exists(completa) else dest
+if os.path.exists(viejo):
+    v = json.load(open(viejo, encoding='utf-8'))
+    for q in v.get('quitados', []):
+        if q not in doc['quitados']: doc['quitados'].append(q)
+    if v.get('motivos'): doc['motivos'] = v['motivos']
+if os.path.exists(completa):
+    # El MODO LIGERO está aplicado: se guarda la lista completa y se vuelve a filtrar con ligero-<evento>.json
+    json.dump(doc, open(completa, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    lig = json.load(open(f'ligero-{evento}.json', encoding='utf-8'))
+    fuera = {m for g in lig['grupos'] if g['activo'] for m in g['mods']}
+    nec = lig.get('necesitan', {})
+    cambio = True
+    while cambio:
+        cambio = False
+        for m in list(fuera):
+            if any(x not in fuera for x in nec.get(m, [])): fuera.discard(m); cambio = True
+    doc = dict(doc)
+    doc['archivos'] = [a for a in out if a['path'].split('/', 1)[1] not in fuera]
+    doc['quitados'] = doc['quitados'] + sorted(m for m in fuera if m not in doc['quitados'])
+    print(f'Modo ligero aplicado: {len(out) - len(doc["archivos"])} mods fuera de la lista.')
+json.dump(doc, open(dest, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print(len(doc['archivos']), 'archivos en', dest)
