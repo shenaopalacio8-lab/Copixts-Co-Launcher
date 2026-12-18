@@ -24,8 +24,8 @@ var DIA_MS = 24 * 60 * 60 * 1000
 var URL_INTRO = 'water://local/video/intro.mp4'
 
 var LUNA_CADA = 5                        // luna de sangre automática cada cuántas noches (durante el evento)
-var LUNA_HORDA_SEG = 150                 // en luna de sangre: una horda a cada jugador cada 2,5 minutos
-var LUNA_HORDA_TICKS = 1600              // duración de cada horda de luna de sangre
+var LUNA_HORDA_SEG = 90                  // en luna de sangre: una horda a cada jugador cada 1,5 minutos
+var LUNA_HORDA_TICKS = 2400              // duración de cada horda de luna de sangre
 var HUD_TICKS = 40                       // cada cuánto se actualiza el ping/TPS de la esquina (2 s)
 
 var pendientes = {}   // jugadores sin sitio válido para la horda: nombre -> {ms, intentos}
@@ -343,12 +343,23 @@ function lunaSangre(server) {
   guardar(server, 'copixts_luna_activa', diaMC(server))
   guardar(server, 'copixts_luna_horda_ms', Date.now() + 25000)
   cmd(server, 'weather clear')
-  if (cmd(server, 'enhancedcelestials setLunarEvent enhancedcelestials:blood_moon') <= 0)
-    console.warn('[Copixts] Enhanced Celestials no aceptó la luna de sangre (cielo rojo). Las hordas de luna salen igual.')
+  cieloRojo(server, 1)
   titulo(server, '@a', 'LUNA DE SANGRE', 'Esta noche salen todos los zombis. Busca refugio.', 'dark_red')
   cmd(server, 'execute as @a at @s run playsound minecraft:entity.wither.spawn master @s ~ ~ ~ 0.6 0.5')
   msg(server, '@a', 'Sale la luna de sangre: aparecen zombis de todo tipo y llegan hordas cada pocos minutos hasta que amanezca. No se puede dormir.', 'red')
   console.info('[Copixts] Luna de sangre.')
+}
+// Cielo rojo de Enhanced Celestials. Si no la acepta a la primera (p. ej. justo dejó de llover), reintenta.
+function cieloRojo(server, intento) {
+  if (cmd(server, 'enhancedcelestials setLunarEvent enhancedcelestials:blood_moon') > 0) { console.info('[Copixts] Cielo rojo puesto (intento ' + intento + ').'); return }
+  if (intento >= 4) { console.warn('[Copixts] Enhanced Celestials no aceptó la luna de sangre tras 4 intentos. Las hordas salen igual.'); return }
+  server.scheduleInTicks(intento * 60, () => { if (lunaActiva(server)) cieloRojo(server, intento + 1) })
+}
+// Zombis más rápidos y fuertes mientras dure la luna (se renueva cada 10 s)
+function zombisFuriosos(server) {
+  cmd(server, 'execute in minecraft:overworld run effect give @e[type=#copixts:zombis] minecraft:speed 12 0 true')
+  cmd(server, 'execute in minecraft:overworld run effect give @e[type=#copixts:zombis] minecraft:strength 12 0 true')
+  cmd(server, 'execute in minecraft:overworld run effect give @e[type=#copixts:zombis] minecraft:resistance 12 0 true')
 }
 function finLuna(server, forzada) {
   guardar(server, 'copixts_luna_activa', -1)
@@ -363,6 +374,7 @@ function relojLuna(server, est) {
   var h = horaMC(server)
   if (lunaActiva(server)) {
     if (h < 12900 || h >= 23000) { finLuna(server, false); return }
+    if (Number(server.getTickCount()) % 200 < 20) zombisFuriosos(server)
     if (Date.now() >= num(server, 'copixts_luna_horda_ms', 0)) {
       guardar(server, 'copixts_luna_horda_ms', Date.now() + LUNA_HORDA_SEG * 1000)
       var n = 0
@@ -662,7 +674,8 @@ ServerEvents.commandRegistry(event => {
       responder(ctx, 'La próxima noche habrá luna de sangre. Para ya mismo: /evento luna ahora')
     }))
       .then(Commands.literal('ahora').executes(ctx => ok(ctx, s => {
-        cmd(s, 'time set 13000'); lunaSangre(s); responder(ctx, 'Luna de sangre YA (se hizo de noche).')
+        cmd(s, 'time set 13000'); lunaSangre(s)
+        responder(ctx, 'Luna de sangre YA (se hizo de noche). OJO: las hordas solo les llegan a jugadores en SUPERVIVENCIA en el mundo y sin ser staff; en creativo no vas a ver que te ataquen.')
       })))
       .then(Commands.literal('fin').executes(ctx => ok(ctx, s => {
         guardar(s, 'copixts_luna_pedida', '')
