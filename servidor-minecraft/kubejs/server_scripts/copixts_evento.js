@@ -237,7 +237,8 @@ function diaActual(server) {
 }
 function hordaA(server, n) {
   var dur = DURACION_OLEADA[diaActual(server) - 1]
-  cmd(server, 'hordes start ' + n + ' ' + dur)
+  // tablas propias con zombis de los mods (Spore, The Undead Revamped, Cannibal, Mutant): config\\hordes\\data\\hordes\\horde_data\\tables\\copixts_dia1/2/3.json
+  if (cmd(server, 'hordes start ' + n + ' ' + dur + ' hordes:copixts_dia' + diaActual(server)) <= 0) cmd(server, 'hordes start ' + n + ' ' + dur)
   titulo(server, n, '¡HORDA!', 'Los zombis vienen por ti', 'dark_red')
   cmd(server, 'execute as ' + n + ' at @s run playsound minecraft:event.raid.horn master @s ~ ~ ~ 1 0.6')
 }
