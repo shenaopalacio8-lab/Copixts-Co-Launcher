@@ -262,7 +262,16 @@ function probarOleada(ctx, server, n) {
   var valido = lugarValido(server, n)
   hordaA(server, n)
   responder(ctx, 'Horda enviada a ' + n + (valido ? '.' : ' (OJO: alrededor no hay sitios buenos para que aparezcan; en una oleada normal no le habría llegado).') +
-    ' Aparecen a ~75 bloques y caminan hacia él. En creativo no te atacan: ponte en supervivencia para probarla de verdad.')
+    ' Aparecen a ~35 bloques en tandas (la primera en unos segundos) y caminan hacia él. En creativo/espectador no te persiguen.')
+  contarZombis(ctx, server, n, 15)
+  contarZombis(ctx, server, n, 60)
+}
+function contarZombis(ctx, server, n, seg) {
+  server.scheduleInTicks(seg * 20, () => {
+    var cerca = cmd(server, 'execute as ' + n + ' at @s if entity @e[type=#copixts:zombis,distance=..48]')
+    var lejos = cmd(server, 'execute as ' + n + ' at @s if entity @e[type=#copixts:zombis,distance=..128]')
+    responder(ctx, seg + ' s después: ' + cerca + ' zombis a menos de 48 bloques de ' + n + ' y ' + lejos + ' a menos de 128.')
+  })
 }
 
 // ---------------- reloj del evento ----------------

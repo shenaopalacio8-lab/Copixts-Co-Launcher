@@ -42,7 +42,7 @@
 	#How many attempts should horde events make to avoid spawning mobs in light areas or outside their spawn type.
 	hordeSpawnChecks = 25
 	#How far away should hordes attempt to spawn?
-	hordeSpawnDistance = 75.0
+	hordeSpawnDistance = 35.0
 
 [Infection]
 	#Set to false to completely disable mob infection and anything related to it.
