@@ -1,4 +1,4 @@
-﻿# Copixts Co. - mods del servidor: login (TrueUUID + OfflineAuth) y limpieza
+﻿# Copixts Co. - mods del servidor: login (TrueUUID + OfflineAuth), vehículos, video de intro y limpieza
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -19,10 +19,14 @@ foreach ($patron in 'waterframes-*.jar') {
     Get-ChildItem $mods -Filter $patron | ForEach-Object { Move-Item $_.FullName $off -Force; Write-Host "  - $($_.Name) -> mods-desactivados" }
 }
 
-Paso "Instalando el sistema de login"
+Paso "Instalando mods del servidor (login, vehículos, video de intro)"
 $descargas = @(
     @{ n = 'trueuuid-1.3.0-forge-1.20.1.jar'; u = 'https://cdn.modrinth.com/data/fMgRLYNA/versions/DBcYjyan/trueuuid-1.3.0-forge-1.20.1.jar'; h = '2afe019a3b772da9c613f6145a4b7321b3daac50' },
-    @{ n = 'offlineauth-1.0.3.jar'; u = 'https://cdn.modrinth.com/data/DQxq3OlC/versions/eCq3jJ8h/offlineauth-1.0.3.jar'; h = 'c357ee6604a997852a4a63ac54d191cc59d4e7eb' }
+    @{ n = 'offlineauth-1.0.3.jar'; u = 'https://cdn.modrinth.com/data/DQxq3OlC/versions/eCq3jJ8h/offlineauth-1.0.3.jar'; h = 'c357ee6604a997852a4a63ac54d191cc59d4e7eb' },
+    # Carros y motos (MrCrayfish's Vehicle Mod, port no oficial 1.20.1). Necesita Framework, que ya viene en el pack.
+    @{ n = 'Vehicle-Unofficial-1.20.1.20260413.jar'; u = 'https://cdn.modrinth.com/data/cIL71c6X/versions/85Lkbw5U/Vehicle-Unofficial-1.20.1.20260413.jar'; h = 'f172a1ee9a977ad0a5c322e5496b0541982b577b' },
+    # WaterVision: el comando /playvideo para mostrar el video de intro a todos (los jugadores lo ven con watermedia)
+    @{ n = 'watervision-FG-mc1.20.1-v0.1.0-alpha.jar'; u = 'https://edge.forgecdn.net/files/7021/437/watervision-FG-mc1.20.1-v0.1.0-alpha.jar'; h = '504baa01e0a46a878187faad3d99bf0c30d08e40' }
 )
 foreach ($d in $descargas) {
     $dest = Join-Path $mods $d.n

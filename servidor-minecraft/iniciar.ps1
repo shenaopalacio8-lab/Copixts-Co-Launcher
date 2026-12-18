@@ -73,6 +73,24 @@ foreach ($m in $modsServidor) {
     }
 }
 
+# Datapacks propios del evento (sala de espera copixts:lobby, etc.): carpeta datapacks-evento\<nombre>
+# Se copian al mundo en cada arranque, así también los tiene un mundo nuevo (NUEVO-EVENTO).
+function Copiar-DatapacksEvento {
+    $origen = Join-Path $dir 'datapacks-evento'
+    if (-not (Test-Path $origen)) { return }
+    $nivel = 'world'
+    $props = Join-Path $dir 'server.properties'
+    if (Test-Path $props) { foreach ($l in Get-Content $props) { if ($l -match '^\s*level-name\s*=\s*(.+?)\s*$') { $nivel = $Matches[1] } } }
+    $destino = Join-Path $dir "$nivel\datapacks"
+    New-Item -ItemType Directory $destino -Force | Out-Null
+    foreach ($dp in @(Get-ChildItem $origen -Directory)) {
+        $d = Join-Path $destino $dp.Name
+        if (Test-Path $d) { Remove-Item $d -Recurse -Force }
+        Copy-Item -LiteralPath $dp.FullName $d -Recurse -Force
+        Write-Host "  + datapack del evento: $($dp.Name)" -ForegroundColor DarkGray
+    }
+}
+
 function Respaldo-AlIniciar {
     $mundo = Join-Path $dir 'world'
     if (-not (Test-Path (Join-Path $mundo 'level.dat'))) { return }
@@ -104,15 +122,59 @@ Add-Type -Namespace Win32 -Name Power -MemberDefinition '[DllImport("kernel32.dl
 $host.UI.RawUI.WindowTitle = "Servidor $($V.evento) - Copixts Co."
 while ($true) {
     Respaldo-AlIniciar
+    Copiar-DatapacksEvento
     Write-Host "Iniciando servidor $($V.evento) (Minecraft $mc, Forge $forge)..." -ForegroundColor Cyan
     $inicio = Get-Date
+    # Vigía del apagado: cuando escribes "stop", Minecraft guarda todo ("All dimensions are saved")
+    # pero a veces un hilo de algún mod no termina y la ventana se queda colgada. El vigía espera a
+    # que el guardado haya TERMINADO y, si 40 s después Java sigue abierto, lo cierra. Nunca cierra
+    # nada mientras se está guardando.
+    $vigia = Start-Job -ArgumentList $dir, $inicio -ScriptBlock {
+        param($dir, $inicio)
+        $log = Join-Path $dir 'logs\latest.log'
+        $guardado = $null
+        while ($true) {
+            Start-Sleep 5
+            if (-not (Test-Path $log) -or (Get-Item $log).LastWriteTime -lt $inicio) { continue }
+            if (-not $guardado) {
+                $t = Get-Content $log -Tail 4000 -ErrorAction SilentlyContinue
+                if (($t | Select-String -SimpleMatch 'Stopping the server' -Quiet) -and ($t | Select-String -SimpleMatch 'All dimensions are saved' -Quiet)) { $guardado = Get-Date }
+                continue
+            }
+            if (((Get-Date) - $guardado).TotalSeconds -ge 40) {
+                Get-CimInstance Win32_Process -Filter "Name='java.exe'" -ErrorAction SilentlyContinue |
+                    Where-Object { $_.CommandLine -like '*win_args.txt*' -and $_.ExecutablePath -like "$dir*" } |
+                    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+                return 'cerrado'
+            }
+        }
+    }
     & $java "@user_jvm_args.txt" "@$winArgs" nogui
+    $vigiaCerro = (Receive-Job $vigia -ErrorAction SilentlyContinue) -contains 'cerrado'
+    Stop-Job $vigia -ErrorAction SilentlyContinue; Remove-Job $vigia -Force -ErrorAction SilentlyContinue
     Write-Host ""
+    $colaLog = Get-Content (Join-Path $dir 'logs\latest.log') -Tail 4000 -ErrorAction SilentlyContinue
+    $paradaManual = [bool]($colaLog | Select-String -SimpleMatch 'Stopping the server' -Quiet)
+    $todoGuardado = [bool]($colaLog | Select-String -SimpleMatch 'All dimensions are saved' -Quiet)
+    if ($colaLog | Select-String -SimpleMatch 'OutOfMemoryError' -Quiet) {
+        Write-Host "OJO: el servidor se quedó sin memoria RAM (OutOfMemoryError). Mándale logs\latest.log a Claude." -ForegroundColor Red
+    }
+    if ($paradaManual) {
+        if ($todoGuardado) {
+            Write-Host "Servidor APAGADO y TODO GUARDADO (mundo, jugadores, misiones)." -ForegroundColor Green
+            if ($vigiaCerro) { Write-Host "(Un mod se quedó trabado al cerrar; se cerró solo después de guardar, no se perdió nada.)" -ForegroundColor DarkGray }
+        } else {
+            Write-Host "El servidor se cerró ANTES de terminar de guardar. Si falta algo, usa 5-RESTAURAR-RESPALDO.bat" -ForegroundColor Red
+        }
+        Write-Host "No se reinicia porque lo apagaste con stop. Para encenderlo: 2-INICIAR-SERVIDOR.bat" -ForegroundColor Cyan
+        [Win32.Power]::SetThreadExecutionState([uint32]2147483648) | Out-Null   # deja que el PC vuelva a suspenderse
+        Read-Host "Enter para cerrar"; exit
+    }
     if (((Get-Date) - $inicio).TotalMinutes -lt 3) {
         Write-Host "El servidor falló al arrancar (duró menos de 3 minutos), así que NO se reinicia." -ForegroundColor Red
         Write-Host "Revisa logs\latest.log o mándaselo a Claude." -ForegroundColor Red
         Read-Host "Enter para salir"; exit
     }
-    Write-Host "El servidor se detuvo. Se reinicia en 10 s (cierra la ventana para apagarlo del todo)." -ForegroundColor Yellow
+    Write-Host "El servidor se cerró solo (sin escribir stop): se reinicia en 10 s (cierra la ventana para apagarlo del todo)." -ForegroundColor Yellow
     Start-Sleep 10
 }

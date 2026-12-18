@@ -6,20 +6,16 @@ QUITAR = ('BHMenu', 'e4mc')  # además: lista 'quitados' del json
 # OJO: watermedia solo se puede quitar junto con watervision (en el modo ligero se quitan los dos).
 # Nota: CustomSkinLoader debe ser la versión ForgeV2 (la Universal crashea con este modpack)  # mods que no queremos para los jugadores
 # Mods añadidos por Copixts Co. que no vienen en el modpack (los baja el launcher de Modrinth):
-#  CustomSkinLoader ForgeV2 (skins no premium), TrueUUID (premium verificado), dReconnect (reconectar solo; el 'Reconnect' 3.0 pide Forge 47.4.28 y no sirve),
-#  ezac / Trusted Clients (anti-trampas: el servidor revisa los mods y texturas del jugador)
+#  CustomSkinLoader ForgeV2 (skins no premium), TrueUUID (premium verificado), dReconnect (reconectar solo; el 'Reconnect' 3.0 pide Forge 47.4.28 y no sirve). OJO: dReconnect ya NO va aquí:
+#  se reparte una copia modificada (reconexión ACTIVADA por defecto) desde extras/biohazard/mods/dreconnect-forge-1.0-ALPHA-copixts.jar,
+#  ezac / Trusted Clients (anti-trampas: el servidor revisa los mods y texturas del jugador),
+#  Vehicle Unofficial (carros y motos de MrCrayfish portado a 1.20.1; necesita Framework 0.7.15+, que ya viene en el pack)
 EXTRA = [
  {
   "path": "mods/trueuuid-1.3.0-forge-1.20.1.jar",
   "size": 296603,
   "hash": "2afe019a3b772da9c613f6145a4b7321b3daac50",
   "url": "https://cdn.modrinth.com/data/fMgRLYNA/versions/DBcYjyan/trueuuid-1.3.0-forge-1.20.1.jar"
- },
- {
-  "path": "mods/dreconnect-forge-1.0-ALPHA.jar",
-  "size": 14375,
-  "hash": "9db886afbdfb41eeb99a80cc7578032f180f99cc",
-  "url": "https://cdn.modrinth.com/data/m4rRg6tN/versions/bvhmSOr4/dreconnect-forge-1.0-ALPHA.jar"
  },
  {
   "path": "mods/CustomSkinLoader_ForgeV2-14.28.jar",
@@ -32,6 +28,12 @@ EXTRA = [
   "size": 18851,
   "hash": "e3b44efcba514823fd685024e99aaa15758b6fea",
   "url": "https://cdn.modrinth.com/data/G2Z02IvF/versions/dYyKLvaf/ezac-0.3.2.jar"
+ },
+ {
+  "path": "mods/Vehicle-Unofficial-1.20.1.20260413.jar",
+  "size": 4590431,
+  "hash": "f172a1ee9a977ad0a5c322e5496b0541982b577b",
+  "url": "https://cdn.modrinth.com/data/cIL71c6X/versions/85Lkbw5U/Vehicle-Unofficial-1.20.1.20260413.jar"
  }
 ]
 import os
@@ -50,7 +52,7 @@ if mc == '1.20.1':
     out += EXTRA
 else:
     print(f'OJO: el modpack es de Minecraft {mc}. Los mods propios (TrueUUID, CustomSkinLoader, anti-trampas, '
-          'dReconnect) son de 1.20.1 y NO se añadieron: búscalos para esa versión y agrégalos a la lista.')
+          'dReconnect, vehículos) son de 1.20.1 y NO se añadieron: búscalos para esa versión y agrégalos a la lista.')
 # Conserva los quitados/motivos que ya tuviera la lista anterior
 dest = f'lista-cdn-{evento}.json'
 completa = f'lista-cdn-{evento}.completa.json'

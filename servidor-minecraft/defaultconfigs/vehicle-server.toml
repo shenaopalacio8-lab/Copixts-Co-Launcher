@@ -1,0 +1,4 @@
+# Copixts Co.: carros y motos sin gasolina (evento de 3 dias). Para pedir gasolina: fuelEnabled = true
+[common]
+	[common.general]
+		fuelEnabled = false

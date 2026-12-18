@@ -118,6 +118,19 @@ if (-not $m.Success) { Write-Host $proj; Salir "No pude leer la dirección del p
 $Base = "https://$($m.Groups[1].Value)"
 Write-Host "  $Base"
 
+# Videos del evento (intro): carpeta "video" junto a este script -> $Base/video/<nombre>.mp4
+# Se reproducen con /playvideo (WaterVision). Cloudflare Pages no acepta archivos de más de 25 MB.
+$videos = Join-Path $dir 'video'
+if (Test-Path $videos) {
+    New-Item -ItemType Directory (Join-Path $pub 'video') -Force | Out-Null
+    Get-ChildItem $videos -File | Where-Object { $_.Extension -match '^\.(mp4|webm|mov|mkv)$' } | ForEach-Object {
+        if ($_.Length -gt $LimiteMB * 1MB) { Write-Host "  X $($_.Name) pesa $([math]::Round($_.Length/1MB,1)) MB: tiene que pesar menos de $LimiteMB MB (expórtalo más liviano)" -ForegroundColor Red; return }
+        $limpio = ($_.Name -replace '[^A-Za-z0-9._-]', '-')
+        Copy-Item -LiteralPath $_.FullName (Join-Path $pub "video\$limpio")
+        Write-Host "  + video: $Base/video/$limpio" -ForegroundColor Green
+    }
+}
+
 $json = ($lista | ConvertTo-Json -Depth 5 -Compress).Replace('__BASE__', $Base)
 [IO.File]::WriteAllText((Join-Path $pub "$Evento\archivos.json"), $json, (New-Object System.Text.UTF8Encoding $false))
 Set-Content (Join-Path $pub '_headers') "/$Evento/*`n  Cache-Control: no-cache" -Encoding ASCII
