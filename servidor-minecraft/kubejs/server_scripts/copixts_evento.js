@@ -44,15 +44,39 @@ function titulo(server, sel, t, sub, color) {
   cmd(server, 'title ' + sel + ' subtitle ' + JSON.stringify({ text: sub || '', color: 'gray' }))
   cmd(server, 'title ' + sel + ' title ' + JSON.stringify({ text: t, color: color || 'red', bold: true }))
 }
+// Nombre del jugador que escribió el comando (null si fue la consola).
+// Se prueban varias formas porque getPlayer() no siempre está disponible desde KubeJS.
+function quien(ctx) {
+  const src = ctx.source
+  const intentos = [
+    () => { const p = src.getPlayer(); return p ? p.getGameProfile().getName() : null },
+    () => { const e = src.getEntity(); return e && e.getGameProfile ? e.getGameProfile().getName() : null },
+    () => { const e = src.entity; return e && e.getGameProfile ? e.getGameProfile().getName() : null },
+    () => { const t = String(src.getTextName()); return t && t != 'Server' && t != '@' ? t : null },
+    () => { const t = String(src.textName); return t && t != 'Server' && t != '@' ? t : null }
+  ]
+  for (let i = 0; i < intentos.length; i++) {
+    try {
+      const n = intentos[i]()
+      if (n && cmd(src.server, 'execute if entity @a[name=' + String(n) + ']') > 0) return String(n)
+    } catch (e) { if (!quien.avisado) { quien.avisado = true; console.warn('[Copixts] quien() intento ' + i + ': ' + e) } }
+  }
+  return null
+}
+// Ejecuta un comando COMO el jugador que escribió /evento (@s = él). Si no se puede, usa su nombre.
+function comoJugador(ctx, c) {
+  const server = ctx.source.server
+  try { return Number(server.getCommands().performPrefixedCommand(ctx.source.withSuppressedOutput(), c)) || 1 } catch (e) {
+    const n = quien(ctx)
+    if (!n) { console.warn('[Copixts] comoJugador falló: ' + e); return 0 }
+    return cmd(server, c.split('@s').join(n))
+  }
+}
 function responder(ctx, texto) {
   const server = ctx.source.server
-  let p = null
-  try { p = ctx.source.getPlayer() } catch (e) { p = null }
-  if (p) msg(server, String(p.getGameProfile().getName()), texto, 'yellow')
-  else console.info('[Copixts] ' + texto)
-}
-function quien(ctx) {
-  try { const p = ctx.source.getPlayer(); return p ? String(p.getGameProfile().getName()) : null } catch (e) { return null }
+  const n = quien(ctx)
+  if (n) msg(server, n, texto, 'yellow')
+  console.info('[Copixts] ' + (n ? n + ': ' : '') + texto)
 }
 // staff = tag copixts_staff o estar en creativo/espectador (los OP que construyen o vigilan no se tocan)
 function esStaff(server, n) { return cmd(server, 'execute if entity @a[name=' + n + ',tag=copixts_staff]') > 0 || esCreativo(server, n) }
@@ -318,17 +342,19 @@ ServerEvents.commandRegistry(event => {
       guardar(s, 'copixts_lobby', ''); construirLobby(s, 1); responder(ctx, 'Volviendo a colocar la sala de espera...')
     })))
     .then(Commands.literal('ir').executes(ctx => ok(ctx, s => {
-      const n = quien(ctx); if (!n) return
-      cmd(s, 'tag ' + n + ' add copixts_staff')
+      if (comoJugador(ctx, 'tag @s add copixts_staff') <= 0) { responder(ctx, 'Este comando lo tiene que usar un jugador (desde la consola: /evento staff <nombre>).'); return }
       const c = centro(s)
-      cmd(s, 'execute in minecraft:overworld positioned ' + c[0] + ' 0 ' + c[1] + ' positioned over motion_blocking_no_leaves run tp ' + n + ' ~ ~ ~')
-      responder(ctx, 'Estás en el mundo del evento como staff (no te mandan a la sala de espera). Para volver: /evento volver')
+      // spreadplayers carga el terreno y busca suelo seguro (tp a la altura del suelo podría caer bajo el mundo si no está cargado)
+      comoJugador(ctx, 'execute in minecraft:overworld run spreadplayers ' + c[0] + ' ' + c[1] + ' 0 8 false @s')
+      comoJugador(ctx, 'tellraw @s ' + JSON.stringify([{ text: '[Copixts Co.] ', color: 'gold', bold: true }, { text: 'Estás en el mundo del evento como staff (no te mandan a la sala). Para volver: /evento volver', color: 'yellow' }]))
     })))
     .then(Commands.literal('volver').executes(ctx => ok(ctx, s => {
-      const n = quien(ctx); if (!n) return
-      cmd(s, 'tag ' + n + ' remove copixts_staff')
-      if (estado(s) != 'iniciado') aLobby(s, n)
-      responder(ctx, 'Ya no eres staff del evento.')
+      if (comoJugador(ctx, 'tag @s remove copixts_staff') <= 0) { responder(ctx, 'Este comando lo tiene que usar un jugador.'); return }
+      if (estado(s) != 'iniciado') {
+        comoJugador(ctx, 'execute in ' + LOBBY + ' run tp @s ' + LOBBY_SPAWN + ' 180 0')
+        comoJugador(ctx, 'gamemode adventure @s')
+      }
+      comoJugador(ctx, 'tellraw @s ' + JSON.stringify([{ text: '[Copixts Co.] ', color: 'gold', bold: true }, { text: 'Ya no eres staff del evento.', color: 'yellow' }]))
     })))
     .then(Commands.literal('staff')
       .then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
@@ -337,8 +363,16 @@ ServerEvents.commandRegistry(event => {
         else { cmd(s, 'tag ' + n + ' add copixts_staff'); responder(ctx, n + ' ahora es staff (no lo mueven a la sala, no le llegan hordas).') }
       }))))
     .then(Commands.literal('centro').executes(ctx => ok(ctx, s => {
-      const p = ctx.source.getPlayer(); if (!p) return
-      guardar(s, 'copixts_centro_x', Math.floor(Number(p.getX()))); guardar(s, 'copixts_centro_z', Math.floor(Number(p.getZ())))
+      const n = quien(ctx); if (!n) { responder(ctx, 'Este comando lo tiene que usar un jugador.'); return }
+      // guarda la posición del jugador con comandos (scoreboard) para no depender de métodos de Java
+      cmd(s, 'scoreboard objectives add copixts_pos dummy')
+      cmd(s, 'execute store result score #x copixts_pos run data get entity ' + n + ' Pos[0]')
+      cmd(s, 'execute store result score #z copixts_pos run data get entity ' + n + ' Pos[2]')
+      try {
+        const sb = s.getScoreboard(), obj = sb.getObjective('copixts_pos')
+        guardar(s, 'copixts_centro_x', sb.getOrCreatePlayerScore('#x', obj).getScore())
+        guardar(s, 'copixts_centro_z', sb.getOrCreatePlayerScore('#z', obj).getScore())
+      } catch (e) { responder(ctx, 'No pude leer tu posición: ' + e); return }
       responder(ctx, 'Los jugadores aparecerán alrededor de aquí al iniciar el evento.')
     })))
     .then(Commands.literal('oleada').executes(ctx => ok(ctx, s => {
