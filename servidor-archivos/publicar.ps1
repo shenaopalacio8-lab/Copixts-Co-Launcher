@@ -78,6 +78,21 @@ if (Test-Path $extras) {
         $propios[$rel] = $_.FullName    # reemplaza al del pack
     }
 }
+# Videos del evento (intro): carpeta "video" junto a este script. Van DENTRO de los archivos del
+# evento (video/<nombre>.mp4): el launcher los baja por adelantado con todo lo demás, así se ven
+# fluidos y a la vez en todos. En el juego: /playvideo "water://local/video/intro.mp4" (lo hace /evento intro).
+# Sin límite práctico de tamaño: si pasa de 25 MB se parte en pedazos de 20 MB y el worker los une
+# (máximo ~49 pedazos por archivo = ~980 MB, límite del plan gratis de Cloudflare Workers).
+$videos = Join-Path $dir 'video'
+if (Test-Path $videos) {
+    Get-ChildItem $videos -File | Where-Object { $_.Extension -match '^\.(mp4|webm|mov|mkv)$' } | ForEach-Object {
+        $mb = [math]::Round($_.Length / 1MB, 1)
+        if ($_.Length -gt 49 * $PedazoMB * 1MB) { Write-Host "  X $($_.Name) pesa $mb MB: el máximo es $(49 * $PedazoMB) MB (expórtalo más liviano)" -ForegroundColor Red; return }
+        $limpio = ($_.Name -replace '[^A-Za-z0-9._-]', '-')
+        $propios["video/$limpio"] = $_.FullName
+        Write-Host "  + video del evento: video/$limpio ($mb MB) -> en el juego: water://local/video/$limpio" -ForegroundColor Green
+    }
+}
 
 $lista = New-Object System.Collections.ArrayList
 foreach ($c in $cdn) { [void]$lista.Add([ordered]@{ path = $c.path; size = [int64]$c.size; hash = $c.hash; url = $c.url }) }
@@ -117,19 +132,6 @@ $m = [regex]::Match($proj, "($([regex]::Escape($Proyecto))[a-z0-9\-]*\.pages\.de
 if (-not $m.Success) { Write-Host $proj; Salir "No pude leer la dirección del proyecto. ¿Sesión de Cloudflare iniciada? (npx wrangler login)" }
 $Base = "https://$($m.Groups[1].Value)"
 Write-Host "  $Base"
-
-# Videos del evento (intro): carpeta "video" junto a este script -> $Base/video/<nombre>.mp4
-# Se reproducen con /playvideo (WaterVision). Cloudflare Pages no acepta archivos de más de 25 MB.
-$videos = Join-Path $dir 'video'
-if (Test-Path $videos) {
-    New-Item -ItemType Directory (Join-Path $pub 'video') -Force | Out-Null
-    Get-ChildItem $videos -File | Where-Object { $_.Extension -match '^\.(mp4|webm|mov|mkv)$' } | ForEach-Object {
-        if ($_.Length -gt $LimiteMB * 1MB) { Write-Host "  X $($_.Name) pesa $([math]::Round($_.Length/1MB,1)) MB: tiene que pesar menos de $LimiteMB MB (expórtalo más liviano)" -ForegroundColor Red; return }
-        $limpio = ($_.Name -replace '[^A-Za-z0-9._-]', '-')
-        Copy-Item -LiteralPath $_.FullName (Join-Path $pub "video\$limpio")
-        Write-Host "  + video: $Base/video/$limpio" -ForegroundColor Green
-    }
-}
 
 $json = ($lista | ConvertTo-Json -Depth 5 -Compress).Replace('__BASE__', $Base)
 [IO.File]::WriteAllText((Join-Path $pub "$Evento\archivos.json"), $json, (New-Object System.Text.UTF8Encoding $false))

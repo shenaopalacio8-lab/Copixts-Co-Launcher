@@ -14,7 +14,9 @@ const MINUTOS_OLEADA = 90                  // cada cuánto llega una oleada
 const DURACION_OLEADA = [2100, 3100, 4100] // ticks de horda según el día (1 tanda de zombis cada ~1000 ticks)
 const AVISO_MS = 60 * 1000                 // aviso 1 minuto antes
 const DIA_MS = 24 * 60 * 60 * 1000
-const URL_INTRO = 'https://copixts-archivos.pages.dev/video/intro.mp4'
+// El video va dentro de los archivos del evento (Archivos Launcher\video\intro.mp4): cada jugador ya lo tiene
+// en su PC (carpeta de la instancia\video) y se reproduce desde ahí, de cualquier tamaño y sin cortes.
+const URL_INTRO = 'water://local/video/intro.mp4'
 
 const pendientes = {}   // jugadores sin sitio válido para la horda: nombre -> {ms, intentos}
 

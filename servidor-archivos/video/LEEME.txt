@@ -1,12 +1,16 @@
-VIDEO DE INTRODUCCIÓN DEL EVENTO
-================================
-1. Pon aquí tu video con el nombre  intro.mp4
-   - Tiene que pesar MENOS de 25 MB (límite de Cloudflare). 1080p a ~3 Mbps da ~1 minuto en 22 MB.
-   - Formato recomendado: MP4 (H.264 + AAC).
-2. Abre PUBLICAR-ARCHIVOS.bat. Queda en:
-   https://copixts-archivos.pages.dev/video/intro.mp4
+VIDEO DE INTRODUCCIÓN DEL EVENTO (de cualquier tamaño)
+======================================================
+1. Pon aquí tu video con el nombre  intro.mp4   (MP4 H.264 + AAC recomendado).
+   Tamaño: hasta ~980 MB. Si pasa de 25 MB, PUBLICAR-ARCHIVOS.bat lo parte solo en pedazos
+   de 20 MB (el worker los vuelve a unir al descargar).
+2. Abre PUBLICAR-ARCHIVOS.bat. El video entra en los archivos del evento: cada jugador lo baja
+   con el launcher (en segundo plano, apenas abre el launcher) a la carpeta video\ de su juego.
+   Así se ve fluido, en alta calidad y al mismo tiempo en todos (nadie lo descarga en vivo).
 3. En el juego (OP) o en la consola del servidor:
    /evento intro                      -> lo muestra en la pantalla de todos (sin poder cerrarlo)
    /evento iniciar_con_intro <seg>    -> lo muestra y cuando termina empieza la cuenta regresiva
-   /evento intro_url <enlace>         -> si lo subes en otro lado (enlace directo a un .mp4)
+   (por dentro usa:  /playvideo "water://local/video/intro.mp4" @a ...)
+OJO: avisa a los jugadores que abran el launcher y pulsen JUGAR con tiempo: quien no haya
+terminado de bajar el video no lo verá (el resto sí). Un video pesado alarga esa descarga.
+Si cambias el video, vuelve a publicar; el launcher baja el nuevo solo.
 Lo reproduce WaterVision (con watermedia), que ya viene en el launcher.
