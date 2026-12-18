@@ -27,6 +27,9 @@ var LUNA_CADA = 5                        // luna de sangre automática cada cuá
 var LUNA_HORDA_SEG = 90                  // en luna de sangre: una horda a cada jugador cada 1,5 minutos
 var LUNA_HORDA_TICKS = 2400              // duración de cada horda de luna de sangre
 var HUD_TICKS = 40                       // cada cuánto se actualiza el ping/TPS de la esquina (2 s)
+var MAX_ZOMBIS = 260                     // con más zombis cargados que esto (o TPS < 15) no se mandan hordas nuevas
+var TPS_MINIMO = 15
+var ITEMS_LIMPIEZA = 800                 // si hay más objetos tirados en el suelo, se limpian solos (con aviso)
 
 var pendientes = {}   // jugadores sin sitio válido para la horda: nombre -> {ms, intentos}
 var hudError = false
@@ -245,7 +248,45 @@ function diaActual(server) {
   if (!ini) return 1
   return Math.min(3, Math.floor((Date.now() - ini) / DIA_MS) + 1)
 }
+// ---------------- protección contra el lag ----------------
+var cacheCarga = { t: -100, zombis: 0, tps: 20 }
+function carga(server) {
+  var t = Number(server.getTickCount())
+  if (t - cacheCarga.t >= 20) {
+    cacheCarga.t = t
+    cacheCarga.zombis = cmd(server, 'execute in minecraft:overworld if entity @e[type=#copixts:zombis]')
+    cacheCarga.tps = tpsDe(server)
+  }
+  return cacheCarga
+}
+function servidorAguanta(server, para) {
+  var c = carga(server)
+  if (c.tps >= TPS_MINIMO && c.zombis < MAX_ZOMBIS) return true
+  console.warn('[Copixts] Horda ' + (para || '') + ' aplazada: TPS ' + c.tps.toFixed(1) + ', zombis cargados ' + c.zombis + ' (para no dar lag a todos)')
+  return false
+}
+function limpiarSuelo(server, avisar) {
+  var n = cmd(server, 'execute in minecraft:overworld if entity @e[type=minecraft:item]')
+  if (avisar) {
+    msg(server, '@a', 'Hay ' + n + ' objetos tirados en el suelo: se borran en 30 segundos para que no haya lag. ¡Recoge lo que quieras guardar!', 'gold')
+    server.scheduleInTicks(600, () => limpiarSuelo(server, false))
+    return n
+  }
+  var a = cmd(server, 'execute in minecraft:overworld run kill @e[type=minecraft:item]')
+  var b = cmd(server, 'execute in minecraft:overworld run kill @e[type=minecraft:experience_orb]')
+  msg(server, '@a', 'Suelo limpio: ' + a + ' objetos y ' + b + ' orbes de experiencia borrados.', 'gray')
+  console.info('[Copixts] Limpieza: ' + a + ' objetos, ' + b + ' orbes')
+  return a
+}
+function revisarSuelo(server) {
+  if (leer(server, 'copixts_limpieza', 'si') != 'si') return
+  if (num(server, 'copixts_limpieza_ms', 0) > Date.now()) return
+  var n = cmd(server, 'execute in minecraft:overworld if entity @e[type=minecraft:item]')
+  if (n >= ITEMS_LIMPIEZA) { guardar(server, 'copixts_limpieza_ms', Date.now() + 3 * 60000); limpiarSuelo(server, true) }
+}
+
 function hordaA(server, n) {
+  if (!servidorAguanta(server, 'a ' + n)) { pendientes[n] = { ms: Date.now() + 5 * 60000, intentos: 1 }; return }
   var dur = DURACION_OLEADA[diaActual(server) - 1]
   // tablas propias con zombis de los mods (Spore, The Undead Revamped, Cannibal, Mutant): config\\hordes\\data\\hordes\\horde_data\\tables\\copixts_dia1/2/3.json
   if (cmd(server, 'hordes start ' + n + ' ' + dur + ' hordes:copixts_dia' + diaActual(server)) <= 0) cmd(server, 'hordes start ' + n + ' ' + dur)
@@ -367,6 +408,7 @@ function finLuna(server, forzada) {
   titulo(server, '@a', forzada ? 'Se acabó la luna de sangre' : 'Amaneció', 'Sobreviviste a la luna de sangre', 'gold')
 }
 function hordaLuna(server, n) {
+  if (!servidorAguanta(server, 'de luna a ' + n)) return
   if (cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS + ' hordes:copixts_luna') <= 0) cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS)
   cmd(server, 'execute as ' + n + ' at @s run playsound minecraft:entity.zombie.ambient master @s ~ ~ ~ 1 0.5')
 }
@@ -466,6 +508,27 @@ function congelar(server, on) {
   guardar(server, 'copixts_congelado', on ? 'si' : 'no')
 }
 
+// ---------------- utilidades de comandos ----------------
+var ZOMBIS_INVOCABLES = ['spore:inf_human', 'spore:inf_villager', 'spore:inf_husk', 'spore:inf_hazmat', 'undead_revamp2:thelurker',
+  'undead_revamp2:therabidus', 'undead_revamp2:theswarmer', 'undead_revamp2:thespitter', 'undead_revamp2:thehunter', 'cannibal:cannibal', 'minecraft:zombie']
+function invocarZombi(server, n, i, total) {
+  var a = (6.283185307179586 * i) / total, r = 10 + (i % 3) * 3
+  var dx = Math.round(Math.cos(a) * r), dz = Math.round(Math.sin(a) * r)
+  var id = ZOMBIS_INVOCABLES[Math.floor(Math.random() * ZOMBIS_INVOCABLES.length)]
+  var ok = cmd(server, 'execute as ' + n + ' at @s positioned ~' + dx + ' ~ ~' + dz + ' positioned over motion_blocking_no_leaves run summon ' + id + ' ~ ~ ~')
+  if (ok <= 0 && id != 'minecraft:zombie') ok = cmd(server, 'execute as ' + n + ' at @s positioned ~' + dx + ' ~ ~' + dz + ' positioned over motion_blocking_no_leaves run summon minecraft:zombie ~ ~ ~')
+  return ok > 0 ? 1 : 0
+}
+function infoJugador(ctx, server, p) {
+  var n = String(p.getGameProfile().getName())
+  var donde = enLobby(server, n) ? 'sala' : enMundo(server, n) ? 'mundo' : 'otra dimensión'
+  var modo = cmd(server, 'execute if entity @a[name=' + n + ',gamemode=survival]') > 0 ? 'supervivencia' :
+    cmd(server, 'execute if entity @a[name=' + n + ',gamemode=adventure]') > 0 ? 'aventura' :
+    cmd(server, 'execute if entity @a[name=' + n + ',gamemode=creative]') > 0 ? 'creativo' : 'espectador'
+  var ping = pingDe(p)
+  responder(ctx, n + ': ' + donde + ', ' + modo + (esStaff(server, n) ? ', STAFF' : '') + ', ping ' + (ping < 0 ? '?' : ping + 'ms'))
+}
+
 // ---------------- reloj del evento ----------------
 ServerEvents.tick(event => {
   var server = event.server
@@ -473,6 +536,7 @@ ServerEvents.tick(event => {
   if (t % 20 != 0) return
   var est = estado(server)
   if (t % HUD_TICKS == 0) pintarHud(server)
+  if (t % 1200 == 0) revisarSuelo(server)
   relojLuna(server, est)
 
   if (t % 100 == 0) {
@@ -744,6 +808,62 @@ ServerEvents.commandRegistry(event => {
         var n = quien(ctx), r = Math.max(1, Arguments.INTEGER.getResult(ctx, 'radio')); if (!n) { responder(ctx, 'Úsalo como jugador.'); return }
         responder(ctx, 'Zombis eliminados a menos de ' + r + ' bloques: ' + cmd(s, 'execute as ' + n + ' at @s run kill @e[type=#copixts:zombis,distance=..' + r + ']'))
       }))))
+    .then(Commands.literal('ping').executes(ctx => ok(ctx, s => {
+      var l = s.getPlayerList().getPlayers(), lista = []
+      for (var i = 0; i < l.size(); i++) lista.push([String(l.get(i).getGameProfile().getName()), pingDe(l.get(i))])
+      lista.sort((a, b) => b[1] - a[1])
+      var c = carga(s)
+      responder(ctx, 'TPS ' + c.tps.toFixed(1) + ' | zombis cargados ' + c.zombis + ' | ' + lista.length + ' jugadores')
+      responder(ctx, lista.length ? lista.map(p => p[0] + ' ' + (p[1] < 0 ? '?' : p[1] + 'ms')).join(', ') : 'nadie conectado')
+      var malos = lista.filter(p => p[1] >= 200).length
+      if (malos) responder(ctx, malos + ' con ping alto (200 ms o más): es su conexión o la ruta de playit, no el servidor si el TPS está en 20.')
+    })))
+    .then(Commands.literal('lag').executes(ctx => ok(ctx, s => {
+      var c = carga(s)
+      responder(ctx, 'TPS ' + c.tps.toFixed(1) + (c.tps >= 19 ? ' (perfecto)' : c.tps >= 15 ? ' (aceptable)' : ' (LAG en el servidor)') +
+        ' | zombis cargados: ' + c.zombis + ' (máx. para hordas ' + MAX_ZOMBIS + ')' +
+        ' | objetos en el suelo: ' + cmd(s, 'execute in minecraft:overworld if entity @e[type=minecraft:item]') +
+        ' | entidades totales: ' + cmd(s, 'execute in minecraft:overworld if entity @e') +
+        ' | limpieza automática: ' + leer(s, 'copixts_limpieza', 'si'))
+      if (c.tps < 15) responder(ctx, 'Para bajar el lag: /evento limpiar_suelo, /evento limpiar_zombis todos o /evento oleadas pausar.')
+    })))
+    .then(Commands.literal('limpiar_suelo').executes(ctx => ok(ctx, s => { responder(ctx, 'Objetos borrados: ' + limpiarSuelo(s, false)) }))
+      .then(Commands.literal('aviso').executes(ctx => ok(ctx, s => { limpiarSuelo(s, true); responder(ctx, 'Avisado: se limpia en 30 segundos.') })))
+      .then(Commands.literal('auto')
+        .then(Commands.literal('on').executes(ctx => ok(ctx, s => { guardar(s, 'copixts_limpieza', 'si'); responder(ctx, 'Limpieza automática: si hay más de ' + ITEMS_LIMPIEZA + ' objetos tirados, se borran (con 30 s de aviso).') })))
+        .then(Commands.literal('off').executes(ctx => ok(ctx, s => { guardar(s, 'copixts_limpieza', 'no'); responder(ctx, 'Limpieza automática apagada.') })))))
+    .then(Commands.literal('jugadores').executes(ctx => ok(ctx, s => {
+      var l = s.getPlayerList().getPlayers()
+      if (l.size() == 0) { responder(ctx, 'Nadie conectado.'); return }
+      for (var i = 0; i < l.size(); i++) infoJugador(ctx, s, l.get(i))
+    })))
+    .then(Commands.literal('zombis').then(Commands.argument('cantidad', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+      var n = quien(ctx); if (!n) { responder(ctx, 'Úsalo como jugador.'); return }
+      var k = Math.max(1, Math.min(30, Arguments.INTEGER.getResult(ctx, 'cantidad')))
+      var hechos = 0
+      for (var i = 0; i < k; i++) hechos += invocarZombi(s, n, i, k)
+      responder(ctx, hechos + ' zombis de mods invocados alrededor de ti (a 10-16 bloques).')
+    }))))
+    .then(Commands.literal('suministros').then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
+      var j = String(Arguments.WORD.getResult(ctx, 'jugador')), d = Math.max(1, num(s, 'copixts_dia_entregado', 1))
+      var r = cmd(s, 'loot give ' + j + ' loot copixts:suministros/dia' + d)
+      responder(ctx, r > 0 ? 'Suministros del día ' + d + ' entregados otra vez a ' + j + '.' : j + ' no está conectado.')
+    }))
+      .then(Commands.argument('dia', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+        var j = String(Arguments.WORD.getResult(ctx, 'jugador')), d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'dia')))
+        var r = cmd(s, 'loot give ' + j + ' loot copixts:suministros/dia' + d)
+        responder(ctx, r > 0 ? 'Suministros del día ' + d + ' entregados a ' + j + '.' : j + ' no está conectado.')
+      })))))
+    .then(Commands.literal('mandar_lobby').then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
+      var j = String(Arguments.WORD.getResult(ctx, 'jugador'))
+      if (cmd(s, 'execute if entity @a[name=' + j + ']') <= 0) { responder(ctx, j + ' no está conectado.'); return }
+      aLobby(s, j); responder(ctx, j + ' enviado a la sala de espera.')
+    }))))
+    .then(Commands.literal('mandar_mundo').then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
+      var j = String(Arguments.WORD.getResult(ctx, 'jugador'))
+      if (cmd(s, 'execute if entity @a[name=' + j + ']') <= 0) { responder(ctx, j + ' no está conectado.'); return }
+      salidaAlMundo(s, j); responder(ctx, j + ' enviado al mundo del evento (cerca del punto de salida).')
+    }))))
     .then(Commands.literal('dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
       for (var i = num(s, 'copixts_dia_entregado', 0) + 1; i <= d; i++) entregarDia(s, i)
@@ -781,6 +901,14 @@ function ayuda(ctx) {
     '/evento hora dia|mediodia|noche|medianoche | /evento clima despejado|lluvia|tormenta',
     '/evento anuncio <texto>  - título grande para todos',
     '/evento hud on|off | hud <jugador>  - ping y TPS arriba a la derecha',
+    '--- LAG Y PING ---',
+    '/evento ping  - ping de cada jugador | /evento lag  - TPS, zombis, objetos tirados',
+    '/evento limpiar_suelo [aviso] | limpiar_suelo auto on|off  - borra objetos tirados',
+    '--- ÚTILES ---',
+    '/evento jugadores  - dónde está cada uno, modo, staff y ping',
+    '/evento zombis <cantidad>  - invoca zombis de mods alrededor (pruebas, máx. 30)',
+    '/evento suministros <jugador> [dia]  - vuelve a dar los suministros',
+    '/evento mandar_lobby <jugador> | mandar_mundo <jugador>',
     '/evento reconstruir_lobby | logo  - vuelve a poner la sala / el logo del panel',
     'Imágenes en paredes: PONER-IMAGEN.bat y luego /function copixts:imagen/<nombre>'
   ].forEach(l => responder(ctx, l))
