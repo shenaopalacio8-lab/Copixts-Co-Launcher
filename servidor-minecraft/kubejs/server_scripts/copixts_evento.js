@@ -29,7 +29,10 @@ var LUNA_HORDA_TICKS = 2400              // duración de cada horda de luna de s
 var HUD_TICKS = 40                       // cada cuánto se actualiza el ping/TPS de la esquina (2 s)
 var MAX_ZOMBIS = 260                     // con más zombis cargados que esto (o TPS < 15) no se mandan hordas nuevas
 var TPS_MINIMO = 15
-var ITEMS_LIMPIEZA = 800                 // si hay más objetos tirados en el suelo, se limpian solos (con aviso)
+var DIA_ZOMBIS_CADA = 600                // de día, cada 30 s se revisa si hay que traer zombis de los mods cerca de cada jugador
+var DIA_ZOMBIS_MAX = [4, 6, 8]           // zombis de mods que como mínimo rondan a cada jugador de día (día 1, 2, 3 del evento)
+var ITEMS_LIMPIEZA = 800
+var BORDE_TAMANO = 3000                  // borde del mundo (bloques de lado, centrado en 0 0): la zona ya generada con Chunky                 // si hay más objetos tirados en el suelo, se limpian solos (con aviso)
 
 var pendientes = {}   // jugadores sin sitio válido para la horda: nombre -> {ms, intentos}
 var hudError = false
@@ -201,6 +204,7 @@ function iniciar(server) {
     cmd(server, 'tag @a remove copixts_salida')
     cmd(server, 'effect give @a[gamemode=survival] minecraft:blindness 4 0 true')
     cmd(server, 'effect give @a[gamemode=survival] minecraft:nausea 8 0 true')
+    if (leer(server, 'copixts_borde', '') == '') ponerBorde(server, BORDE_TAMANO)
     titulo(server, '@a', 'BIOHAZARD', 'Sobrevive 3 días. La primera horda llega en ' + MINUTOS_OLEADA + ' minutos', 'dark_red')
     cmd(server, 'execute as @a at @s run playsound minecraft:event.raid.horn master @s ~ ~ ~ 1 0.8')
     entregarDia(server, 1)
@@ -438,7 +442,8 @@ function relojLuna(server, est) {
 
 // ---------------- avión estrellado (estructura copixts:avion, 70x22x44) ----------------
 // Se coloca centrado donde estás, con el suelo de la estructura a la altura del suelo que pisas.
-var ROTACIONES = { '0': ['none', -35, -22], '90': ['clockwise_90', 22, -35], '180': ['180', 35, 22], '270': ['counterclockwise_90', -22, 35] }
+// estructura 112 x 30 x 64 (avión v2 con interior); el suelo de la estructura está a 3 bloques de su base
+var ROTACIONES = { '0': ['none', -56, -32], '90': ['clockwise_90', 32, -56], '180': ['180', 56, 32], '270': ['counterclockwise_90', -32, 56] }
 function posicionDe(server, n) {
   cmd(server, 'scoreboard objectives add copixts_pos dummy')
   cmd(server, 'execute store result score #x copixts_pos run data get entity ' + n + ' Pos[0]')
@@ -447,14 +452,18 @@ function posicionDe(server, n) {
   var sb = server.getScoreboard(), obj = sb.getObjective('copixts_pos')
   return [sb.getOrCreatePlayerScore('#x', obj).getScore(), sb.getOrCreatePlayerScore('#y', obj).getScore(), sb.getOrCreatePlayerScore('#z', obj).getScore()]
 }
-function despejarVegetacion(server, n) {
+function despejarVegetacion(server, n, girado) {
   // quita árboles, hojas y plantas donde va a quedar el avión (no toca la tierra ni las construcciones)
+  // zona: 116 x 26 x 68 bloques (girada si el avión va a 90/270), en trozos porque fill admite 32768 bloques
   var filtros = ['#minecraft:leaves', '#minecraft:logs', 'minecraft:grass', 'minecraft:tall_grass', '#minecraft:flowers', 'minecraft:fern', 'minecraft:large_fern', 'minecraft:snow']
-  for (var i = 0; i < filtros.length; i++) {
-    despejarCuarto(server, n, '~-38 ~ ~-25 ~-1 ~20 ~', filtros[i])
-    despejarCuarto(server, n, '~-38 ~ ~1 ~-1 ~20 ~25', filtros[i])
-    despejarCuarto(server, n, '~ ~ ~-25 ~38 ~20 ~', filtros[i])
-    despejarCuarto(server, n, '~ ~ ~1 ~38 ~20 ~25', filtros[i])
+  var largo = 58, ancho = 34, i, a, b
+  for (i = 0; i < filtros.length; i++) {
+    for (a = -largo; a < largo; a += 29) {
+      for (b = -ancho; b < ancho; b += 34) {
+        var x1 = girado ? b : a, x2 = girado ? b + 33 : a + 28, z1 = girado ? a : b, z2 = girado ? a + 28 : b + 33
+        despejarCuarto(server, n, '~' + x1 + ' ~ ~' + z1 + ' ~' + x2 + ' ~25 ~' + z2, filtros[i])
+      }
+    }
   }
 }
 function despejarCuarto(server, n, zona, filtro) {
@@ -466,8 +475,8 @@ function ponerAvion(ctx, server, rot) {
   var r = ROTACIONES[String(rot)]
   if (!r) { responder(ctx, 'Rotación no válida: usa 0, 90, 180 o 270.'); return }
   if (!enMundo(server, n)) { responder(ctx, 'Ponte en el mundo del evento (no en la sala de espera) donde quieras el avión.'); return }
-  despejarVegetacion(server, n)
-  var ok = cmd(server, 'execute as ' + n + ' at @s run place template copixts:avion ~' + r[1] + ' ~-3 ~' + r[2] + ' ' + r[0])
+  despejarVegetacion(server, n, rot == 90 || rot == 270)
+  var ok = cmd(server, 'execute as ' + n + ' at @s run place template copixts:avion ~' + r[1] + ' ~-4 ~' + r[2] + ' ' + r[0])
   if (ok <= 0) { responder(ctx, 'No se pudo colocar el avión (¿está el datapack copixts-evento con avion.nbt? Reinicia el servidor con 2-INICIAR-SERVIDOR).'); return }
   var p = posicionDe(server, n)
   guardar(server, 'copixts_avion', p[0] + ' ' + p[1] + ' ' + p[2])
@@ -508,6 +517,85 @@ function congelar(server, on) {
   guardar(server, 'copixts_congelado', on ? 'si' : 'no')
 }
 
+// ---------------- zombis de los mods de día, en la superficie ----------------
+// Los zombis de los mods solo aparecen solos a oscuras. Durante el evento, de día, el script trae
+// algunos cerca de cada jugador (a 24-40 bloques, sobre el terreno, nunca en el agua), sin pasar
+// del mínimo por jugador ni del límite global de lag. No se queman con el sol (copixts_zombis.js).
+var ZOMBIS_DIA = [
+  ['spore:inf_human', 30, 1], ['spore:inf_villager', 14, 1], ['spore:inf_husk', 10, 1], ['spore:inf_hazmat', 6, 1],
+  ['undead_revamp2:thelurker', 12, 1], ['undead_revamp2:therabidus', 10, 1], ['undead_revamp2:theswarmer', 10, 1],
+  ['cannibal:cannibal', 6, 1], ['spore:leaper', 5, 2], ['spore:slasher', 4, 2], ['undead_revamp2:thespitter', 5, 2],
+  ['undead_revamp2:thehunter', 4, 2], ['undead_revamp2:thebidy', 3, 2], ['spore:knight', 3, 3], ['spore:brute', 2, 3],
+  ['undead_revamp2:theheavy', 2, 3], ['cannibal:cannibal_butcher', 2, 3], ['mutantmonsters:mutant_zombie', 1, 3]
+]
+function elegirZombiDia(dia) {
+  var total = 0, i
+  for (i = 0; i < ZOMBIS_DIA.length; i++) if (ZOMBIS_DIA[i][2] <= dia) total += ZOMBIS_DIA[i][1]
+  var r = Math.random() * total
+  for (i = 0; i < ZOMBIS_DIA.length; i++) {
+    if (ZOMBIS_DIA[i][2] > dia) continue
+    r -= ZOMBIS_DIA[i][1]
+    if (r <= 0) return ZOMBIS_DIA[i][0]
+  }
+  return 'spore:inf_human'
+}
+function traerZombiDia(server, n, id) {
+  var a = Math.random() * 6.283185307179586, d = 24 + Math.random() * 16
+  var dx = Math.round(Math.cos(a) * d), dz = Math.round(Math.sin(a) * d)
+  return cmd(server, 'execute as ' + n + ' at @s positioned ~' + dx + ' ~ ~' + dz + ' positioned over motion_blocking_no_leaves' +
+    ' unless block ~ ~-1 ~ minecraft:water unless block ~ ~-1 ~ minecraft:lava unless block ~ ~-1 ~ #minecraft:leaves' +
+    ' run summon ' + id + ' ~ ~ ~ {Tags:["copixts_dia"]}')
+}
+function zombisDeDia(server, est) {
+  if (est != 'iniciado' || lunaActiva(server)) return
+  var h = horaMC(server)
+  if (h >= 12300) return                                     // de noche ya salen solos
+  var c = carga(server)
+  if (c.tps < TPS_MINIMO || c.zombis >= MAX_ZOMBIS) return
+  var dia = diaActual(server), max = DIA_ZOMBIS_MAX[dia - 1], traidos = 0
+  jugadores(server).forEach(n => {
+    if (!elegible(server, n)) return
+    var cerca = cmd(server, 'execute as ' + n + ' at @s if entity @e[type=#copixts:zombis,distance=..48]')
+    var faltan = Math.min(2, max - cerca)
+    for (var i = 0; i < faltan; i++) if (traerZombiDia(server, n, elegirZombiDia(dia)) > 0) traidos++
+  })
+  if (traidos) console.info('[Copixts] Zombis de día traídos: ' + traidos)
+}
+
+// ---------------- borde del mundo y cierre de la sesión ----------------
+// El mundo está pregenerado (Chunky) unos 1500 bloques alrededor de 0 0. Generar terreno nuevo es lo que
+// más lag da con muchos jugadores, así que el borde no deja salir de esa zona.
+function ponerBorde(server, tam) {
+  cmd(server, 'execute in minecraft:overworld run worldborder center 0 0')
+  cmd(server, 'execute in minecraft:overworld run worldborder set ' + tam)
+  cmd(server, 'execute in minecraft:overworld run worldborder warning distance 30')
+  guardar(server, 'copixts_borde', tam)
+}
+var cierreId = 0
+function avisoCierre(server, id, seg) {
+  if (id != cierreId) return
+  var m = seg >= 60 ? Math.round(seg / 60) + (seg >= 120 ? ' minutos' : ' minuto') : seg + ' segundos'
+  titulo(server, '@a', 'El servidor se cierra en ' + m, 'Busca un lugar seguro. Todo se guarda.', 'gold')
+  msg(server, '@a', 'La sesión de hoy termina en ' + m + '. Tu inventario y el mundo se guardan; mañana sigues donde quedaste.', 'gold')
+}
+function cerrarSesion(server, minutos) {
+  cierreId++
+  var id = cierreId, total = Math.max(1, minutos) * 60
+  var avisos = [600, 300, 120, 60, 30, 10]
+  avisoCierre(server, id, total)
+  for (var i = 0; i < avisos.length; i++) if (avisos[i] < total) programarAviso(server, id, total - avisos[i], avisos[i])
+  server.scheduleInTicks(total * 20, () => {
+    if (id != cierreId) return
+    console.info('[Copixts] Cierre de la sesión: guardando y apagando.')
+    cmd(server, 'save-all flush')
+    cmd(server, 'kick @a La sesión de hoy del evento terminó. ¡Mañana seguimos! (Copixts Co.)')
+    server.scheduleInTicks(60, () => { if (id == cierreId) cmd(server, 'stop') })
+  })
+}
+function programarAviso(server, id, enSeg, quedan) {
+  server.scheduleInTicks(enSeg * 20, () => avisoCierre(server, id, quedan))
+}
+
 // ---------------- utilidades de comandos ----------------
 var ZOMBIS_INVOCABLES = ['spore:inf_human', 'spore:inf_villager', 'spore:inf_husk', 'spore:inf_hazmat', 'undead_revamp2:thelurker',
   'undead_revamp2:therabidus', 'undead_revamp2:theswarmer', 'undead_revamp2:thespitter', 'undead_revamp2:thehunter', 'cannibal:cannibal', 'minecraft:zombie']
@@ -537,6 +625,7 @@ ServerEvents.tick(event => {
   var est = estado(server)
   if (t % HUD_TICKS == 0) pintarHud(server)
   if (t % 1200 == 0) revisarSuelo(server)
+  if (t % DIA_ZOMBIS_CADA == 0) zombisDeDia(server, est)
   relojLuna(server, est)
 
   if (t % 100 == 0) {
@@ -595,6 +684,12 @@ ServerEvents.tick(event => {
 ServerEvents.loaded(event => {
   var server = event.server
   if (leer(server, 'copixts_lobby', '') != LOBBY_VERSION) construirLobby(server, 1)
+  // si el servidor estuvo apagado (entre sesiones del evento), la próxima horda no cae nada más abrir:
+  // se da el tiempo completo de nuevo
+  if (estado(server) == 'iniciado' && num(server, 'copixts_oleada_ms', 0) < Date.now() + 10 * 60000) {
+    guardar(server, 'copixts_oleada_ms', Date.now() + num(server, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000)
+    guardar(server, 'copixts_avisado', '')
+  }
   console.info('[Copixts] Evento en estado: ' + estado(server))
 })
 
@@ -864,6 +959,21 @@ ServerEvents.commandRegistry(event => {
       if (cmd(s, 'execute if entity @a[name=' + j + ']') <= 0) { responder(ctx, j + ' no está conectado.'); return }
       salidaAlMundo(s, j); responder(ctx, j + ' enviado al mundo del evento (cerca del punto de salida).')
     }))))
+    .then(Commands.literal('cerrar').then(Commands.argument('minutos', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+      var m = Math.max(1, Arguments.INTEGER.getResult(ctx, 'minutos'))
+      cerrarSesion(s, m)
+      responder(ctx, 'El servidor se guarda y se apaga en ' + m + ' minuto(s), con avisos a todos. Para cancelar: /evento cerrar_cancelar')
+    }))))
+    .then(Commands.literal('cerrar_cancelar').executes(ctx => ok(ctx, s => {
+      cierreId++
+      titulo(s, '@a', 'Cierre cancelado', 'El servidor sigue abierto', 'green')
+      responder(ctx, 'Cierre cancelado.')
+    })))
+    .then(Commands.literal('borde').executes(ctx => ok(ctx, s => { ponerBorde(s, BORDE_TAMANO); responder(ctx, 'Borde del mundo: ' + BORDE_TAMANO + ' bloques de lado, centrado en 0 0 (la zona pregenerada).') }))
+      .then(Commands.argument('tamano', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+        var t = Math.max(200, Arguments.INTEGER.getResult(ctx, 'tamano')); ponerBorde(s, t)
+        responder(ctx, 'Borde del mundo: ' + t + ' bloques de lado' + (t > BORDE_TAMANO ? ' (OJO: más allá de ' + BORDE_TAMANO + ' el terreno no está generado y dará lag).' : '.'))
+      }))))
     .then(Commands.literal('dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
       for (var i = num(s, 'copixts_dia_entregado', 0) + 1; i <= d; i++) entregarDia(s, i)
@@ -904,6 +1014,9 @@ function ayuda(ctx) {
     '--- LAG Y PING ---',
     '/evento ping  - ping de cada jugador | /evento lag  - TPS, zombis, objetos tirados',
     '/evento limpiar_suelo [aviso] | limpiar_suelo auto on|off  - borra objetos tirados',
+    '--- SESIONES LARGAS ---',
+    '/evento cerrar <minutos>  - avisa a todos, guarda y apaga el servidor | /evento cerrar_cancelar',
+    '/evento borde [tamaño]  - borde del mundo (3000 = zona ya generada; se pone solo al iniciar)',
     '--- ÚTILES ---',
     '/evento jugadores  - dónde está cada uno, modo, staff y ping',
     '/evento zombis <cantidad>  - invoca zombis de mods alrededor (pruebas, máx. 30)',
