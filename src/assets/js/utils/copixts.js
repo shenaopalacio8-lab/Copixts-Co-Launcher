@@ -72,6 +72,49 @@ export function aplicarAjustesLigeros(gameDir) {
     return tocado;
 }
 
+// ---------- Paquetes de texturas del evento ----------
+// Los zombis del evento se ven con Tissou's Zombie Pack (TZP). Si el options.txt del jugador se creó
+// antes de que llegaran las opciones por defecto del modpack, el juego arrancaba SIN ningún paquete
+// y los zombis salían con la skin normal. Esto activa (una vez) los paquetes que trae el modpack en
+// config/defaultoptions/options.txt y, en cada inicio, se asegura de que TZP siga activo y arriba
+// del todo (máxima prioridad). Solo toca paquetes que de verdad existen en resourcepacks/.
+const PAQUETES_SIEMPRE = ['file/TZP_1.20.1_2.7.zip', 'file/TZP Mutant 1.20.1-1.3.zip'];
+
+function leerLista(linea) {
+    try { return JSON.parse(linea.slice(linea.indexOf(':') + 1)); } catch (e) { return null; }
+}
+
+export function asegurarPaquetes(gameDir, primeraVez) {
+    const opciones = path.join(gameDir, 'options.txt');
+    if (!fs.existsSync(opciones)) return false;          // primera vez: las pone DefaultOptions solo
+    const existe = p => !p.startsWith('file/') || fs.existsSync(path.join(gameDir, 'resourcepacks', p.slice(5)));
+    const lineas = fs.readFileSync(opciones, 'utf8').split(/\r?\n/);
+    const i = lineas.findIndex(l => l.startsWith('resourcePacks:'));
+    let actual = i >= 0 ? (leerLista(lineas[i]) || []) : [];
+    const antes = JSON.stringify(actual);
+    if (primeraVez) {
+        const def = path.join(gameDir, 'config', 'defaultoptions', 'options.txt');
+        if (fs.existsSync(def)) {
+            const l = fs.readFileSync(def, 'utf8').split(/\r?\n/).find(x => x.startsWith('resourcePacks:'));
+            const lista = l ? leerLista(l) : null;
+            if (lista) for (const p of lista) if (!actual.includes(p) && existe(p)) actual.push(p);
+        }
+    }
+    actual = actual.filter(p => !PAQUETES_SIEMPRE.includes(p));
+    for (const p of PAQUETES_SIEMPRE) if (existe(p)) actual.push(p);   // al final = más prioridad
+    if (JSON.stringify(actual) === antes) return false;
+    const linea = 'resourcePacks:' + JSON.stringify(actual);
+    if (i >= 0) lineas[i] = linea; else lineas.push(linea);
+    const j = lineas.findIndex(l => l.startsWith('incompatibleResourcePacks:'));
+    if (j >= 0) {
+        const inc = (leerLista(lineas[j]) || []).filter(p => !PAQUETES_SIEMPRE.includes(p));
+        lineas[j] = 'incompatibleResourcePacks:' + JSON.stringify(inc);
+    }
+    while (lineas.length && lineas[lineas.length - 1] === '') lineas.pop();
+    fs.writeFileSync(opciones, lineas.join('\n') + '\n', 'utf8');
+    return true;
+}
+
 // ---------- Reparar instalación ----------
 // Lo personal del jugador se conserva: opciones de video/controles, servidores, capturas,
 // mundos, mapas, paquetes de texturas/shaders propios y los ajustes del micrófono.

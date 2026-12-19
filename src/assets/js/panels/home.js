@@ -3,7 +3,7 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
-import { modoLigero, aplicarAjustesLigeros, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
+import { modoLigero, aplicarAjustesLigeros, asegurarPaquetes, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
 
 const { Launch, Microsoft } = require('minecraft-java-core')
 
@@ -553,6 +553,16 @@ class Home {
             const f = aplicarAjustesLigeros(gameDir);
             if (f) { configClient.ligero_aplicado_v1 = true; await this.db.updateData('configClient', configClient); }
         }
+
+        // Copixts Co.: paquetes de texturas del modpack (zombis de TZP) activados aunque el options.txt
+        // se haya creado sin ellos. La primera vez se activan todos los del modpack; luego solo TZP.
+        try {
+            if (asegurarPaquetes(gameDir, !configClient.paquetes_v1)) console.log('Paquetes de texturas del evento activados');
+            if (!configClient.paquetes_v1 && require('fs').existsSync(require('path').join(gameDir, 'options.txt'))) {
+                configClient.paquetes_v1 = true;
+                await this.db.updateData('configClient', configClient);
+            }
+        } catch (e) { console.warn('No se pudieron activar los paquetes de texturas', e); }
 
         // Copixts Co.: el servidor del evento siempre aparece arriba en Multijugador (si la primera
         // conexión falla, el jugador puede volver a entrar desde la lista).
