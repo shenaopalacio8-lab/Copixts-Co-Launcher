@@ -350,7 +350,7 @@ function d2sacarJefe(server, k) {
   var vida = d2vidaJefe(server, j), p = d2punto(s, t.jefes[k].pos[0], t.jefes[k].pos[1])
   var ok = cmd(server, d2ow('summon ' + j.id + ' ' + p[0] + ' ' + s.y + ' ' + p[1] + ' ' + d2nbtJefe(j, vida)))
   if (ok <= 0) { console.warn('[Copixts] Día 2: no pude invocar ' + j.id + '; pongo un zombi en su lugar'); cmd(server, d2ow('summon minecraft:zombie ' + p[0] + ' ' + s.y + ' ' + p[1] + ' ' + d2nbtJefe(j, vida))) }
-  s.jefes = (s.jefes || []).concat([k]); s.tJefe = s.tJefe || {}; s.tJefe[k] = Date.now()
+  s.jefes = (s.jefes || []).concat([k]); s.tJefe = s.tJefe || {}; s.tJefe[k] = Date.now(); s.vidaJefe = s.vidaJefe || {}; s.vidaJefe[k] = vida
   d2guardar(server, s)
   d2reforzarJefe(server, j, vida)
   server.scheduleInTicks(10, () => d2reforzarJefe(server, j, vida))      // por si el mod reescribe la vida al aparecer
@@ -396,7 +396,29 @@ function d2barras(server, s) {
     if ((s.jefes || []).indexOf(j.k) < 0 || (s.muertos || []).indexOf(j.k) >= 0) continue
     cmd(server, 'execute in minecraft:overworld as @e[tag=copixts_jefe_' + j.k + ',limit=1] at @s run bossbar set ' + barra + ' players @a[distance=..80]')
     cmd(server, 'execute in minecraft:overworld store result bossbar ' + barra + ' value run data get entity @e[tag=copixts_jefe_' + j.k + ',limit=1] Health')
+    d2revisarFuria(server, s, j)
   }
+}
+// FURIA: al bajar de la mitad de vida el jefe se enfurece (más rápido y fuerte) y llama a 4 infectados. Una vez.
+function d2revisarFuria(server, s, j) {
+  if ((s.furia || {})[j.k]) return
+  cmd(server, 'scoreboard objectives add copixts_pos dummy')
+  if (cmd(server, 'execute in minecraft:overworld store result score #hp_' + j.k + ' copixts_pos run data get entity @e[tag=copixts_jefe_' + j.k + ',limit=1] Health') <= 0) return
+  var sb = server.getScoreboard(), hp = Number(sb.getOrCreatePlayerScore('#hp_' + j.k, sb.getObjective('copixts_pos')).getScore())
+  var max = (s.vidaJefe || {})[j.k] || j.vida
+  if (hp <= 0 || hp > max * 0.5) return
+  s.furia = s.furia || {}; s.furia[j.k] = true; d2guardar(server, s)
+  var sel = '@e[tag=copixts_jefe_' + j.k + ',limit=1]'
+  cmd(server, d2ow('effect give ' + sel + ' minecraft:speed 100000 1 true'))
+  cmd(server, d2ow('effect give ' + sel + ' minecraft:strength 100000 1 true'))
+  var a = 'execute in minecraft:overworld as ' + sel + ' at @s run '
+  for (var i = 0; i < 4; i++) {
+    var dx = [4, -4, 0, 0][i], dz = [0, 0, 4, -4][i]
+    cmd(server, a + 'summon ' + d2azar(D2_GUARDIAS) + ' ~' + dx + ' ~ ~' + dz + ' {PersistenceRequired:1b,Tags:["copixts_base"]}')
+  }
+  cmd(server, a + 'playsound minecraft:entity.ravager.roar hostile @a[distance=..60] ~ ~ ~ 2 0.7')
+  cmd(server, a + 'title @a[distance=..60] actionbar ' + JSON.stringify({ text: '\u2620 ' + j.nombre + ' SE ENFURECE \u2620', color: 'dark_red', bold: true }))
+  console.info('[Copixts] Día 2: ' + j.nombre + ' enfurecido (' + hp + '/' + max + ')')
 }
 // por si un jefe desaparece sin evento de muerte (vacío, /kill raro...): 3 revisiones seguidas sin verlo con alguien cerca
 function d2revisarJefes(server, s) {
@@ -458,22 +480,38 @@ function d2asegurar(server) {
   d2guardar(server, s)
   ganadores.forEach(n => cmd(server, 'tag ' + n + ' add copixts_dia2'))
   D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
-  // se abre la jaula y aparecen las cajas: 1 juego (armas + equipo + médico) por cada 3 jugadores que lo lograron (máx. 4)
-  cmd(server, d2ow('fill ' + (x - 2) + ' ' + y + ' ' + (z - 2) + ' ' + (x + 2) + ' ' + (y + 3) + ' ' + (z + 2) + ' minecraft:air'))
+  // se abre la jaula y aparecen las cajas: 1 juego (armas + equipo + médico) por cada 3 jugadores que lo lograron (máx. 4).
+  // El helipuerto se carga a la fuerza antes: si el último jefe muere lejos (la cuarentena está a ~100 bloques)
+  // esa zona puede no estar cargada y entonces las cajas NO se ponían.
   var juegos = Math.max(1, Math.min(4, Math.ceil(ganadores.length / 3)))
-  var sitios = [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [-1, -1], [0, -1], [1, -1], [-2, 0], [2, 0], [0, 2]]
-  var tablas = ['lanzamiento_armas', 'lanzamiento_equipo', 'lanzamiento_medico']
-  for (var i = 0; i < juegos * 3; i++) {
-    var p = sitios[i], t = tablas[i % 3]
-    cmd(server, d2ow('setblock ' + (x + p[0]) + ' ' + y + ' ' + (z + p[1]) + ' minecraft:' + (t == 'lanzamiento_medico' ? 'barrel[facing=up]' : 'chest[facing=south]') +
-      '{LootTable:"copixts:dia2/' + t + '"}'))
-  }
+  s.juegos = juegos; d2guardar(server, s)
+  cmd(server, 'forceload add ' + (x - 3) + ' ' + (z - 3) + ' ' + (x + 3) + ' ' + (z + 3))
+  server.scheduleInTicks(40, () => d2ponerCajas(server, 1))
   for (var f = 0; f < 5; f++) d2fuegoEn(server, f * 12, x + (f % 3) - 1, y + 1, z + ((f + 1) % 3) - 1)
   d2estatica(server, '@a')
   d2radio(server, '@a', 'Se ha confirmado actividad en la instalación. Los suministros han sido localizados. Buena suerte, supervivientes.')
   titulo(server, '@a', 'SUMINISTROS ASEGURADOS', ganadores.length ? 'Lo lograron: ' + ganadores.join(', ') : 'El contenedor está abierto', 'gold')
-  msg(server, '@a', 'El contenedor del helipuerto está abierto: ' + juegos + ' juego(s) de cajas (armas, equipo y médico). Repártanlo bien.', 'yellow')
+  msg(server, '@a', 'El contenedor del helipuerto está abierto: ' + juegos + ' juego(s) de cajas (armas, equipo y médico) en el helipuerto central. Repártanlo bien.', 'yellow')
   console.info('[Copixts] Día 2: suministros asegurados por ' + (ganadores.join(', ') || 'nadie (forzado)') + ', ' + juegos + ' juego(s) de cajas')
+}
+function d2ponerCajas(server, intento) {
+  var s = d2(server), x = s.x, y = s.y, z = s.z, juegos = s.juegos || 1
+  cmd(server, d2ow('fill ' + (x - 2) + ' ' + y + ' ' + (z - 2) + ' ' + (x + 2) + ' ' + (y + 3) + ' ' + (z + 2) + ' minecraft:air'))
+  var sitios = [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [-1, -1], [0, -1], [1, -1], [-2, 0], [2, 0], [0, 2]]
+  var tablas = ['lanzamiento_armas', 'lanzamiento_equipo', 'lanzamiento_medico'], puestas = 0
+  for (var i = 0; i < juegos * 3; i++) {
+    var p = sitios[i], t = tablas[i % 3]
+    puestas += cmd(server, d2ow('setblock ' + (x + p[0]) + ' ' + y + ' ' + (z + p[1]) + ' minecraft:' + (t == 'lanzamiento_medico' ? 'barrel[facing=up]' : 'chest[facing=south]') +
+      '{LootTable:"copixts:dia2/' + t + '"}')) > 0 ? 1 : 0
+  }
+  if (puestas < juegos * 3 && intento < 6) {                     // aún sin cargar: reintentar
+    console.warn('[Copixts] Día 2: cajas puestas ' + puestas + '/' + juegos * 3 + ', reintento ' + intento)
+    server.scheduleInTicks(60, () => d2ponerCajas(server, intento + 1)); return
+  }
+  cmd(server, d2ow('setblock ' + x + ' ' + (y + 1) + ' ' + (z + 2) + ' minecraft:lantern'))
+  console.info('[Copixts] Día 2: ' + puestas + ' cajas de suministros puestas en el helipuerto (' + x + ' ' + y + ' ' + z + ')')
+  if (puestas < juegos * 3) msg(server, '@a[tag=copixts_staff]', 'OJO: solo se pusieron ' + puestas + ' cajas en el helipuerto. Usa /evento dia2 cajas para volver a ponerlas.', 'red')
+  server.scheduleInTicks(200, () => cmd(server, 'forceload remove ' + (x - 3) + ' ' + (z - 3) + ' ' + (x + 3) + ' ' + (z + 3)))
 }
 function d2fuegoEn(server, ticks, x, y, z) {
   server.scheduleInTicks(Math.max(1, ticks), () => cmd(server, d2ow('summon minecraft:firework_rocket ' + x + ' ' + y + ' ' + z +
@@ -497,7 +535,7 @@ function d2alertaLuna(server) {
 function d2empezarLuna(server, minutos) {
   var s = d2(server)
   minutos = minutos || s.lunaMin || D2_LUNA_MIN
-  s.fase = 'luna'; s.lunaEmpezada = true; s.tLunaFin = Date.now() + minutos * 60000; s.lunaMin = minutos
+  s.lunaFinal = true; s.lunaEmpezada = true; s.tLunaFin = Date.now() + minutos * 60000; s.lunaMin = minutos   // la base sigue funcionando durante la luna
   d2guardar(server, s)
   // de noche y sin que avance el tiempo mientras dure (nadie puede dormir ni esperar a que amanezca)
   cmd(server, 'time set 13000')
@@ -509,7 +547,7 @@ function d2empezarLuna(server, minutos) {
 }
 function d2acabarLuna(server) {
   var s = d2(server)
-  s.fase = 'fin'; s.tFin = Date.now(); d2guardar(server, s)
+  s.lunaFinal = false; s.lunaHecha = true; s.tFin = Date.now(); d2guardar(server, s)
   cmd(server, 'gamerule doDaylightCycle true')
   cmd(server, 'weather clear')
   cmd(server, 'enhancedcelestials setLunarEvent enhancedcelestials:default')
@@ -527,8 +565,13 @@ function d2acabarLuna(server) {
 
 // ---------------- reloj (cada 2 s) ----------------
 function d2reloj(server) {
-  var s = d2(server), f = s.fase || 'off', ahora = Date.now()
-  if (f == 'off' || f == 'fin') return
+  var s = d2(server), ahora = Date.now()
+  if (s.fase == 'luna' || s.fase == 'fin') {          // estados guardados por la versión anterior
+    if (s.fase == 'luna') s.lunaFinal = true
+    s.fase = s.asegurado ? 'asegurado' : s.llegada ? 'llegada' : s.tSenal ? 'senal' : 'off'; d2guardar(server, s)
+  }
+  var f = s.fase || 'off'
+  if (f == 'off' && !s.lunaFinal) return
   if (f == 'programado') { if (s.tSenalProg && ahora >= s.tSenalProg) d2senal(server) }
   else if (f == 'senal' || f == 'llegada') {
     if (!s.m1 && ahora - s.tSenal > 120000) {
@@ -555,9 +598,9 @@ function d2reloj(server) {
   s = d2(server)
   if (s.tLuna && !s.lunaEmpezada && ahora >= s.tLuna) d2empezarLuna(server, s.lunaMin)
   s = d2(server)
-  if (s.fase == 'luna') {
+  if (s.lunaFinal) {
     if (ahora >= s.tLunaFin) { d2acabarLuna(server); return }
-    if (!lunaActiva(server)) lunaSangre(server)                          // por si se reinició el servidor
+    if (!lunaActiva(server)) { d2acabarLuna(server); return }            // la terminó el staff con /evento luna fin
     if (num(server, 'copixts_luna_horda_ms', 0) > ahora + 60000) guardar(server, 'copixts_luna_horda_ms', ahora + 60000)   // hordas cada minuto
     var h = horaMC(server)
     if (h > 17000 || h < 12900) cmd(server, 'time set 13000')
@@ -593,7 +636,7 @@ function d2resumen(server) {
     'Día 2 - fase: ' + (s.fase || 'off') + ' | base: ' + (s.base ? d2tipo(s).nombre + ' en ' + d2coords(s) + ' (rot ' + s.rot + ')' + (d2tipo(s).piezas && (s.colocando || 0) < d2tipo(s).n * d2tipo(s).n ? ' - piezas ' + (s.colocando || 0) + '/' + d2tipo(s).n * d2tipo(s).n : '') : 'NO colocada'),
     'Señal: ' + (s.fase == 'programado' ? 'en ' + d2hora(s.tSenalProg) : s.tSenal ? 'enviada' : 'no') + ' | zonas con horda: ' + (s.zonas || []).length + '/' + Object.keys(d2tipo(s).zonas).length + ' | jefes despiertos: ' + (s.jefes || []).length +
     ' | llegada: ' + (s.llegada ? 'sí' : 'no') + ' | jefes caídos: ' + (s.muertos || []).length + '/' + D2_JEFES.length + ' | asegurado: ' + (s.asegurado ? 'sí (' + (s.ganadores || []).join(', ') + ')' : 'no'),
-    'Luna final: ' + (s.tLuna ? (s.lunaEmpezada ? (s.fase == 'luna' ? 'AHORA (acaba en ' + d2hora(s.tLunaFin) + ')' : 'terminada') : 'en ' + d2hora(s.tLuna) + ', dura ' + (s.lunaMin || D2_LUNA_MIN) + ' min') : 'no programada')
+    'Luna final: ' + (s.tLuna ? (s.lunaEmpezada ? (s.lunaFinal ? 'AHORA (acaba en ' + d2hora(s.tLunaFin) + ')' : 'terminada') : 'en ' + d2hora(s.tLuna) + ', dura ' + (s.lunaMin || D2_LUNA_MIN) + ' min') : 'no programada')
   ]
 }
 
@@ -692,18 +735,25 @@ ServerEvents.commandRegistry(event => {
         D2_JEFES.forEach(j => d2sacarJefe(s, j.k))
         responder(ctx, 'Lanzamiento y los 3 jefes forzados ahora (solo aparecen los que están en zonas cargadas: ve cerca).')
       })))
+      .then(Commands.literal('cajas').executes(ctx => ok2(ctx, s => {
+        var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }
+        if (!st.juegos) { st.juegos = Math.max(1, Math.min(4, Math.ceil(d2vivos(s).length / 3))); d2guardar(s, st) }
+        cmd(s, 'forceload add ' + (st.x - 3) + ' ' + (st.z - 3) + ' ' + (st.x + 3) + ' ' + (st.z + 3))
+        s.scheduleInTicks(40, () => d2ponerCajas(s, 1))
+        responder(ctx, 'Volviendo a poner las cajas de suministros en el helipuerto (' + st.juegos + ' juego(s)).')
+      })))
       .then(Commands.literal('asegurar').executes(ctx => ok2(ctx, s => { d2asegurar(s); responder(ctx, 'Suministros abiertos a la fuerza.') })))
       .then(Commands.literal('luna_final').executes(ctx => ok2(ctx, s => lunaYa(ctx, s, 0)))
         .then(INT('minutos').executes(ctx => ok2(ctx, s => lunaYa(ctx, s, Math.max(1, Arguments.INTEGER.getResult(ctx, 'minutos')))))))
-      .then(Commands.literal('luna_fin').executes(ctx => ok2(ctx, s => { if (d2fase(s) == 'luna') d2acabarLuna(s); else responder(ctx, 'La luna final no está activa.') })))
+      .then(Commands.literal('luna_fin').executes(ctx => ok2(ctx, s => { if (d2(s).lunaFinal) d2acabarLuna(s); else responder(ctx, 'La luna final no está activa.') })))
       .then(Commands.literal('limpiar').executes(ctx => ok2(ctx, s => {
         var n = cmd(s, d2ow('kill @e[tag=copixts_base]'))
         D2_JEFES.forEach(j => cmd(s, 'bossbar remove copixts:d2_' + j.k))
         responder(ctx, 'Borrados ' + n + ' zombis/jefes de la base (los que están en zonas cargadas; los demás se borran si repites el comando cerca de ellos).')
       })))
       .then(Commands.literal('cancelar').executes(ctx => ok2(ctx, s => {
-        var st = d2(s), lunaIba = st.fase == 'luna'
-        st.fase = 'off'; st.tSenalProg = 0; st.tLuna = 0; st.lunaAvisada = false; st.lunaEmpezada = false
+        var st = d2(s), lunaIba = !!st.lunaFinal
+        st.fase = 'off'; st.tSenalProg = 0; st.tLuna = 0; st.lunaAvisada = false; st.lunaEmpezada = false; st.lunaFinal = false
         d2guardar(s, st)
         D2_JEFES.forEach(j => cmd(s, 'bossbar remove copixts:d2_' + j.k))
         if (lunaIba) { cmd(s, 'gamerule doDaylightCycle true'); finLuna(s, true) }
@@ -745,7 +795,7 @@ function d2empezarPrueba(server, n, minLuna, durLuna) {
     cmd(server, d2ow('fill ' + (s2.x - 2) + ' ' + s2.y + ' ' + (s2.z - 2) + ' ' + (s2.x + 2) + ' ' + (s2.y + 3) + ' ' + (s2.z + 2) + ' minecraft:air'))
     cmd(server, 'forceload remove ' + s2.x + ' ' + s2.z)
   })
-  if (lunaActiva(server) || s.fase == 'luna') { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
+  if (lunaActiva(server) || s.lunaFinal) { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
   // el evento tiene que estar EN MARCHA: si sigue en "espera" (sala), el reloj del evento manda a la sala a
   // todo el que no sea staff. Se pone en marcha como día 2 SIN mover a nadie (no es /evento iniciar: sin
   // cuenta atrás, sin teletransportes, sin repartir los suministros de los días 1 y 2).

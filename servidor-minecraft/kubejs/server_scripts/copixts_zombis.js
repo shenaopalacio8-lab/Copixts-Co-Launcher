@@ -37,6 +37,7 @@ function zSinSol(e) {
 EntityEvents.spawned(event => {
   var e = event.entity
   try {
+    if (!e.isLiving()) return             // proyectiles de los mods (p. ej. spore:thrown_block) no son zombis
     var id = String(e.getEncodeId())
     var normal = ZOMBIS_NORMALES_IDS[id] == true
     if (!normal && !zEsMod(id)) return

@@ -27,7 +27,8 @@ LO QUE PASA EN EL JUEGO (solo, sin que hagas nada)
   4. Al entrar en la base: mensaje 3 y aviso de dónde están los 3 jefes.
   5. Al llegar al helipuerto cae el lanzamiento (contenedor en una jaula) y despierta el Mutante Alfa.
      En la armería despierta el Bruto y en el laboratorio de la cuarentena el Caballero Infectado.
-  6. Al morir los 3 jefes: mensaje 4, fuegos artificiales y se abren las cajas de suministros.
+  6. Al morir los 3 jefes (aunque sea durante la luna): mensaje 4, fuegos artificiales y se abren
+     las cajas de suministros en el helipuerto central. A mitad de vida cada jefe se enfurece.
   7. 45 min antes del final: ALERTA MUNDIAL y 1 minuto después LUNA DE SANGRE obligatoria (25 min).
   8. Amanece y sale "FIN DEL DÍA 2" con los nombres de quienes aseguraron los suministros.
 
@@ -58,6 +59,22 @@ DETALLE COMPLETO (del documento del servidor)
       también el staff. Antes el staff no activaba nada (ni zonas ni jefes) aunque estuviera en
       supervivencia: por eso al ir a probar no salían ni los jefes ni los zombis. Para mirar la base
       sin despertar nada: ponerte en espectador o creativo (/evento dia2 ir ya te pone en espectador).
+    ARREGLOS DEL 19/12 A LAS 15:10 (prueba de Copixts_By):
+      - LA RECOMPENSA NO SALÍA: en la prueba el Caballero (3er jefe) no llegó a aparecer porque, al
+        empezar la luna de sangre final, el día 2 cambiaba de fase y dejaba de vigilar la base: ya no
+        despertaba jefes ni abría las cajas. Ahora la luna NO para la base: zonas, jefes y recompensa
+        siguen funcionando durante la luna.
+      - Además, las cajas se ponen en el helipuerto central; si el último jefe moría lejos (la
+        cuarentena está a ~100 bloques) esa zona podía no estar cargada y las cajas no se ponían.
+        Ahora el helipuerto se carga a la fuerza antes de poner las cajas, se comprueba que se pusieron
+        todas y se reintenta hasta 6 veces. Si aun así faltara alguna, el staff ve un aviso y puede
+        usar  /evento dia2 cajas  para volver a ponerlas.
+      - Si el staff termina la luna con /evento luna fin, ahora también termina la luna final del
+        día 2 (antes volvía a empezar sola).
+      - DIFICULTAD (sin lag): cuando un jefe baja de la mitad de vida SE ENFURECE una vez: más rápido
+        y más fuerte (velocidad II y fuerza II) y llama a 4 infectados a su lado. Aviso en pantalla.
+      - Arreglado un aviso del registro: los proyectiles de Spore (thrown_block) ya no se tratan como
+        zombis.
     QUÉ PASA:
       1. SEÑAL: a la hora programada todos oyen una alarma de emergencia y reciben por la "radio"
          (chat) la transmisión con las coordenadas del COMPLEJO MILITAR ABANDONADO, más un título con
@@ -77,6 +94,7 @@ DETALLE COMPLETO (del documento del servidor)
          (la ven los que están a menos de 80 bloques del jefe). Al acercarse al helipuerto pasa un
          avión de carga y cae el LANZAMIENTO: contenedor sellado dentro de una jaula de rejas.
          Mientras quede algún jefe vivo, cada 45 s llegan refuerzos alrededor de un jugador de la base.
+         A mitad de vida cada jefe SE ENFURECE (más rápido y fuerte) y llama a 4 infectados.
       4. SUMINISTROS ASEGURADOS: al caer los 3 jefes, mensaje 4, fuegos artificiales y se abre la jaula
          con cajas físicas (nadie las recibe solo): 1 juego (armas + equipo + médico) por cada 3
          jugadores que estaban dentro de la base (máx. 4). Esos jugadores reciben la etiqueta
@@ -129,6 +147,7 @@ DETALLE COMPLETO (del documento del servidor)
       jefes           da por hecha la llegada: los jefes salen cuando alguien se acerque a su zona
       jefes_ya        lanzamiento y los 3 jefes AHORA (solo salen en zonas cargadas: ve cerca)
       asegurar        abre los suministros a la fuerza
+      cajas           vuelve a poner las cajas de la recompensa en el helipuerto (si faltara alguna)
       luna_final [min]  alerta ya y luna final en 1 minuto     luna_fin  la termina
       limpiar         borra los zombis y jefes de la base que estén cargados (repite cerca de cada zona)
       cancelar        para todo lo programado (si la luna final iba, la termina)
