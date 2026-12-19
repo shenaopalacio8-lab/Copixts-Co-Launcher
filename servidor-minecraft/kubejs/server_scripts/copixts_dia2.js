@@ -743,6 +743,16 @@ function d2empezarPrueba(server, n, minLuna, durLuna) {
     cmd(server, 'forceload remove ' + s2.x + ' ' + s2.z)
   })
   if (lunaActiva(server) || s.fase == 'luna') { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
+  // el evento tiene que estar EN MARCHA: si sigue en "espera" (sala), el reloj del evento manda a la sala a
+  // todo el que no sea staff. Se pone en marcha como día 2 SIN mover a nadie (no es /evento iniciar: sin
+  // cuenta atrás, sin teletransportes, sin repartir los suministros de los días 1 y 2).
+  if (estado(server) != 'iniciado') {
+    guardar(server, 'copixts_estado', 'iniciado')
+    guardar(server, 'copixts_inicio_ms', Date.now() - DIA_MS - 60000)
+    if (num(server, 'copixts_dia_entregado', 0) < 2) guardar(server, 'copixts_dia_entregado', 2)
+    guardar(server, 'copixts_oleada_ms', Date.now() + num(server, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000)
+    msg(server, n, 'El evento estaba en espera: lo puse EN MARCHA como día 2 sin mover a nadie (para volver a la sala de espera: /evento lobby).', 'gray')
+  }
   var nuevo = { fase: 'off', base: true, tipo: s.tipo || 'chica', x: s.x, y: s.y, z: s.z, rot: s.rot, colocando: s.colocando }
   d2guardar(server, nuevo)
   cmd(server, 'tag @a remove copixts_dia2')

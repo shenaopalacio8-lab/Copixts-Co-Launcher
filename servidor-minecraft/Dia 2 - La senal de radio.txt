@@ -1,0 +1,142 @@
+﻿COPIXTS CO. - EVENTO BIOHAZARD
+DÍA 2: «LA SEÑAL DE RADIO» - qué tienes que hacer tú y qué pasa en el juego
+(Copia de la sección del documento "Cosas necesarias para el servidor.txt", 19/12/2026)
+==========================================================================================
+
+LO QUE HACES TÚ, EN ORDEN
+  ANTES DEL DÍA 2
+    1. Ve a un sitio en tierra firme, lejos del avión (700-1100 bloques del centro) y ponte donde
+       quieras el helipuerto central de la base.
+    2. Escribe  /evento dia2 base   (o /evento dia2 base 90 | 180 | 270 para girarla).
+       Tarda ~1 minuto en colocarse (16 piezas) y da algo de lag: hazlo con poca gente conectada.
+    3. Comprueba con  /evento dia2 estado  que dice "base: base militar 200 x 200 en ...".
+  AL EMPEZAR LA SESIÓN DEL DÍA 2
+    4. Escribe  /evento dia2 sesion 7   (si la sesión dura 7 horas; cambia el número).
+       Con eso ya está todo: la señal sale a la mitad y la luna final 45 minutos antes del final.
+  DURANTE EL DÍA
+    5. Nada obligatorio. Si quieres ver cómo va:  /evento dia2 estado
+       Si algo se atasca: /evento dia2 jefes_ya (saca los jefes) o /evento dia2 asegurar (abre las cajas).
+  AL TERMINAR
+    6. Cuando salga "FIN DEL DÍA 2" (después de la luna):  /evento cerrar 10
+
+LO QUE PASA EN EL JUEGO (solo, sin que hagas nada)
+  1. Mitad de la sesión: alarma de emergencia y transmisión de radio con las coordenadas de la base.
+  2. +2 min: mensaje 1 (confirmación). +10 min: mensaje 2 (la señal se debilita, muchos infectados).
+     Cada 20 s cada jugador ve en pantalla a cuántos bloques está la señal.
+  3. Al acercarse a cada zona de la base (50 bloques) esa zona se llena de zombis y un especial.
+  4. Al entrar en la base: mensaje 3 y aviso de dónde están los 3 jefes.
+  5. Al llegar al helipuerto cae el lanzamiento (contenedor en una jaula) y despierta el Mutante Alfa.
+     En la armería despierta el Bruto y en el laboratorio de la cuarentena el Caballero Infectado.
+  6. Al morir los 3 jefes: mensaje 4, fuegos artificiales y se abren las cajas de suministros.
+  7. 45 min antes del final: ALERTA MUNDIAL y 1 minuto después LUNA DE SANGRE obligatoria (25 min).
+  8. Amanece y sale "FIN DEL DÍA 2" con los nombres de quienes aseguraron los suministros.
+
+PROBARLO ANTES (en el mundo de pruebas)
+  /evento dia2 probar   -> todo empieza al instante; la luna final llega a los 15 min.
+  Para terminar la prueba: /evento dia2 cancelar  y  /evento staff <tu nombre>.
+
+==========================================================================================
+DETALLE COMPLETO (del documento del servidor)
+==========================================================================================
+  DÍA 2: «LA SEÑAL DE RADIO» (19/12/2026; base de 200 x 200 desde las 14:20)
+    Misión especial del segundo día. Funciona sola si la programas al empezar la sesión.
+    PROBARLO YA (mejor en el mundo de pruebas):  /evento dia2 probar
+      Deja el día 2 como nuevo (borra zombis, jefes, jaula y cajas de la prueba anterior; la base se
+      queda), te pone en supervivencia y sin staff fuera del portón sur y manda la señal al instante.
+      NO manda a nadie a la sala de espera: si el evento estaba "en espera", lo pone EN MARCHA como
+      día 2 sin mover a nadie (sin cuenta atrás ni teletransportes ni suministros de los días 1 y 2).
+      Así los jugadores siguen donde estaban en el mundo normal, las vidas cuentan y las hordas
+      normales siguen su ritmo. Para volver a la sala de espera después: /evento lobby.
+      (Arreglado el 19/12 a las 14:45: antes te mandaba a la sala, porque con el evento "en espera"
+       el reloj del evento manda a la sala a todo el que no sea staff.)
+      Si todavía no hay base, primero coloca la de 200 x 200 con el helipuerto donde estás (~1 minuto)
+      y luego empieza sola. La luna final llega a los 15 min y dura 5 (a tu medida:
+      /evento dia2 probar <min_luna> <duración>, ej. /evento dia2 probar 5 2).
+      Para terminar la prueba: /evento dia2 cancelar y /evento staff <tu nombre> (te devuelve el staff).
+    QUÉ PASA:
+      1. SEÑAL: a la hora programada todos oyen una alarma de emergencia y reciben por la "radio"
+         (chat) la transmisión con las coordenadas del COMPLEJO MILITAR ABANDONADO, más un título con
+         X y Z. Cada 20 s a cada jugador le sale en la barra de acción a cuántos bloques está.
+         A los 2 min llega el mensaje 1 (confirmación) y a los 10 min el mensaje 2 (muchos infectados).
+      2. HORDA POR ZONAS: la base tiene 17 zonas (4 portones, plaza, comunicaciones, mando,
+         generadores, hangar, combustible, cuarteles, comedor, patio, armería, vehículos, contenedores,
+         cuarentena). Cada zona se llena de zombis (y 1 especial: Howler, Stalker, The Heavy,
+         Carnicero, Volatile) la primera vez que un jugador se acerca a 50 bloques. Por zona: 5-8
+         zombis + 1 por jugador conectado. Nunca más de 90 zombis de la base vivos a la vez.
+      3. LLEGADA: al entrar en la base, mensaje 3 y aviso de dónde están los 3 jefes.
+         Los jefes despiertan cuando alguien se acerca a su zona:
+           Mutante Alfa (Mutant Zombie)       plaza central / helipuerto     300 de vida (1 jugador)
+           El Bruto de la Armería (Brute)     armería (sureste del centro)   220
+           Caballero Infectado (Knight)       laboratorio de la cuarentena (SE) 160
+         La vida sube un 30 % por cada jugador más (máx. x3). Brillan, tienen nombre y barra de vida
+         (la ven los que están a menos de 80 bloques del jefe). Al acercarse al helipuerto pasa un
+         avión de carga y cae el LANZAMIENTO: contenedor sellado dentro de una jaula de rejas.
+         Mientras quede algún jefe vivo, cada 45 s llegan refuerzos alrededor de un jugador de la base.
+      4. SUMINISTROS ASEGURADOS: al caer los 3 jefes, mensaje 4, fuegos artificiales y se abre la jaula
+         con cajas físicas (nadie las recibe solo): 1 juego (armas + equipo + médico) por cada 3
+         jugadores que estaban dentro de la base (máx. 4). Esos jugadores reciben la etiqueta
+         copixts_dia2 (para el día 3) y salen sus nombres en pantalla.
+      5. LUNA DE SANGRE FINAL OBLIGATORIA: 1 minuto antes, ALERTA MUNDIAL (sirena nuclear). Luego se
+         hace de noche, el tiempo se congela (nadie puede dormir), cielo rojo y hordas a TODOS cada
+         minuto, estén donde estén. Dura 25 min (se puede cambiar). Al terminar amanece y sale
+         "FIN DEL DÍA 2".
+    LA BASE (200 x 200; centro = helipuerto donde estabas al colocarla; norte sin girar):
+      NO  estación de comunicaciones (consolas y antena de 40 bloques), búnker de mando, generadores.
+      NE  hangar con avioneta, pista corta, torre de control, 2 tanques de combustible.
+      SO  4 barracones con literas y taquillas, comedor, patio de armas con bandera.
+      SE  armería (4 armeros), camiones, contenedores, cuarentena vallada con hospital y laboratorio.
+      Muro de 4 m con alambre de cuchillas, 4 portones y 8 torres con reflector. ~64 cajas y armeros.
+      Son 16 piezas de 50 x 50 (structures\base_media\t0_0 ... t3_3) que se colocan solas, una cada
+      3,5 s (~1 minuto, con algo de lag). Antes de cada pieza se prepara el terreno: se quitan colinas
+      y árboles hasta 40 bloques por encima y se rellenan huecos y agua hasta 12 por debajo.
+      Generador: herramientas\generar-base-media.py (vista previa en imagen).
+      Otras bases (si se quieren): /evento dia2 base_grande (400 x 400, 25 piezas, 20 zonas, jefes
+      más separados) y /evento dia2 base_chica (72 x 72, la primera).
+    QUÉ HAY EN EL LANZAMIENTO (tablas kubejs\data\copixts\loot_tables\dia2\):
+      ARMAS: 1 arma con su munición seguro + 50 % una segunda (HK416D, SCAR-L, M4A1, G36K, AUG, AK-47,
+        G3, MK14, FAL, M1014, SPAS-12, P90, Vector; la M249 es rara), granadas M67/molotov y a veces
+        una pistola. Vienen descargadas: hay que recargar.
+      EQUIPO: 2 piezas de armadura militar (lrarmor), 60 % mochila (Backpacked), escudo, herramientas.
+      MÉDICO: manzanas doradas, vacunas, Rad-Away, pociones, latas y 10 % manzana dorada encantada.
+    PREPARAR ANTES DEL DÍA 2 (con el servidor encendido):
+      1. Ve a un sitio lejos del avión y de la sala (la base ocupa 100 bloques hacia cada lado;
+         700-1100 bloques del centro está bien) y ponte donde quieras el helipuerto central:
+         /evento dia2 base            (portones a los 4 lados; sin girar, la armería queda al SE)
+         /evento dia2 base 90|180|270 (girada)
+         O que la busque sola: /evento dia2 base_auto  (tierra firme, sin agua)
+         Si llega la hora de la señal y no hay base, la coloca sola en ese momento.
+         Mejor hacerlo con poca gente conectada: las piezas dan algo de lag durante ~1 minuto.
+      2. Al empezar la sesión del día 2:  /evento dia2 sesion 7
+         (7 h: señal a las 3 h 30, luna final a las 6 h 15)  o a tu medida:
+         /evento dia2 programar <min_señal> <min_luna> [duración_luna]   ej. /evento dia2 programar 180 390 25
+      3. Después de la luna: /evento cerrar 10
+    COMANDOS (todos son /evento dia2 ...):
+      estado          en qué va: fase, base, piezas colocadas, zonas con horda, jefes, luna final
+      ayuda           la lista de comandos en el juego
+      probar [min_luna] [duración]   PRUEBA AL INSTANTE (ver arriba)
+      base [rot]      coloca la base de 200 x 200 con el centro donde estás
+      base_grande [rot] / base_chica [rot]   la de 400 x 400 / la de 72 x 72
+      base_auto       busca sitio y coloca la base de 200 x 200 sola
+      ir              te lleva al helipuerto (como staff: no despiertas zonas ni jefes; /evento volver)
+      sesion <horas>  programa todo el día para una sesión de esas horas
+      programar <min_señal> <min_luna> [duración]   programa a tu medida (minutos desde ahora)
+      senal           manda la transmisión YA
+      jefes           da por hecha la llegada: los jefes salen cuando alguien se acerque a su zona
+      jefes_ya        lanzamiento y los 3 jefes AHORA (solo salen en zonas cargadas: ve cerca)
+      asegurar        abre los suministros a la fuerza
+      luna_final [min]  alerta ya y luna final en 1 minuto     luna_fin  la termina
+      limpiar         borra los zombis y jefes de la base que estén cargados (repite cerca de cada zona)
+      cancelar        para todo lo programado (si la luna final iba, la termina)
+      reiniciar       vuelve a antes de la señal, pero conserva la base (para probar otra vez)
+    SEGURO ANTE CAÍDAS: todo se guarda en el mundo (copixts_d2) y va por reloj real; los jefes y
+      zombis no desaparecen; la luna final sigue su tiempo. Si se cae mientras se colocan las piezas,
+      vuelve a usar /evento dia2 base en el mismo sitio (con /evento dia2 ir llegas al centro exacto).
+      Si algo se queda raro: /evento dia2 cancelar, /evento hora dia y /gamerule doDaylightCycle true.
+    PROBAR A MANO (si no quieres usar /evento dia2 probar): /evento dia2 base -> espera las piezas ->
+      /evento dia2 senal -> acércate en SUPERVIVENCIA sin ser staff -> recorre zonas -> mata a los jefes
+      -> mira las cajas -> /evento dia2 luna_final 2 -> /evento dia2 reiniciar.
+    Archivos: kubejs\server_scripts\copixts_dia2.js (números ajustables arriba del todo),
+      datapacks-evento\copixts-evento\data\copixts\structures\base_media\, base_grande\ y base_militar.nbt,
+      kubejs\data\copixts\loot_tables\dia2\. Activar: /reload (o reiniciar).
+    Copia de lo anterior: Respaldos-eventos\2026-12-19_antes-del-dia2\
+
