@@ -1,0 +1,274 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/hk416d",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/scar_l",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/m4a1",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/g36k",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/aug",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/ak47",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/hk_g3",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/mk14",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/fn_fal",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/m1014",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/spas_12",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/p90",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/vector45",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/m249",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/hk416d",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/scar_l",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/m4a1",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/g36k",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/aug",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/ak47",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/hk_g3",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/mk14",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/fn_fal",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/m1014",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/spas_12",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/p90",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/vector45",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:loot_table",
+          "name": "copixts:dia2/kit/m249",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 140
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lrtactical:throwable",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{ThrowableId:\"lrtactical:m67\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lrtactical:throwable",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{ThrowableId:\"lrtactical:molotov\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "tacz:modern_kinetic_gun",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{GunId:\"tacz:glock_17\",GunFireMode:\"SEMI\",GunCurrentAmmoCount:0,HasBulletInBarrel:0b}"
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tacz:modern_kinetic_gun",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{GunId:\"tacz:m1911\",GunFireMode:\"SEMI\",GunCurrentAmmoCount:0,HasBulletInBarrel:0b}"
+            }
+          ],
+          "weight": 3
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "tacz:ammo",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:9mm\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 20,
+                "max": 40
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tacz:ammo",
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{AmmoId:\"tacz:45acp\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 20,
+                "max": 40
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

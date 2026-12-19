@@ -1121,6 +1121,8 @@ function ayuda(ctx) {
     '/evento oleadas pausar | reanudar | cada <min>',
     '/evento dia <1-3>  - entrega los suministros hasta ese día',
     '/evento fin  - termina el evento (sin oleadas ni lunas)',
+    '--- DÍA 2: LA SEÑAL DE RADIO ---',
+    '/evento dia2  - base militar, señal de radio, 3 jefes, suministros y luna de sangre final (ver /evento dia2 ayuda)',
     '--- AVIÓN ---',
     '/evento avion [0|90|180|270]  - pone el avión estrellado donde estás (y lo deja como punto de salida)',
     '/evento avion_ir  - te lleva al avión',
