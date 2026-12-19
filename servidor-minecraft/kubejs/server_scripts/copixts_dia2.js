@@ -1,7 +1,7 @@
 // =====================================================================================
 //  Copixts Co. - DÍA 2: «LA SEÑAL DE RADIO»
-//  Una transmisión de emergencia lleva a los jugadores a un COMPLEJO MILITAR ABANDONADO de 400 x 400
-//  (25 trozos copixts:base_grande/t<i>_<j>) lleno de infectados y defendido por 3 jefes:
+//  Una transmisión de emergencia lleva a los jugadores a una BASE MILITAR ABANDONADA de 200 x 200
+//  (16 piezas copixts:base_media/t<i>_<j>; también hay una de 400 x 400) llena de infectados y defendida por 3 jefes:
 //  MUTANTE ALFA (Mutant Zombie) en la plaza central, EL BRUTO (Spore Brute) en la armería y
 //  CABALLERO INFECTADO (Spore Knight) en la zona de cuarentena. Al matarlos se abre el lanzamiento
 //  de suministros del helipuerto central. Al final de la sesión: LUNA DE SANGRE OBLIGATORIA.
@@ -20,12 +20,18 @@ var D2_REFUERZOS_SEG = 45        // mientras vivan los jefes, llegan refuerzos c
 var D2_LUNA_MIN = 25             // duración por defecto de la luna de sangre final (minutos reales)
 var D2_LUNA_AVISO_SEG = 60       // alerta mundial 1 minuto antes de que empiece
 var D2_TOPE_ZOMBIS = 90          // nunca más de esto zombis de la base vivos a la vez (se cuenta lo cargado)
-var D2_TROZO_TICKS = 70          // la base grande se coloca un trozo cada 3,5 s (25 trozos = 1 min 30 s)
+var D2_TROZO_TICKS = 70          // las bases por piezas se colocan una pieza cada 3,5 s (200x200: 16 piezas ~1 min; 400x400: 25 ~1 min 30 s)
 
 // las dos bases. zonas: centro respecto al helipuerto (sin girar), n = zombis base, r = radio donde salen
 var D2_TIPOS = {
+  media: {
+    nombre: 'base militar 200 x 200', lado: 200, piezas: 'copixts:base_media/t', n: 4, T: 50, dist: [700, 1100], llegada: 105, activar: 50, ganadores: 120,
+    zonas: { puerta_norte: { c: [0, -88], n: 5, r: 8 }, puerta_sur: { c: [0, 88], n: 5, r: 8 }, puerta_oeste: { c: [-88, 0], n: 5, r: 8 }, puerta_este: { c: [88, 0], n: 5, r: 8 }, plaza: { c: [0, 0], n: 7, r: 16 }, comunicaciones: { c: [-69, -75], n: 7, r: 18 }, mando: { c: [-29, -72], n: 6, r: 15 }, generadores: { c: [-65, -37], n: 5, r: 14 }, hangar: { c: [40, -73], n: 7, r: 18 }, combustible: { c: [43, -26], n: 6, r: 18 }, cuarteles: { c: [-58, 25], n: 8, r: 22 }, comedor: { c: [-66, 59], n: 6, r: 16 }, patio: { c: [-23, 68], n: 6, r: 18 }, armeria: { c: [29, 24], n: 7, r: 16 }, vehiculos: { c: [30, 51], n: 6, r: 16 }, contenedores: { c: [30, 77], n: 6, r: 16 }, cuarentena: { c: [75, 52], n: 8, r: 20 } },
+    jefes: { mutante: { pos: [0, -12], zona: 'la plaza central (helipuerto)' }, bruto: { pos: [29, 24], zona: 'la armería (sureste del centro)' },
+      caballero: { pos: [77, 59], zona: 'el laboratorio de la zona de cuarentena (esquina sureste)' } }
+  },
   grande: {
-    nombre: 'complejo militar 400 x 400', lado: 400, dist: [800, 1200], llegada: 205, activar: 75, ganadores: 230,
+    nombre: 'complejo militar 400 x 400', lado: 400, piezas: 'copixts:base_grande/t', n: 5, T: 80, dist: [800, 1200], llegada: 205, activar: 75, ganadores: 230,
     zonas: {
       puerta_norte: { c: [0, -186], n: 6, r: 10 }, puerta_sur: { c: [0, 186], n: 6, r: 10 }, puerta_oeste: { c: [-186, 0], n: 6, r: 10 },
       puerta_este: { c: [186, 0], n: 6, r: 10 }, plaza: { c: [0, 0], n: 8, r: 22 }, comunicaciones: { c: [-123, -144], n: 8, r: 22 },
@@ -71,7 +77,7 @@ function d2(server) {
 }
 function d2guardar(server, s) { guardar(server, 'copixts_d2', JSON.stringify(s)) }
 function d2fase(server) { return d2(server).fase || 'off' }
-function d2tipo(s) { return D2_TIPOS[s.tipo || 'chica'] || D2_TIPOS.chica }
+function d2tipo(s) { return D2_TIPOS[s.tipo || 'chica'] || D2_TIPOS.chica }   // (bases guardadas antes de tener tipo = la pequeña)
 function d2rot(dx, dz, rot) {
   rot = String(rot || '0')
   if (rot == '90') return [-dz, dx]
@@ -139,22 +145,25 @@ function d2colocarChica(server, x, y, z, rot) {
   if (ok > 0) console.info('[Copixts] Día 2: base pequeña colocada en ' + x + ' ' + y + ' ' + z + ' (rotación ' + rot + ')')
   return ok > 0
 }
-// BASE GRANDE (400 x 400): 25 trozos de 80 x 80, uno cada 3,5 s. En cada trozo primero se prepara el
-// terreno (rellena huecos y agua debajo, quita colinas y árboles encima) y luego se pone la pieza.
-function d2colocarGrande(server, x, y, z, rot, alTerminar) {
-  if (!D2_ROT[String(rot)]) { if (alTerminar) alTerminar(false); return }
-  d2guardarBase(server, 'grande', x, y, z, rot)
+// BASES POR PIEZAS (200 x 200 en 16 piezas de 50, 400 x 400 en 25 de 80): una pieza cada 3,5 s. En cada una
+// primero se prepara el terreno (rellena huecos y agua debajo, quita colinas y árboles encima) y luego se pone.
+function d2colocarPiezas(server, tipo, x, y, z, rot, alTerminar) {
+  var t = D2_TIPOS[tipo]
+  if (!D2_ROT[String(rot)] || !t || !t.piezas) { if (alTerminar) alTerminar(false); return }
+  d2guardarBase(server, tipo, x, y, z, rot)
   var s = d2(server); s.colocando = 0; d2guardar(server, s)
-  msg(server, '@a[tag=copixts_staff]', 'Colocando el complejo militar de 400 x 400 en ' + x + ' ' + y + ' ' + z + ': 25 piezas, ~1 min 30 s. Puede haber algo de lag mientras tanto.', 'gold')
+  var total = t.n * t.n
+  msg(server, '@a[tag=copixts_staff]', 'Colocando la ' + t.nombre + ' en ' + x + ' ' + y + ' ' + z + ': ' + total + ' piezas, ~' + Math.ceil(total * D2_TROZO_TICKS / 20 / 10) * 10 + ' s. Puede haber algo de lag mientras tanto.', 'gold')
   var k = 0
-  for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) { d2trozoEn(server, k * D2_TROZO_TICKS + 1, i, j, x, y, z, String(rot), k == 24 ? alTerminar : null); k++ }
+  for (var i = 0; i < t.n; i++) for (var j = 0; j < t.n; j++) { d2trozoEn(server, k * D2_TROZO_TICKS + 1, tipo, i, j, x, y, z, String(rot), k == total - 1 ? alTerminar : null); k++ }
 }
-function d2trozoEn(server, ticks, i, j, x, y, z, rot, alTerminar) {
-  server.scheduleInTicks(ticks, () => d2trozo(server, i, j, x, y, z, rot, alTerminar))
+function d2trozoEn(server, ticks, tipo, i, j, x, y, z, rot, alTerminar) {
+  server.scheduleInTicks(ticks, () => d2trozo(server, tipo, i, j, x, y, z, rot, alTerminar))
 }
-function d2trozo(server, i, j, x, y, z, rot, alTerminar) {
-  // esquinas del trozo en el mundo (girado alrededor del helipuerto central)
-  var a = d2rot(i * 80 - 200, j * 80 - 200, rot), b = d2rot(i * 80 + 79 - 200, j * 80 + 79 - 200, rot)
+function d2trozo(server, tipo, i, j, x, y, z, rot, alTerminar) {
+  var t = D2_TIPOS[tipo], m = t.lado / 2, T = t.T, total = t.n * t.n
+  // esquinas de la pieza en el mundo (girada alrededor del helipuerto central)
+  var a = d2rot(i * T - m, j * T - m, rot), b = d2rot(i * T + T - 1 - m, j * T + T - 1 - m, rot)
   var x1 = x + Math.min(a[0], b[0]), x2 = x + Math.max(a[0], b[0]), z1 = z + Math.min(a[1], b[1]), z2 = z + Math.max(a[1], b[1])
   cmd(server, 'forceload add ' + x1 + ' ' + z1 + ' ' + x2 + ' ' + z2)
   server.scheduleInTicks(30, () => {
@@ -168,13 +177,13 @@ function d2trozo(server, i, j, x, y, z, rot, alTerminar) {
       }
     }
     d2talarArriba(server, x1, z1, x2, z2, y + 40, y + 60)
-    var o = d2rot(i * 80 - 200, j * 80 - 200, rot)
-    var ok = cmd(server, d2ow('place template copixts:base_grande/t' + i + '_' + j + ' ' + (x + o[0]) + ' ' + (y - 2) + ' ' + (z + o[1]) + ' ' + D2_ROT[rot]))
-    if (ok <= 0) console.warn('[Copixts] Día 2: no se pudo poner la pieza t' + i + '_' + j)
+    var o = d2rot(i * T - m, j * T - m, rot)
+    var ok = cmd(server, d2ow('place template ' + t.piezas + i + '_' + j + ' ' + (x + o[0]) + ' ' + (y - 2) + ' ' + (z + o[1]) + ' ' + D2_ROT[rot]))
+    if (ok <= 0) console.warn('[Copixts] Día 2: no se pudo poner la pieza ' + t.piezas + i + '_' + j)
     var s = d2(server); s.colocando = (s.colocando || 0) + 1; d2guardar(server, s)
-    if (s.colocando % 5 == 0) msg(server, '@a[tag=copixts_staff]', 'Complejo militar: ' + s.colocando + '/25 piezas.', 'gray')
+    if (s.colocando % 4 == 0) msg(server, '@a[tag=copixts_staff]', 'Base: ' + s.colocando + '/' + total + ' piezas.', 'gray')
     server.scheduleInTicks(20, () => cmd(server, 'forceload remove ' + x1 + ' ' + z1 + ' ' + x2 + ' ' + z2))
-    if (alTerminar) server.scheduleInTicks(25, () => { console.info('[Copixts] Día 2: complejo militar colocado en ' + x + ' ' + y + ' ' + z); alTerminar(true) })
+    if (alTerminar) server.scheduleInTicks(25, () => { console.info('[Copixts] Día 2: ' + t.nombre + ' colocada en ' + x + ' ' + y + ' ' + z); alTerminar(true) })
   })
 }
 // altura del suelo en x z (con un marcador: no hace falta Java); el chunk tiene que estar cargado
@@ -190,7 +199,7 @@ function d2alturaEn(server, x, z) {
 }
 // busca sola un sitio en tierra firme lejos del centro y pone la base (grande por defecto)
 function d2buscarSitio(server, intento, alTerminar, tipo) {
-  tipo = tipo || 'grande'
+  tipo = tipo || 'media'
   var t = D2_TIPOS[tipo]
   if (intento > 12) { console.warn('[Copixts] Día 2: no encontré sitio para la base tras 12 intentos'); if (alTerminar) alTerminar(false); return }
   var c = centro(server)
@@ -214,11 +223,11 @@ function d2probarSitio(server, x, z, puntos, intento, alTerminar, tipo) {
     if (h == null || cmd(server, 'execute in minecraft:overworld if block ' + px + ' ' + (h - 1) + ' ' + pz + ' minecraft:water') > 0) { malo = true; break }
     alturas.push(h)
   }
-  if (!malo && Math.max.apply(null, alturas) - Math.min.apply(null, alturas) > (tipo == 'grande' ? 28 : 12) && intento < 8) malo = true
+  if (!malo && Math.max.apply(null, alturas) - Math.min.apply(null, alturas) > (tipo == 'chica' ? 12 : 28) && intento < 8) malo = true
   quitar()
   if (malo) { d2buscarSitio(server, intento + 1, alTerminar, tipo); return }
   var y = alturas[0], rot = ['0', '90', '180', '270'][Math.floor(Math.random() * 4)]
-  if (tipo == 'grande') d2colocarGrande(server, x, y, z, rot, alTerminar)
+  if (tipo != 'chica') d2colocarPiezas(server, tipo, x, y, z, rot, alTerminar)
   else { var ok = d2colocarChica(server, x, y, z, rot); if (alTerminar) alTerminar(ok) }
 }
 
@@ -226,7 +235,7 @@ function d2probarSitio(server, x, z, puntos, intento, alTerminar, tipo) {
 function d2senal(server) {
   var s = d2(server)
   if (!s.base) {
-    msg(server, '@a[tag=copixts_staff]', 'Día 2: no había base colocada; buscando un sitio y colocando sola el complejo de 400 x 400 (~2 minutos)...', 'gold')
+    msg(server, '@a[tag=copixts_staff]', 'Día 2: no había base colocada; buscando un sitio y colocando sola la base de 200 x 200 (~1 minuto)...', 'gold')
     d2buscarSitio(server, 1, ok => {
       if (ok) d2senal(server)
       else msg(server, '@a[tag=copixts_staff]', 'Día 2: no pude colocar la base sola. Ponla tú con /evento dia2 base y luego /evento dia2 senal', 'red')
@@ -248,7 +257,7 @@ function d2senal(server) {
   ], 70)
   server.scheduleInTicks(440, () => {
     cmd(server, 'tellraw @a ' + JSON.stringify([{ text: '\uD83D\uDCCD Coordenadas de la señal: ', color: 'gold', bold: true },
-      { text: d2coords(s), color: 'yellow', bold: true }, { text: '  (complejo militar abandonado)', color: 'gray' }]))
+      { text: d2coords(s), color: 'yellow', bold: true }, { text: '  (base militar abandonada)', color: 'gray' }]))
     titulo(server, '@a', 'X ' + s.x + '   Z ' + s.z, 'Coordenadas de la señal de rescate', 'gold')
   })
   console.info('[Copixts] Día 2: SEÑAL DE RADIO enviada. Base en ' + d2coords(s))
@@ -579,7 +588,7 @@ function d2hora(ms) {
 function d2resumen(server) {
   var s = d2(server)
   return [
-    'Día 2 - fase: ' + (s.fase || 'off') + ' | base: ' + (s.base ? d2tipo(s).nombre + ' en ' + d2coords(s) + ' (rot ' + s.rot + ')' + (s.tipo == 'grande' && (s.colocando || 0) < 25 ? ' - piezas ' + (s.colocando || 0) + '/25' : '') : 'NO colocada'),
+    'Día 2 - fase: ' + (s.fase || 'off') + ' | base: ' + (s.base ? d2tipo(s).nombre + ' en ' + d2coords(s) + ' (rot ' + s.rot + ')' + (d2tipo(s).piezas && (s.colocando || 0) < d2tipo(s).n * d2tipo(s).n ? ' - piezas ' + (s.colocando || 0) + '/' + d2tipo(s).n * d2tipo(s).n : '') : 'NO colocada'),
     'Señal: ' + (s.fase == 'programado' ? 'en ' + d2hora(s.tSenalProg) : s.tSenal ? 'enviada' : 'no') + ' | zonas con horda: ' + (s.zonas || []).length + '/' + Object.keys(d2tipo(s).zonas).length + ' | jefes despiertos: ' + (s.jefes || []).length +
     ' | llegada: ' + (s.llegada ? 'sí' : 'no') + ' | jefes caídos: ' + (s.muertos || []).length + '/' + D2_JEFES.length + ' | asegurado: ' + (s.asegurado ? 'sí (' + (s.ganadores || []).join(', ') + ')' : 'no'),
     'Luna final: ' + (s.tLuna ? (s.lunaEmpezada ? (s.fase == 'luna' ? 'AHORA (acaba en ' + d2hora(s.tLunaFin) + ')' : 'terminada') : 'en ' + d2hora(s.tLuna) + ', dura ' + (s.lunaMin || D2_LUNA_MIN) + ' min') : 'no programada')
@@ -615,8 +624,9 @@ ServerEvents.commandRegistry(event => {
       else responder(ctx, 'No se pudo colocar (¿está base_militar.nbt en el datapack copixts-evento? Reinicia con 2-INICIAR-SERVIDOR).')
       return
     }
-    responder(ctx, 'Colocando el complejo militar de 400 x 400 con el centro (helipuerto) donde estás. Ocupa 200 bloques hacia cada lado: asegúrate de que no hay nada tuyo cerca (el avión, la sala...).')
-    d2colocarGrande(s, p[0], p[1], p[2], rot, bien => responder(ctx, bien ? 'Complejo militar listo en ' + p.join(' ') + '. La señal llevará a todos aquí.' : 'Algo falló al colocarlo: mira el registro del servidor.'))
+    var t = D2_TIPOS[tipo]
+    responder(ctx, 'Colocando la ' + t.nombre + ' con el centro (helipuerto) donde estás. Ocupa ' + (t.lado / 2) + ' bloques hacia cada lado: que no haya nada tuyo cerca (el avión, la sala...).')
+    d2colocarPiezas(s, tipo, p[0], p[1], p[2], rot, bien => responder(ctx, bien ? 'Base lista en ' + p.join(' ') + '. La señal llevará a todos aquí.' : 'Algo falló al colocarla: mira el registro del servidor.'))
   })
   var rotaciones = (lit, tipo) => lit.executes(ctx => base(ctx, '0', tipo))
     .then(Commands.literal('0').executes(ctx => base(ctx, '0', tipo))).then(Commands.literal('90').executes(ctx => base(ctx, '90', tipo)))
@@ -633,11 +643,12 @@ ServerEvents.commandRegistry(event => {
       .executes(ctx => ok2(ctx, s => ayudaDia2(ctx)))
       .then(Commands.literal('ayuda').executes(ctx => ok2(ctx, s => ayudaDia2(ctx))))
       .then(Commands.literal('estado').executes(ctx => ok2(ctx, s => d2resumen(s).forEach(l => responder(ctx, l)))))
-      .then(rotaciones(Commands.literal('base'), 'grande'))
+      .then(rotaciones(Commands.literal('base'), 'media'))
+      .then(rotaciones(Commands.literal('base_grande'), 'grande'))
       .then(rotaciones(Commands.literal('base_chica'), 'chica'))
       .then(Commands.literal('base_auto').executes(ctx => ok2(ctx, s => {
-        responder(ctx, 'Buscando un sitio en tierra firme a ' + D2_TIPOS.grande.dist[0] + '-' + D2_TIPOS.grande.dist[1] + ' bloques del centro para el complejo de 400 x 400...')
-        d2buscarSitio(s, 1, bien => responder(ctx, bien ? 'Complejo colocado en ' + d2coords(d2(s)) + '. Ve a verlo con /evento dia2 ir' : 'No encontré sitio. Colócalo tú con /evento dia2 base'), 'grande')
+        responder(ctx, 'Buscando un sitio en tierra firme a ' + D2_TIPOS.media.dist[0] + '-' + D2_TIPOS.media.dist[1] + ' bloques del centro para la base de 200 x 200...')
+        d2buscarSitio(s, 1, bien => responder(ctx, bien ? 'Base colocada en ' + d2coords(d2(s)) + '. Ve a verla con /evento dia2 ir' : 'No encontré sitio. Colócala tú con /evento dia2 base'), 'media')
       })))
       .then(Commands.literal('ir').executes(ctx => ok2(ctx, s => {
         var st = d2(s), n = quien(ctx)
@@ -646,6 +657,9 @@ ServerEvents.commandRegistry(event => {
         cmd(s, 'execute in minecraft:overworld run tp ' + n + ' ' + st.x + ' ' + (st.y + 1) + ' ' + st.z)
         responder(ctx, 'Estás en el helipuerto de la base (como staff: no despiertas zonas ni jefes). /evento volver para volver.')
       })))
+      .then(Commands.literal('probar').executes(ctx => ok2(ctx, s => d2probar(ctx, s, 15, 5)))
+        .then(INT('min_luna').executes(ctx => ok2(ctx, s => d2probar(ctx, s, Arguments.INTEGER.getResult(ctx, 'min_luna'), 5)))
+          .then(INT('duracion_luna').executes(ctx => ok2(ctx, s => d2probar(ctx, s, Arguments.INTEGER.getResult(ctx, 'min_luna'), Arguments.INTEGER.getResult(ctx, 'duracion_luna')))))))
       .then(Commands.literal('senal').executes(ctx => ok2(ctx, s => { d2senal(s); responder(ctx, 'Señal de radio enviada.') })))
       .then(Commands.literal('programar').then(INT('min_senal').then(INT('min_luna')
         .executes(ctx => ok2(ctx, s => {
@@ -702,12 +716,62 @@ ServerEvents.commandRegistry(event => {
     ))
 })
 
+// PRUEBA AL INSTANTE: deja el día 2 como nuevo, te pone de jugador fuera del portón sur y manda la señal ya.
+// Si no hay base, primero coloca la de 200 x 200 donde estás. La luna final llega a los min_luna minutos.
+function d2probar(ctx, server, minLuna, durLuna) {
+  var n = quien(ctx)
+  if (!n) { responder(ctx, 'Usa /evento dia2 probar como jugador (en el juego).'); return }
+  if (!enMundo(server, n)) { responder(ctx, 'Ponte en el mundo (no en la sala de espera).'); return }
+  var s = d2(server)
+  if (!s.base) {
+    var p = posicionDe(server, n)
+    responder(ctx, 'No había base: coloco la de 200 x 200 con el helipuerto donde estás (~1 minuto) y luego empieza la prueba sola.')
+    d2colocarPiezas(server, 'media', p[0], p[1], p[2], '0', bien => { if (bien) d2empezarPrueba(server, n, minLuna, durLuna); else responder(ctx, 'No se pudo colocar la base.') })
+    return
+  }
+  d2empezarPrueba(server, n, minLuna, durLuna)
+}
+function d2empezarPrueba(server, n, minLuna, durLuna) {
+  var s = d2(server), t = d2tipo(s)
+  // todo como antes de empezar (la base se conserva): sin zombis de la base, sin jaula ni cajas, sin barras
+  cmd(server, d2ow('kill @e[tag=copixts_base]'))
+  D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
+  cmd(server, 'forceload add ' + s.x + ' ' + s.z)
+  server.scheduleInTicks(20, () => {
+    var s2 = d2(server)
+    cmd(server, d2ow('fill ' + (s2.x - 2) + ' ' + s2.y + ' ' + (s2.z - 2) + ' ' + (s2.x + 2) + ' ' + (s2.y + 3) + ' ' + (s2.z + 2) + ' minecraft:air'))
+    cmd(server, 'forceload remove ' + s2.x + ' ' + s2.z)
+  })
+  if (lunaActiva(server) || s.fase == 'luna') { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
+  var nuevo = { fase: 'off', base: true, tipo: s.tipo || 'chica', x: s.x, y: s.y, z: s.z, rot: s.rot, colocando: s.colocando }
+  d2guardar(server, nuevo)
+  cmd(server, 'tag @a remove copixts_dia2')
+  // tú de jugador, fuera del portón sur, para entrar como lo harán los demás
+  cmd(server, 'tag ' + n + ' remove copixts_staff')
+  cmd(server, 'gamemode survival ' + n)
+  var p = d2punto(nuevo, 0, Math.round(t.lado / 2) + 25)
+  cmd(server, 'forceload add ' + p[0] + ' ' + p[1])
+  server.scheduleInTicks(30, () => {
+    cmd(server, 'execute in minecraft:overworld positioned ' + p[0] + ' 300 ' + p[1] + ' positioned over motion_blocking_no_leaves run tp ' + n + ' ~ ~ ~')
+    cmd(server, 'forceload remove ' + p[0] + ' ' + p[1])
+    d2senal(server)
+    var st = d2(server)
+    st.tLuna = Date.now() + Math.max(2, minLuna) * 60000; st.lunaMin = Math.max(1, durLuna); st.lunaAvisada = false; st.lunaEmpezada = false
+    d2guardar(server, st)
+    msg(server, n, 'PRUEBA DEL DÍA 2 EN MARCHA: estás fuera del portón sur, en supervivencia y sin staff. Entra en la base: las zonas se llenan al acercarte, ' +
+      'los jefes despiertan en su zona y el lanzamiento cae al llegar al helipuerto. Luna final en ' + Math.max(2, minLuna) + ' min (dura ' + Math.max(1, durLuna) + '). ' +
+      'Para terminar: /evento dia2 cancelar y /evento staff ' + n + '.', 'aqua')
+    console.info('[Copixts] Día 2: PRUEBA iniciada por ' + n)
+  })
+}
+
 function ayudaDia2(ctx) {
   [
     '--- DÍA 2: LA SEÑAL DE RADIO ---',
     '/evento dia2 estado  - en qué va (fase, base, zonas, jefes, luna final)',
-    'PREPARAR: /evento dia2 base [0|90|180|270]  - complejo de 400 x 400 con el centro donde estás | base_chica  - la de 72 x 72',
-    '/evento dia2 base_auto  - busca sitio y coloca el complejo solo | /evento dia2 ir  - te lleva al helipuerto',
+    'PROBAR YA: /evento dia2 probar [min_luna] [duración]  - reinicia el día 2, te pone de jugador en el portón y manda la señal',
+    'PREPARAR: /evento dia2 base [0|90|180|270]  - base de 200 x 200 con el centro donde estás | base_grande (400 x 400) | base_chica (72 x 72)',
+    '/evento dia2 base_auto  - busca sitio y coloca la base sola | /evento dia2 ir  - te lleva al helipuerto',
     'AUTOMÁTICO: /evento dia2 sesion <horas>  - señal a la mitad y luna final 45 min antes del final',
     '/evento dia2 programar <min_señal> <min_luna> [duración_luna]  - a tu medida (minutos desde ahora)',
     'A MANO: /evento dia2 senal  - transmisión ya | jefes  - los jefes salen al acercarse | jefes_ya  - salen ya | asegurar  - abre los suministros',
