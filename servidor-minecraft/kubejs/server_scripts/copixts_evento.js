@@ -32,7 +32,7 @@ var TPS_MINIMO = 15
 var DIA_ZOMBIS_CADA = 600                // de día, cada 30 s se revisa si hay que traer zombis de los mods cerca de cada jugador
 var DIA_ZOMBIS_MAX = [4, 6, 8]           // zombis de mods que como mínimo rondan a cada jugador de día (día 1, 2, 3 del evento)
 var ITEMS_LIMPIEZA = 800
-var BORDE_TAMANO = 3000                  // borde del mundo (bloques de lado, centrado en 0 0): la zona ya generada con Chunky                 // si hay más objetos tirados en el suelo, se limpian solos (con aviso)
+var BORDE_TAMANO = 5000                  // borde del mundo (bloques de lado, centrado en 0 0 = de -2500 a 2500): la zona que se pregenera con Chunky                 // si hay más objetos tirados en el suelo, se limpian solos (con aviso)
 
 var pendientes = {}   // jugadores sin sitio válido para la horda: nombre -> {ms, intentos}
 var hudError = false
@@ -563,7 +563,7 @@ function zombisDeDia(server, est) {
 }
 
 // ---------------- borde del mundo y cierre de la sesión ----------------
-// El mundo está pregenerado (Chunky) unos 1500 bloques alrededor de 0 0. Generar terreno nuevo es lo que
+// El mundo se pregenera (Chunky) de -2500 a 2500 alrededor de 0 0 (mundo nuevo del 18/12/2026). Generar terreno nuevo es lo que
 // más lag da con muchos jugadores, así que el borde no deja salir de esa zona.
 function ponerBorde(server, tam) {
   cmd(server, 'execute in minecraft:overworld run worldborder center 0 0')
@@ -690,8 +690,27 @@ ServerEvents.loaded(event => {
     guardar(server, 'copixts_oleada_ms', Date.now() + num(server, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000)
     guardar(server, 'copixts_avisado', '')
   }
+  // MUNDO NUEVO: la primera vez que arranca se pone el borde y se empieza a pregenerar todo con Chunky
+  if (leer(server, 'copixts_pregen', '') == '') server.scheduleInTicks(200, () => empezarPregen(server))
   console.info('[Copixts] Evento en estado: ' + estado(server))
 })
+
+// ---------------- pregenerar el mundo (Chunky) ----------------
+// Genera de antemano todo el terreno dentro del borde para que nadie tenga que generarlo jugando
+// (es lo que más lag da). 5000 x 5000 = ~98.000 chunks: ~1-2 h en el portátil. Chunky sigue solo
+// donde iba si se reinicia el servidor (config\chunky\config.json: continueOnRestart = true).
+function empezarPregen(server) {
+  ponerBorde(server, BORDE_TAMANO)
+  var r = BORDE_TAMANO / 2
+  cmd(server, 'chunky world minecraft:overworld')
+  cmd(server, 'chunky center 0 0')
+  cmd(server, 'chunky shape square')
+  cmd(server, 'chunky radius ' + r)
+  cmd(server, 'chunky start')
+  cmd(server, 'chunky confirm')
+  guardar(server, 'copixts_pregen', 'iniciado')
+  console.info('[Copixts] MUNDO NUEVO: pregenerando de -' + r + ' a ' + r + ' con Chunky (1-2 horas). Mejor que nadie juegue mientras tanto. Progreso: /evento pregenerar')
+}
 
 PlayerEvents.loggedIn(event => {
   var server = event.server
@@ -974,6 +993,13 @@ ServerEvents.commandRegistry(event => {
         var t = Math.max(200, Arguments.INTEGER.getResult(ctx, 'tamano')); ponerBorde(s, t)
         responder(ctx, 'Borde del mundo: ' + t + ' bloques de lado' + (t > BORDE_TAMANO ? ' (OJO: más allá de ' + BORDE_TAMANO + ' el terreno no está generado y dará lag).' : '.'))
       }))))
+    .then(Commands.literal('pregenerar').executes(ctx => ok(ctx, s => {
+      cmd(s, 'chunky progress')
+      responder(ctx, 'El progreso de Chunky sale en la consola del servidor. Pausar: /evento pregenerar pausa | seguir: /evento pregenerar seguir | empezar de cero: /evento pregenerar empezar')
+    }))
+      .then(Commands.literal('pausa').executes(ctx => ok(ctx, s => { cmd(s, 'chunky pause'); responder(ctx, 'Pregeneración en pausa (se retoma con /evento pregenerar seguir).') })))
+      .then(Commands.literal('seguir').executes(ctx => ok(ctx, s => { cmd(s, 'chunky continue'); responder(ctx, 'Pregeneración retomada.') })))
+      .then(Commands.literal('empezar').executes(ctx => ok(ctx, s => { empezarPregen(s); responder(ctx, 'Pregeneración empezada: de -' + (BORDE_TAMANO / 2) + ' a ' + (BORDE_TAMANO / 2) + '.') }))))
     .then(Commands.literal('dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
       for (var i = num(s, 'copixts_dia_entregado', 0) + 1; i <= d; i++) entregarDia(s, i)
@@ -1016,7 +1042,8 @@ function ayuda(ctx) {
     '/evento limpiar_suelo [aviso] | limpiar_suelo auto on|off  - borra objetos tirados',
     '--- SESIONES LARGAS ---',
     '/evento cerrar <minutos>  - avisa a todos, guarda y apaga el servidor | /evento cerrar_cancelar',
-    '/evento borde [tamaño]  - borde del mundo (3000 = zona ya generada; se pone solo al iniciar)',
+    '/evento borde [tamaño]  - borde del mundo (5000 = zona pregenerada; se pone solo)',
+    '/evento pregenerar [pausa|seguir|empezar]  - generar el terreno de antemano (Chunky)',
     '--- ÚTILES ---',
     '/evento jugadores  - dónde está cada uno, modo, staff y ping',
     '/evento zombis <cantidad>  - invoca zombis de mods alrededor (pruebas, máx. 30)',

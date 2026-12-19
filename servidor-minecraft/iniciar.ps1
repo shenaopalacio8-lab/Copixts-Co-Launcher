@@ -20,7 +20,7 @@ $respaldos = Join-Path $dir 'Respaldos-mundo'
 $alIniciar = Join-Path $respaldos 'al-iniciar'
 New-Item -ItemType Directory (Join-Path $respaldos 'automaticos') -Force | Out-Null
 New-Item -ItemType Directory $alIniciar -Force | Out-Null
-$GuardarAlIniciar = 5   # cuántos respaldos "al iniciar" se guardan
+$GuardarAlIniciar = 3   # cuántos respaldos "al iniciar" se guardan (el mundo de 5000x5000 pesa varios GB)
 
 # Mods que van SOLO en el servidor (o que el servidor exige): se descargan solos la primera vez
 #  - Simple Backups: respaldos automáticos cada hora
