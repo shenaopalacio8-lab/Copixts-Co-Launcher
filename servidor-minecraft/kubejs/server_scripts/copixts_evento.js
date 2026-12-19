@@ -41,6 +41,8 @@ var BORDE_TAMANO = 5000                  // borde del mundo (bloques de lado, ce
 var MODO_PRUEBAS = (function () {
   try { var j = JsonIO.read('kubejs/config/copixts-modo.json'); if (!j) return false; var v = j.pruebas; if (v == null && j.get) v = j.get('pruebas'); return String(v) == 'true' } catch (e) { return false }
 })()
+var BORDE_PRUEBAS = 1200                 // en el MUNDO DE PRUEBAS el mapa es más pequeño (de -600 a 600) para pregenerarlo en ~5 minutos
+function tamBorde() { return MODO_PRUEBAS ? BORDE_PRUEBAS : BORDE_TAMANO }
 var pendientes = {}   // jugadores sin sitio válido para la horda: nombre -> {ms, intentos}
 var hudError = false
 
@@ -214,7 +216,7 @@ function iniciar(server) {
     cmd(server, 'tag @a remove copixts_salida')
     cmd(server, 'effect give @a[gamemode=survival] minecraft:blindness 4 0 true')
     cmd(server, 'effect give @a[gamemode=survival] minecraft:nausea 8 0 true')
-    if (leer(server, 'copixts_borde', '') == '') ponerBorde(server, BORDE_TAMANO)
+    if (leer(server, 'copixts_borde', '') == '') ponerBorde(server, tamBorde())
     titulo(server, '@a', 'BIOHAZARD', 'Sobrevive 3 días. La primera horda llega en ' + MINUTOS_OLEADA + ' minutos', 'dark_red')
     cmd(server, 'execute as @a at @s run playsound minecraft:event.raid.horn master @s ~ ~ ~ 1 0.8')
     entregarDia(server, 1)
@@ -766,9 +768,10 @@ ServerEvents.loaded(event => {
   }
   // MUNDO NUEVO: la primera vez que arranca se pone el borde y se empieza a pregenerar todo con Chunky
   if (leer(server, 'copixts_pregen', '') == '') {
-    if (MODO_PRUEBAS) { ponerBorde(server, BORDE_TAMANO); guardar(server, 'copixts_pregen', 'pruebas (sin pregenerar)') }   // en pruebas no se gastan 2 horas pregenerando
-    else server.scheduleInTicks(200, () => empezarPregen(server))
+    server.scheduleInTicks(200, () => empezarPregen(server))
   }
+  // mundo de pruebas creado antes de que se pregenerara: generar terreno jugando es lo que más lag da
+  if (MODO_PRUEBAS && leer(server, 'copixts_pregen', '').indexOf('sin pregenerar') >= 0) server.scheduleInTicks(200, () => empezarPregen(server))
   if (MODO_PRUEBAS) console.info('[Copixts] *** MODO PRUEBAS: mundo-pruebas, solo entran los OP ***')
   console.info('[Copixts] Evento en estado: ' + estado(server))
 })
@@ -777,9 +780,10 @@ ServerEvents.loaded(event => {
 // Genera de antemano todo el terreno dentro del borde para que nadie tenga que generarlo jugando
 // (es lo que más lag da). 5000 x 5000 = ~98.000 chunks: ~1-2 h en el portátil. Chunky sigue solo
 // donde iba si se reinicia el servidor (config\chunky\config.json: continueOnRestart = true).
+// En el MUNDO DE PRUEBAS solo de -600 a 600 (~5.600 chunks, ~5 minutos).
 function empezarPregen(server) {
-  ponerBorde(server, BORDE_TAMANO)
-  var r = BORDE_TAMANO / 2
+  ponerBorde(server, tamBorde())
+  var r = tamBorde() / 2
   cmd(server, 'chunky world minecraft:overworld')
   cmd(server, 'chunky center 0 0')
   cmd(server, 'chunky shape square')
@@ -787,7 +791,8 @@ function empezarPregen(server) {
   cmd(server, 'chunky start')
   cmd(server, 'chunky confirm')
   guardar(server, 'copixts_pregen', 'iniciado')
-  console.info('[Copixts] MUNDO NUEVO: pregenerando de -' + r + ' a ' + r + ' con Chunky (1-2 horas). Mejor que nadie juegue mientras tanto. Progreso: /evento pregenerar')
+  console.info('[Copixts] MUNDO NUEVO: pregenerando de -' + r + ' a ' + r + ' con Chunky (' + (MODO_PRUEBAS ? '~5 minutos' : '1-2 horas') + '). Mejor que nadie juegue mientras tanto. Progreso: /evento pregenerar')
+  if (MODO_PRUEBAS) msg(server, '@a', 'Generando el terreno del mundo de pruebas (~5 minutos). Hasta que acabe habrá lag; después irá fluido. Progreso: /evento pregenerar', 'gold')
 }
 
 function esOp(server, jugador) {
@@ -1078,18 +1083,22 @@ ServerEvents.commandRegistry(event => {
       titulo(s, '@a', 'Cierre cancelado', 'El servidor sigue abierto', 'green')
       responder(ctx, 'Cierre cancelado.')
     })))
-    .then(Commands.literal('borde').executes(ctx => ok(ctx, s => { ponerBorde(s, BORDE_TAMANO); responder(ctx, 'Borde del mundo: ' + BORDE_TAMANO + ' bloques de lado, centrado en 0 0 (la zona pregenerada).') }))
+    .then(Commands.literal('borde').executes(ctx => ok(ctx, s => { ponerBorde(s, tamBorde()); responder(ctx, 'Borde del mundo: ' + tamBorde() + ' bloques de lado, centrado en 0 0 (la zona pregenerada).') }))
       .then(Commands.argument('tamano', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
         var t = Math.max(200, Arguments.INTEGER.getResult(ctx, 'tamano')); ponerBorde(s, t)
-        responder(ctx, 'Borde del mundo: ' + t + ' bloques de lado' + (t > BORDE_TAMANO ? ' (OJO: más allá de ' + BORDE_TAMANO + ' el terreno no está generado y dará lag).' : '.'))
+        responder(ctx, 'Borde del mundo: ' + t + ' bloques de lado' + (t > tamBorde() ? ' (OJO: más allá de ' + tamBorde() + ' el terreno no está generado y dará lag).' : '.'))
       }))))
+    .then(Commands.literal('perfil').executes(ctx => ok(ctx, s => {
+      comoJugador(ctx, 'spark profiler start --timeout 60 --thread *')
+      responder(ctx, 'Midiendo qué da lag durante 60 s (spark). Al terminar sale un enlace en el chat: mándaselo a Claude. Mientras tanto juega normal (muévete por donde va lento).')
+    })))
     .then(Commands.literal('pregenerar').executes(ctx => ok(ctx, s => {
       cmd(s, 'chunky progress')
       responder(ctx, 'El progreso de Chunky sale en la consola del servidor. Pausar: /evento pregenerar pausa | seguir: /evento pregenerar seguir | empezar de cero: /evento pregenerar empezar')
     }))
       .then(Commands.literal('pausa').executes(ctx => ok(ctx, s => { cmd(s, 'chunky pause'); responder(ctx, 'Pregeneración en pausa (se retoma con /evento pregenerar seguir).') })))
       .then(Commands.literal('seguir').executes(ctx => ok(ctx, s => { cmd(s, 'chunky continue'); responder(ctx, 'Pregeneración retomada.') })))
-      .then(Commands.literal('empezar').executes(ctx => ok(ctx, s => { empezarPregen(s); responder(ctx, 'Pregeneración empezada: de -' + (BORDE_TAMANO / 2) + ' a ' + (BORDE_TAMANO / 2) + '.') }))))
+      .then(Commands.literal('empezar').executes(ctx => ok(ctx, s => { empezarPregen(s); responder(ctx, 'Pregeneración empezada: de -' + (tamBorde() / 2) + ' a ' + (tamBorde() / 2) + '.') }))))
     .then(Commands.literal('vidas').executes(ctx => ok(ctx, s => {
       var m = muertesMapa(s), l = s.getPlayerList().getPlayers(), partes = []
       for (var i = 0; i < l.size(); i++) { var n = String(l.get(i).getGameProfile().getName()); partes.push(n + ' ' + vidasDe(s, n)) }
@@ -1183,7 +1192,7 @@ function ayuda(ctx) {
     '/evento anuncio <texto>  - título grande para todos',
     '/evento hud on|off | hud <jugador>  - ping y TPS arriba a la derecha',
     '--- LAG Y PING ---',
-    '/evento ping  - ping de cada jugador | /evento lag  - TPS, zombis, objetos tirados',
+    '/evento ping  - ping de cada jugador | /evento lag  - TPS, zombis, objetos tirados | /evento perfil  - mide qué da lag (60 s, da un enlace)',
     '/evento limpiar_suelo [aviso] | limpiar_suelo auto on|off  - borra objetos tirados',
     '--- SESIONES LARGAS ---',
     '/evento cerrar <minutos>  - avisa a todos, guarda y apaga el servidor | /evento cerrar_cancelar',
