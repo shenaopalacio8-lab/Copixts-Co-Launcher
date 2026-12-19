@@ -1,5 +1,7 @@
 ﻿# Copixts Co. - inicia el servidor, hace un respaldo del mundo antes de cada arranque
 # y evita que el PC se suspenda mientras está encendido
+#  -Pruebas (PRUEBAS-SOLO-STAFF.bat): abre el MUNDO DE PRUEBAS (carpeta mundo-pruebas), solo entran los OP.
+param([switch]$Pruebas)
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $dir
 $ProgressPreference = 'SilentlyContinue'
@@ -150,11 +152,52 @@ function Respaldo-AlIniciar {
 }
 # --------------------------------
 
+# ---------- Modo normal / modo pruebas ----------
+# Cambia en server.properties el mundo (level-name) y el mensaje de la lista de servidores (motd), y le
+# dice a KubeJS en qué modo está (kubejs\config\copixts-modo.json). El modo normal SIEMPRE vuelve a
+# poner level-name=world, así que abrir 2-INICIAR-SERVIDOR.bat deja todo como siempre.
+function Poner-Modo {
+    $props = Join-Path $dir 'server.properties'
+    $utf8 = New-Object Text.UTF8Encoding($false)
+    $S = [string][char]0xA7
+    $motdPruebas = "motd=$($S)c$($S)lPRUEBAS $($S)7- $($S)fsolo staff (Copixts Co.)"
+    $guardado = Join-Path $dir 'motd-normal.txt'
+    if (Test-Path $props) {
+        $lineas = [IO.File]::ReadAllLines($props, $utf8)
+        for ($i = 0; $i -lt $lineas.Length; $i++) {
+            if ($lineas[$i] -match '^\s*level-name\s*=') { $lineas[$i] = if ($Pruebas) { 'level-name=mundo-pruebas' } else { 'level-name=world' } }
+            elseif ($lineas[$i] -match '^\s*motd\s*=') {
+                if ($Pruebas) {
+                    if ($lineas[$i] -ne $motdPruebas) { [IO.File]::WriteAllText($guardado, $lineas[$i], $utf8) }
+                    $lineas[$i] = $motdPruebas
+                } elseif ($lineas[$i] -eq $motdPruebas -and (Test-Path $guardado)) { $lineas[$i] = [IO.File]::ReadAllText($guardado, $utf8).Trim() }
+            }
+        }
+        [IO.File]::WriteAllLines($props, $lineas, $utf8)
+    }
+    New-Item -ItemType Directory (Join-Path $dir 'kubejs\config') -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $dir 'kubejs\config\copixts-modo.json'), "{`"pruebas`":$(if ($Pruebas) { 'true' } else { 'false' })}", $utf8)
+    if ($Pruebas) {
+        # mundo nuevo de pruebas: el centro lo calcula el juego (no el del mundo del evento)
+        if (-not (Test-Path (Join-Path $dir 'mundo-pruebas\level.dat'))) { Remove-Item (Join-Path $dir 'kubejs\config\copixts-centro.json') -Force -ErrorAction SilentlyContinue }
+        Write-Host ""
+        Write-Host "=============== MODO PRUEBAS ===============" -ForegroundColor Magenta
+        Write-Host " Mundo: carpeta mundo-pruebas (el mundo del evento NO se toca)" -ForegroundColor Magenta
+        Write-Host " Solo entran los OP. Dar acceso a alguien: escribe aquí  op <nombre>" -ForegroundColor Magenta
+        Write-Host " Para volver al evento: stop y luego 2-INICIAR-SERVIDOR.bat" -ForegroundColor Magenta
+        Write-Host " Mundo de pruebas nuevo: con el servidor apagado borra la carpeta mundo-pruebas" -ForegroundColor Magenta
+        Write-Host "============================================" -ForegroundColor Magenta
+        Write-Host ""
+    }
+}
+Poner-Modo
+# --------------------------------
+
 Add-Type -Namespace Win32 -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
 [Win32.Power]::SetThreadExecutionState([uint32]2147483649) | Out-Null  # ES_CONTINUOUS + ES_SYSTEM_REQUIRED  # mantener el PC despierto
-$host.UI.RawUI.WindowTitle = "Servidor $($V.evento) - Copixts Co."
+$host.UI.RawUI.WindowTitle = if ($Pruebas) { "PRUEBAS (solo staff) - Servidor $($V.evento) - Copixts Co." } else { "Servidor $($V.evento) - Copixts Co." }
 while ($true) {
-    Respaldo-AlIniciar
+    if (-not $Pruebas) { Respaldo-AlIniciar }      # el mundo de pruebas no se respalda
     Copiar-DatapacksEvento
     Write-Host "Iniciando servidor $($V.evento) (Minecraft $mc, Forge $forge)..." -ForegroundColor Cyan
     $inicio = Get-Date
@@ -199,7 +242,7 @@ while ($true) {
         } else {
             Write-Host "El servidor se cerró ANTES de terminar de guardar. Si falta algo, usa 5-RESTAURAR-RESPALDO.bat" -ForegroundColor Red
         }
-        Write-Host "No se reinicia porque lo apagaste con stop. Para encenderlo: 2-INICIAR-SERVIDOR.bat" -ForegroundColor Cyan
+        Write-Host "No se reinicia porque lo apagaste con stop. Para encenderlo: 2-INICIAR-SERVIDOR.bat (evento) o PRUEBAS-SOLO-STAFF.bat (pruebas)" -ForegroundColor Cyan
         [Win32.Power]::SetThreadExecutionState([uint32]2147483648) | Out-Null   # deja que el PC vuelva a suspenderse
         Read-Host "Enter para cerrar"; exit
     }

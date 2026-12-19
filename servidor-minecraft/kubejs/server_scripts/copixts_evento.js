@@ -36,6 +36,11 @@ var VIDAS = 2                            // vidas por jugador durante el evento;
 var ITEMS_LIMPIEZA = 800
 var BORDE_TAMANO = 5000                  // borde del mundo (bloques de lado, centrado en 0 0 = de -2500 a 2500): la zona que se pregenera con Chunky                 // si hay más objetos tirados en el suelo, se limpian solos (con aviso)
 
+// MODO PRUEBAS (PRUEBAS-SOLO-STAFF.bat): mundo aparte "mundo-pruebas" y solo entran los OP.
+// Lo escribe iniciar.ps1 en cada arranque en kubejs/config/copixts-modo.json
+var MODO_PRUEBAS = (function () {
+  try { var j = JsonIO.read('kubejs/config/copixts-modo.json'); if (!j) return false; var v = j.pruebas; if (v == null && j.get) v = j.get('pruebas'); return String(v) == 'true' } catch (e) { return false }
+})()
 var pendientes = {}   // jugadores sin sitio válido para la horda: nombre -> {ms, intentos}
 var hudError = false
 
@@ -364,7 +369,7 @@ function textoHud(ping, tps, vidas) {
   if (vidas != null) tv = ' ' + S + '8| ' + S + '7Vidas ' + (vidas <= 0 ? S + '8\u2620' : (vidas == 1 ? S + 'c' : S + 'a') + corazones(vidas))
   var cp = ping < 0 ? '7' : ping < 80 ? 'a' : ping < 160 ? 'e' : 'c'
   var ct = tps >= 19 ? 'a' : tps >= 15 ? 'e' : 'c'
-  return S + '7Ping ' + S + cp + (ping < 0 ? '?' : ping) + 'ms ' + S + '8| ' + S + '7TPS ' + S + ct + (Math.round(tps * 10) / 10).toFixed(1) + tv
+  return (MODO_PRUEBAS ? S + 'c' + S + 'lPRUEBAS ' + S + '8| ' : '') + S + '7Ping ' + S + cp + (ping < 0 ? '?' : ping) + 'ms ' + S + '8| ' + S + '7TPS ' + S + ct + (Math.round(tps * 10) / 10).toFixed(1) + tv
 }
 function pintarUno(p, tps, server) {
   if (tieneTag(p, 'copixts_sin_hud')) { p.paint({ copixts_hud: { remove: true } }); return }
@@ -760,7 +765,11 @@ ServerEvents.loaded(event => {
     guardar(server, 'copixts_avisado', '')
   }
   // MUNDO NUEVO: la primera vez que arranca se pone el borde y se empieza a pregenerar todo con Chunky
-  if (leer(server, 'copixts_pregen', '') == '') server.scheduleInTicks(200, () => empezarPregen(server))
+  if (leer(server, 'copixts_pregen', '') == '') {
+    if (MODO_PRUEBAS) { ponerBorde(server, BORDE_TAMANO); guardar(server, 'copixts_pregen', 'pruebas (sin pregenerar)') }   // en pruebas no se gastan 2 horas pregenerando
+    else server.scheduleInTicks(200, () => empezarPregen(server))
+  }
+  if (MODO_PRUEBAS) console.info('[Copixts] *** MODO PRUEBAS: mundo-pruebas, solo entran los OP ***')
   console.info('[Copixts] Evento en estado: ' + estado(server))
 })
 
@@ -781,9 +790,20 @@ function empezarPregen(server) {
   console.info('[Copixts] MUNDO NUEVO: pregenerando de -' + r + ' a ' + r + ' con Chunky (1-2 horas). Mejor que nadie juegue mientras tanto. Progreso: /evento pregenerar')
 }
 
+function esOp(server, jugador) {
+  try { return server.getPlayerList().isOp(jugador.getGameProfile()) } catch (e) { }
+  try { return jugador.hasPermissions(2) } catch (e) { }
+  return false
+}
 PlayerEvents.loggedIn(event => {
   var server = event.server
   var n = String(event.player.getGameProfile().getName())
+  if (MODO_PRUEBAS && !esOp(server, event.player)) {
+    console.info('[Copixts] Modo pruebas: ' + n + ' no es OP, se le saca.')
+    server.scheduleInTicks(5, () => cmd(server, 'kick ' + n + ' El servidor est\u00e1 en MODO PRUEBAS: solo puede entrar el staff. Vuelve cuando abra el evento.'))
+    return
+  }
+  if (MODO_PRUEBAS) server.scheduleInTicks(60, () => msg(server, n, 'Est\u00e1s en el MUNDO DE PRUEBAS (solo staff). Nada de aqu\u00ed afecta al mundo del evento. Gu\u00eda: /evento pruebas', 'aqua'))
   server.scheduleInTicks(40, () => {
     var est = estado(server)
     if (est == 'espera' && !esStaff(server, n) && !enLobby(server, n)) aLobby(server, n)
@@ -1097,6 +1117,14 @@ ServerEvents.commandRegistry(event => {
         responder(ctx, n + ' revivió con 1 vida y volvió al mundo.')
       } else responder(ctx, n + ' tendrá 1 vida cuando vuelva a entrar.')
     }))))
+    .then(Commands.literal('modo').executes(ctx => ok(ctx, s => responder(ctx, MODO_PRUEBAS ? 'MODO PRUEBAS: mundo-pruebas, solo entran los OP. Para volver al evento: stop y 2-INICIAR-SERVIDOR.bat' : 'Modo normal (mundo del evento).'))))
+    .then(Commands.literal('pruebas').executes(ctx => ok(ctx, s => guiaPruebas(ctx))))
+    .then(Commands.literal('simular_dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+      var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
+      if (estado(s) != 'iniciado') { responder(ctx, 'Primero /evento iniciar (el día se cuenta desde el inicio).'); return }
+      guardar(s, 'copixts_inicio_ms', Date.now() - (d - 1) * DIA_MS - 60000)
+      responder(ctx, 'Ahora el evento va por el DÍA ' + d + ': las hordas usan la tabla del día ' + d + ' y los zombis de día son los del día ' + d + '. Suministros: /evento dia ' + d)
+    }))))
     .then(Commands.literal('dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
       for (var i = num(s, 'copixts_dia_entregado', 0) + 1; i <= d; i++) entregarDia(s, i)
@@ -1105,10 +1133,27 @@ ServerEvents.commandRegistry(event => {
   )
 })
 
+function guiaPruebas(ctx) {
+  [
+    '--- GUÍA DE PRUEBAS (en orden) ---',
+    (MODO_PRUEBAS ? 'Estás en el MUNDO DE PRUEBAS (solo OP).' : 'OJO: esto es el mundo del EVENTO, no el de pruebas.'),
+    '1) Sala: /evento estado | /evento intro | entra otro OP y mira la sala',
+    '2) Avión: ve a una playa y /evento avion  -> /evento avion_ir',
+    '3) Inicio: /evento iniciar (cuenta y todos al avión) | vuelve a sala: /evento lobby',
+    '4) Ponte jugador: /evento staff <tu nombre> (quita staff) y /gamemode survival',
+    '5) Hordas: /evento oleada_a <tú> | /evento zombis 10 | /evento luna ahora | /evento luna fin',
+    '6) Días: /evento simular_dia 2 | /evento dia 2 (suministros) | /evento simular_dia 3',
+    '7) Vidas: muere 2 veces -> espectador | /evento revivir <tú> | /evento vidas',
+    '8) Día 2: /evento dia2 base | dia2 senal | acércate | jefes | cajas | dia2 luna_final 2 | dia2 reiniciar',
+    '9) Otros: /evento ping | lag | hud | pvp | congelar | traer | cerrar 1 + cerrar_cancelar',
+    'Al terminar: stop y abre 2-INICIAR-SERVIDOR.bat para volver al mundo del evento.'
+  ].forEach(l => responder(ctx, l))
+}
 function ayuda(ctx) {
   [
     '--- EVENTO ---',
-    '/evento estado  - cómo va el evento',
+    '/evento estado  - cómo va el evento | /evento modo  - normal o pruebas | /evento pruebas  - guía para probar todo',
+    '/evento simular_dia <1-3>  - hace como si el evento fuera por ese día (pruebas)',
     '/evento intro  - muestra el video de intro a todos',
     '/evento iniciar  - cuenta regresiva y todos al mundo',
     '/evento iniciar_con_intro <segundos>  - video y luego inicia',
