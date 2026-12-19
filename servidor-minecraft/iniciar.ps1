@@ -156,6 +156,7 @@ function Respaldo-AlIniciar {
 # Cambia en server.properties el mundo (level-name) y el mensaje de la lista de servidores (motd), y le
 # dice a KubeJS en qué modo está (kubejs\config\copixts-modo.json). El modo normal SIEMPRE vuelve a
 # poner level-name=world, así que abrir 2-INICIAR-SERVIDOR.bat deja todo como siempre.
+$PuertoPruebas = 25566
 function Poner-Modo {
     $props = Join-Path $dir 'server.properties'
     $utf8 = New-Object Text.UTF8Encoding($false)
@@ -166,6 +167,10 @@ function Poner-Modo {
         $lineas = [IO.File]::ReadAllLines($props, $utf8)
         for ($i = 0; $i -lt $lineas.Length; $i++) {
             if ($lineas[$i] -match '^\s*level-name\s*=') { $lineas[$i] = if ($Pruebas) { 'level-name=mundo-pruebas' } else { 'level-name=world' } }
+            # pruebas en OTRO puerto (25566): el túnel del evento (25565) y el launcher no lo ven; solo se
+            # entra por el túnel privado de pruebas que crees en playit (apuntando a 127.0.0.1:25566)
+            elseif ($lineas[$i] -match '^\s*server-port\s*=') { $lineas[$i] = if ($Pruebas) { "server-port=$PuertoPruebas" } else { 'server-port=25565' } }
+            elseif ($lineas[$i] -match '^\s*query\.port\s*=') { $lineas[$i] = if ($Pruebas) { "query.port=$PuertoPruebas" } else { 'query.port=25565' } }
             elseif ($lineas[$i] -match '^\s*motd\s*=') {
                 if ($Pruebas) {
                     if ($lineas[$i] -ne $motdPruebas) { [IO.File]::WriteAllText($guardado, $lineas[$i], $utf8) }
@@ -183,6 +188,8 @@ function Poner-Modo {
         Write-Host ""
         Write-Host "=============== MODO PRUEBAS ===============" -ForegroundColor Magenta
         Write-Host " Mundo: carpeta mundo-pruebas (el mundo del evento NO se toca)" -ForegroundColor Magenta
+        Write-Host " Puerto $($PuertoPruebas): el launcher y la dirección del evento NO lo ven (sale apagado)." -ForegroundColor Magenta
+        Write-Host " Se entra solo con la dirección del túnel PRIVADO de pruebas de playit (127.0.0.1:$PuertoPruebas)." -ForegroundColor Magenta
         Write-Host " Solo entran los OP. Dar acceso a alguien: escribe aquí  op <nombre>" -ForegroundColor Magenta
         Write-Host " Para volver al evento: stop y luego 2-INICIAR-SERVIDOR.bat" -ForegroundColor Magenta
         Write-Host " Mundo de pruebas nuevo: con el servidor apagado borra la carpeta mundo-pruebas" -ForegroundColor Magenta
