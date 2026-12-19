@@ -88,9 +88,11 @@ function d2rot(dx, dz, rot) {
 function d2punto(s, dx, dz) { var r = d2rot(dx, dz, s.rot); return [s.x + r[0], s.z + r[1]] }
 function d2coords(s) { return 'X ' + s.x + '  Y ' + s.y + '  Z ' + s.z }
 function d2ow(c) { return 'execute in minecraft:overworld run ' + c }
-function d2vivos(server) { return jugadores(server).filter(n => elegible(server, n)) }
+// Quién activa la base: cualquiera en SUPERVIVENCIA en el mundo, también el staff (así se puede probar).
+// Para mirar sin activar nada: ponerse en espectador o creativo (/evento dia2 ir ya te pone en espectador).
+function d2vivos(server) { return jugadores(server).filter(n => cmd(server, 'execute as ' + n + ' at @s if dimension minecraft:overworld if entity @s[gamemode=survival]') > 0) }
 function d2cercaDe(server, x, y, z, radio) {
-  return cmd(server, 'execute in minecraft:overworld positioned ' + x + ' ' + y + ' ' + z + ' if entity @a[gamemode=survival,tag=!copixts_staff,distance=..' + radio + ']')
+  return cmd(server, 'execute in minecraft:overworld positioned ' + x + ' ' + y + ' ' + z + ' if entity @a[gamemode=survival,distance=..' + radio + ']')
 }
 function d2cerca(server, s, radio) { return d2cercaDe(server, s.x, s.y, s.z, radio) }
 function d2escala(server) { return Math.max(1, d2vivos(server).length) }
@@ -450,7 +452,7 @@ function d2asegurar(server) {
   s.asegurado = true; s.fase = 'asegurado'; s.tAsegurado = Date.now()
   var x = s.x, y = s.y, z = s.z
   // quienes estaban en la base: se llevan el mérito (etiqueta copixts_dia2 para el día 3)
-  var ganadores = jugadores(server).filter(n => elegible(server, n) &&
+  var ganadores = d2vivos(server).filter(n =>
     cmd(server, 'execute in minecraft:overworld positioned ' + x + ' ' + y + ' ' + z + ' if entity @a[name=' + n + ',distance=..' + d2tipo(s).ganadores + ']') > 0)
   s.ganadores = ganadores
   d2guardar(server, s)
@@ -654,8 +656,9 @@ ServerEvents.commandRegistry(event => {
         var st = d2(s), n = quien(ctx)
         if (!st.base) { responder(ctx, 'Todavía no hay base colocada.'); return }
         if (!esStaff(s, n)) cmd(s, 'tag ' + n + ' add copixts_staff')
+        cmd(s, 'gamemode spectator ' + n)
         cmd(s, 'execute in minecraft:overworld run tp ' + n + ' ' + st.x + ' ' + (st.y + 1) + ' ' + st.z)
-        responder(ctx, 'Estás en el helipuerto de la base (como staff: no despiertas zonas ni jefes). /evento volver para volver.')
+        responder(ctx, 'Estás en el helipuerto de la base en ESPECTADOR (así no despiertas zonas ni jefes). En supervivencia sí se activa todo.')
       })))
       .then(Commands.literal('probar').executes(ctx => ok2(ctx, s => d2probar(ctx, s, 15, 5)))
         .then(INT('min_luna').executes(ctx => ok2(ctx, s => d2probar(ctx, s, Arguments.INTEGER.getResult(ctx, 'min_luna'), 5)))
@@ -680,7 +683,7 @@ ServerEvents.commandRegistry(event => {
         var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }
         if (st.fase != 'llegada' && st.fase != 'senal') { st.fase = 'llegada'; st.tSenal = st.tSenal || Date.now(); st.m1 = true; st.m2 = true }
         st.llegada = true; st.proxRefuerzo = Date.now() + D2_REFUERZOS_SEG * 1000; d2guardar(s, st)
-        responder(ctx, 'Jefes listos: cada uno aparece cuando un jugador (supervivencia, no staff) se acerca a su zona. El lanzamiento cae al acercarse al helipuerto.')
+        responder(ctx, 'Jefes listos: cada uno aparece cuando alguien en supervivencia se acerca a su zona. El lanzamiento cae al acercarse al helipuerto.')
       })))
       .then(Commands.literal('jefes_ya').executes(ctx => ok2(ctx, s => {
         var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }

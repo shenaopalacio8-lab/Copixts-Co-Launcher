@@ -32,6 +32,7 @@ LO QUE PASA EN EL JUEGO (solo, sin que hagas nada)
   8. Amanece y sale "FIN DEL DÍA 2" con los nombres de quienes aseguraron los suministros.
 
 PROBARLO ANTES (en el mundo de pruebas)
+  La base solo se activa con jugadores en SUPERVIVENCIA (staff incluido). En espectador o creativo no pasa nada.
   /evento dia2 probar   -> todo empieza al instante; la luna final llega a los 15 min.
   Para terminar la prueba: /evento dia2 cancelar  y  /evento staff <tu nombre>.
 
@@ -53,6 +54,10 @@ DETALLE COMPLETO (del documento del servidor)
       y luego empieza sola. La luna final llega a los 15 min y dura 5 (a tu medida:
       /evento dia2 probar <min_luna> <duración>, ej. /evento dia2 probar 5 2).
       Para terminar la prueba: /evento dia2 cancelar y /evento staff <tu nombre> (te devuelve el staff).
+    QUIÉN ACTIVA LA BASE (arreglado el 19/12 a las 14:55): cualquiera en SUPERVIVENCIA dentro del mundo,
+      también el staff. Antes el staff no activaba nada (ni zonas ni jefes) aunque estuviera en
+      supervivencia: por eso al ir a probar no salían ni los jefes ni los zombis. Para mirar la base
+      sin despertar nada: ponerte en espectador o creativo (/evento dia2 ir ya te pone en espectador).
     QUÉ PASA:
       1. SEÑAL: a la hora programada todos oyen una alarma de emergencia y reciben por la "radio"
          (chat) la transmisión con las coordenadas del COMPLEJO MILITAR ABANDONADO, más un título con
@@ -117,7 +122,7 @@ DETALLE COMPLETO (del documento del servidor)
       base [rot]      coloca la base de 200 x 200 con el centro donde estás
       base_grande [rot] / base_chica [rot]   la de 400 x 400 / la de 72 x 72
       base_auto       busca sitio y coloca la base de 200 x 200 sola
-      ir              te lleva al helipuerto (como staff: no despiertas zonas ni jefes; /evento volver)
+      ir              te lleva al helipuerto en espectador (no despiertas zonas ni jefes; /evento volver)
       sesion <horas>  programa todo el día para una sesión de esas horas
       programar <min_señal> <min_luna> [duración]   programa a tu medida (minutos desde ahora)
       senal           manda la transmisión YA
@@ -133,7 +138,7 @@ DETALLE COMPLETO (del documento del servidor)
       vuelve a usar /evento dia2 base en el mismo sitio (con /evento dia2 ir llegas al centro exacto).
       Si algo se queda raro: /evento dia2 cancelar, /evento hora dia y /gamerule doDaylightCycle true.
     PROBAR A MANO (si no quieres usar /evento dia2 probar): /evento dia2 base -> espera las piezas ->
-      /evento dia2 senal -> acércate en SUPERVIVENCIA sin ser staff -> recorre zonas -> mata a los jefes
+      /evento dia2 senal -> acércate en SUPERVIVENCIA -> recorre zonas -> mata a los jefes
       -> mira las cajas -> /evento dia2 luna_final 2 -> /evento dia2 reiniciar.
     Archivos: kubejs\server_scripts\copixts_dia2.js (números ajustables arriba del todo),
       datapacks-evento\copixts-evento\data\copixts\structures\base_media\, base_grande\ y base_militar.nbt,
