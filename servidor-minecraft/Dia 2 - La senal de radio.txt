@@ -138,6 +138,70 @@ DETALLE COMPLETO (del documento del servidor)
         una pistola. Vienen descargadas: hay que recargar.
       EQUIPO: 2 piezas de armadura militar (lrarmor), 60 % mochila (Backpacked), escudo, herramientas.
       MÉDICO: manzanas doradas, vacunas, Rad-Away, pociones, latas y 10 % manzana dorada encantada.
+    ============== /senal: PANEL DE CONTROL DEL DÍA 2 (19/12/2026 18:30) ==============
+    Lo normal ahora es manejar el día 2 con /senal (el /evento dia2 ... de antes sigue funcionando igual).
+    MANUAL RÁPIDO (sin tocar archivos):
+      1. Coloca la base (una sola vez): párate donde quieras el helipuerto -> /evento dia2 base
+         -> espera "Base lista". Mejor en terreno ya generado (ver LAG abajo).
+      2. /senal iniciar 15   -> todos reciben el aviso y la cuenta regresiva arranca sola.
+         Avisos automáticos a los 15, 10, 5, 3 y 1 minuto, 30 s y 10 s (solo los que caben: con
+         /senal iniciar 3 salen 1 min, 30 s y 10 s). Barra arriba con la cuenta, títulos y sonido.
+         Al llegar a 0: "TRANSMISIÓN DE EMERGENCIA..." y empieza la señal (coordenadas, horda, jefes...).
+         La luna de sangre final queda programada sola 90 min después de la señal (dura 25).
+      3. Mientras tanto: /senal (estado). Al acabar la luna final sale el RESUMEN a todos y se limpia solo.
+      4. Si hay que cortar: /senal finalizar. Para repetir: /senal reiniciar y otra vez /senal iniciar.
+    COMANDOS (OP = nivel 2 de permisos, como /evento):
+      /senal  o  /senal estado     cualquiera: fase, cuenta regresiva, coordenadas, jefes caídos,
+                                   luna final. El staff ve además participantes, zombis de la base
+                                   cargados, jefes vivos y el estado técnico.
+      /senal ayuda                 lista de comandos
+      /senal iniciar               (OP) señal YA
+      /senal iniciar <minutos>     (OP) programa la señal (1-1440 min) con avisos automáticos
+      /senal cancelar              (OP) anula la cuenta regresiva (y la luna programada)
+      /senal finalizar             (OP) termina ordenado: corta la luna si está, mensaje de fin,
+                                   resumen, borra zombis/jefes/barras de la base. La base se queda.
+      /senal reiniciar             (OP) como nuevo: sin zombis, jefes, jaula ni cajas; conserva la base
+                                   y su respaldo del terreno. No duplica nada.
+      /senal saltar transmision    (OP) se salta la cuenta regresiva y manda la señal ya
+      /senal saltar combate        (OP) marca la llegada, cae el lanzamiento y salen los jefes que falten
+      /senal saltar suministros    (OP) retira los jefes y abre las cajas del helipuerto
+      /senal saltar luna           (OP) luna de sangre final dentro de 1 minuto
+      /senal saltar final          (OP) igual que finalizar
+      /senal luna [minutos]        (OP) luna final en 1 minuto (con la duración que digas)
+      /senal recuperar             (OP) arregla lo atascado sin reiniciar: señal atrasada, 3 jefes
+                                   muertos sin recompensa, cajas que faltan, luna marcada pero apagada
+      /senal estadisticas          (OP) participantes, infectados abatidos (y los 3 mejores), quién
+                                   mató a cada jefe, cajas abiertas, sobrevivientes, duración, estado
+      /senal recargar              (OP) vuelve a leer la configuración
+    FASES (las muestra /senal): PREPARACIÓN (cuenta regresiva) -> TRANSMISIÓN (radio, ~30 s) ->
+      LOCALIZACIÓN (coordenadas) -> COMBATE (alguien llegó o hay jefes despiertos) -> SUMINISTROS ->
+      LUNA DE SANGRE -> FINALIZADO. No se puede iniciar otra vez con un evento en curso.
+    CONFIGURACIÓN: kubejs\config\copixts-senal.json (luego /senal recargar):
+      avisos_segundos, sonidos, titulos, barra_cuenta, barra_evento, luna_tras_minutos (0 = no
+      programar la luna), luna_duracion_minutos, tope_zombis_base, refuerzos_cada_segundos,
+      aviso_senal_debil_minutos, jefes_vida_x, luna_tope_zombis_por_jugador, luna_horda_cada_segundos,
+      mensaje_programado ({tiempo} = el tiempo que falta), mensaje_inicio. Si el archivo se rompe se usan
+      los valores por defecto; si lo borras se crea otra vez solo.
+    SEGURIDAD Y RECUPERACIÓN (todo se guarda en el mundo y va por reloj real):
+      - Servidor apagado durante la cuenta regresiva: al volver, si ya tocaba, empieza 2 min después
+        de arrancar con aviso (no de golpe). La luna final atrasada se da con 3 min de margen.
+      - Reinicio en pleno combate: zonas, jefes despiertos/caídos y estadísticas siguen guardados.
+        Si los 3 jefes habían caído pero la recompensa no salió, sale sola al minuto.
+      - /senal iniciar dos veces: la segunda se rechaza y dice qué hacer.
+      - Nadie va a la base: la luna final igual llega; el resumen dice "sin suministros".
+      - Tras finalizar, los zombis de la base que estaban en zonas sin cargar se borran solos al cargarse.
+    ARREGLADO AL REVISAR: /evento dia2 probar y reiniciar perdían el respaldo del terreno (por eso
+      /evento dia2 borrar dejó plano el sitio de la prueba de las 17:51); la luna con /evento dia2
+      luna_final cambiaba la fase a "programado" sin señal; la lista de jugadores se calculaba varias
+      veces cada 2 s (ahora una vez por tick).
+    LAG (de los registros de hoy): lo que más pesa es GENERAR TERRENO NUEVO. A las 16:09 (base buscada
+      a 700-1100 bloques) el servidor llegó a 20-27 s de retraso; con la base ya puesta (17:51) los picos
+      fueron de 2-7 s y coinciden con avisos "Undermod UW05" (terreno nuevo generándose al explorar).
+      El mundo principal no está pregenerado del todo (la tarea de Chunky guardada es la del mundo de
+      pruebas, y quedó cancelada). Antes del evento: /evento pregenerar empezar en el mundo principal y
+      dejarlo terminar. Mientras, conviene poner la base cerca del centro, en zona ya recorrida.
+    Archivos: kubejs\server_scripts\copixts_senal.js (nuevo), copixts_dia2.js (cambios pequeños),
+      kubejs\config\copixts-senal.json (nuevo). Copia de antes: Respaldos-eventos\2026-12-19_antes-de-senal\
     PROBAR EN EL MUNDO DEL EVENTO: párate donde quieras -> /evento dia2 base -> espera el aviso
       "Base lista" -> /evento dia2 senal (o probar) -> ... -> /evento dia2 borrar (queda como antes).
       OJO LAG: poner la base en terreno que nadie ha visitado obliga a generar mundo nuevo (mucho lag y

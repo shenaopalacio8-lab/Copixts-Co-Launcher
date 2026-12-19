@@ -77,6 +77,14 @@ function d2(server) {
 }
 function d2guardar(server, s) { guardar(server, 'copixts_d2', JSON.stringify(s)) }
 function d2fase(server) { return d2(server).fase || 'off' }
+// estado nuevo que CONSERVA la base colocada y su respaldo del terreno (antes reiniciar/probar perdían el respaldo
+// y /evento dia2 borrar dejaba el sitio plano en vez de devolverlo como estaba)
+function d2baseDe(s, extra) {
+  var n = { fase: 'off' }
+  if (s.base) { n.base = true; n.tipo = s.tipo || 'chica'; n.x = s.x; n.y = s.y; n.z = s.z; n.rot = s.rot; n.colocando = s.colocando; n.resp = s.resp || [] }
+  if (extra) for (var k in extra) n[k] = extra[k]
+  return n
+}
 function d2tipo(s) { return D2_TIPOS[s.tipo || 'chica'] || D2_TIPOS.chica }   // (bases guardadas antes de tener tipo = la pequeña)
 function d2rot(dx, dz, rot) {
   rot = String(rot || '0')
@@ -90,7 +98,14 @@ function d2coords(s) { return 'X ' + s.x + '  Y ' + s.y + '  Z ' + s.z }
 function d2ow(c) { return 'execute in minecraft:overworld run ' + c }
 // Quién activa la base: cualquiera en SUPERVIVENCIA en el mundo, también el staff (así se puede probar).
 // Para mirar sin activar nada: ponerse en espectador o creativo (/evento dia2 ir ya te pone en espectador).
-function d2vivos(server) { return jugadores(server).filter(n => cmd(server, 'execute as ' + n + ' at @s if dimension minecraft:overworld if entity @s[gamemode=survival]') > 0) }
+var D2_MEMO = { t: -1, vivos: null }
+function d2vivos(server) {          // se pide varias veces por revisión: se calcula una sola vez por tick
+  var tk = Number(server.getTickCount())
+  if (D2_MEMO.t == tk && D2_MEMO.vivos) return D2_MEMO.vivos
+  D2_MEMO.t = tk
+  D2_MEMO.vivos = jugadores(server).filter(n => cmd(server, 'execute as ' + n + ' at @s if dimension minecraft:overworld if entity @s[gamemode=survival]') > 0)
+  return D2_MEMO.vivos
+}
 function d2cercaDe(server, x, y, z, radio) {
   return cmd(server, 'execute in minecraft:overworld positioned ' + x + ' ' + y + ' ' + z + ' if entity @a[gamemode=survival,distance=..' + radio + ']')
 }
@@ -295,6 +310,8 @@ function d2senal(server) {
   }
   s.fase = 'senal'; s.tSenal = Date.now(); s.m1 = false; s.m2 = false; s.llegada = false; s.zonas = []; s.drop = false
   s.jefes = []; s.muertos = []; s.tJefe = {}; s.faltan = {}; s.asegurado = false; s.ganadores = []
+  s.limpiar = false; s.furia = {}; s.vidaJefe = {}; s.lunaHecha = false
+  s.st = { inicio: Date.now(), bajas: 0, top: {}, jefes: {}, part: [] }
   d2guardar(server, s)
   d2alarmaRadio(server)
   d2voz(server, 'senal', 60)
@@ -394,7 +411,7 @@ function d2nbtJefe(j, vida) {
     'Health:' + vida + 'f,Attributes:[{Name:"minecraft:generic.max_health",Base:' + vida + 'd},{Name:"minecraft:generic.attack_damage",Base:' + j.dano + 'd},' +
     '{Name:"minecraft:generic.armor",Base:' + j.armadura + 'd},{Name:"minecraft:generic.follow_range",Base:56d},{Name:"minecraft:generic.knockback_resistance",Base:0.8d}]}'
 }
-function d2vidaJefe(server, j) { return Math.round(j.vida * Math.min(3, 1 + 0.3 * (d2escala(server) - 1))) }
+function d2vidaJefe(server, j) { return Math.round(j.vida * senalCfg('jefes_vida_x', 1) * Math.min(3, 1 + 0.3 * (d2escala(server) - 1))) }
 // cada jefe aparece cuando un jugador se acerca a su zona
 function d2sacarJefe(server, k) {
   var s = d2(server), j = D2_JEFES.filter(x => x.k == k)[0], t = d2tipo(s)
@@ -528,7 +545,7 @@ function d2refuerzos(server, s) {
 function d2jefeCaido(server, k) {
   var s = d2(server)
   if (!s.jefes || s.jefes.indexOf(k) < 0 || (s.muertos || []).indexOf(k) >= 0) return
-  s.muertos = (s.muertos || []).concat([k])
+  s.muertos = (s.muertos || []).concat([k]); s.tUltimoJefe = Date.now()
   d2guardar(server, s)
   var j = D2_JEFES.filter(x => x.k == k)[0]
   cmd(server, 'bossbar remove copixts:d2_' + k)
@@ -660,6 +677,7 @@ function d2acabarLuna(server) {
     titulo(server, '@a', 'FIN DEL DÍA 2', g.length ? 'Los suministros fueron para: ' + g.join(', ') : 'Nadie aseguró los suministros', 'gold')
   })
   console.info('[Copixts] Día 2 terminado. Ganadores de los suministros: ' + ((s.ganadores || []).join(', ') || 'ninguno'))
+  server.scheduleInTicks(160, () => senalCerrar(server, 'completado'))
 }
 
 
@@ -671,8 +689,8 @@ function d2reloj(server) {
     s.fase = s.asegurado ? 'asegurado' : s.llegada ? 'llegada' : s.tSenal ? 'senal' : 'off'; d2guardar(server, s)
   }
   var f = s.fase || 'off'
-  if (f == 'off' && !s.lunaFinal) return
-  if (f == 'programado') { if (s.tSenalProg && ahora >= s.tSenalProg) d2senal(server) }
+  if ((f == 'off' || f == 'terminado') && !s.lunaFinal && !(s.tLuna && !s.lunaEmpezada)) return
+  if (f == 'programado') { if (s.tSenalProg && ahora >= s.tSenalProg) senalArrancar(server) }
   else if (f == 'senal' || f == 'llegada') {
     if (!s.m1 && ahora - s.tSenal > 120000) {
       s.m1 = true; d2guardar(server, s)
@@ -685,6 +703,8 @@ function d2reloj(server) {
     d2revisarZonas(server, s); s = d2(server)
     if (!s.llegada && d2cerca(server, s, d2tipo(s).llegada) > 0) { d2llegada(server, s); s = d2(server) }
     if (!s.asegurado) { d2revisarJefesNuevos(server, s); s = d2(server) }
+    // recuperación: los 3 jefes cayeron pero la recompensa no salió (p. ej. el servidor se reinició justo entonces)
+    if (!s.asegurado && (s.muertos || []).length >= D2_JEFES.length && ahora - (s.tUltimoJefe || 0) > 60000) { d2comprobarYAsegurar(server); s = d2(server) }
     if ((s.jefes || []).length && !s.asegurado) {
       d2barras(server, s)
       d2revisarJefes(server, s); s = d2(server)
@@ -716,8 +736,8 @@ function d2recordatorio(server, s) {
 // ---------------- programar el día ----------------
 function d2programar(server, minSenal, minLuna, durLuna) {
   var s = d2(server), ahora = Date.now()
-  if (s.fase == 'off' || s.fase == 'fin' || !s.fase) s.fase = 'programado'
-  s.tSenalProg = ahora + Math.max(0, minSenal) * 60000
+  if (s.fase == 'off' || s.fase == 'fin' || s.fase == 'terminado' || !s.fase) s.fase = 'programado'
+  s.tSenalProg = ahora + Math.max(0, minSenal) * 60000; s.tProgTotal = Math.max(0, minSenal) * 60000; s.avisados = null
   s.tLuna = ahora + Math.max(minSenal + 1, minLuna) * 60000
   s.lunaMin = durLuna || D2_LUNA_MIN
   s.lunaAvisada = false; s.lunaEmpezada = false
@@ -779,7 +799,6 @@ ServerEvents.commandRegistry(event => {
   var lunaYa = (ctx, s, minutos) => {
     var st = d2(s); st.tLuna = Date.now() + D2_LUNA_AVISO_SEG * 1000; st.lunaAvisada = false; st.lunaEmpezada = false
     st.lunaMin = minutos || st.lunaMin || D2_LUNA_MIN
-    if (!st.fase || st.fase == 'off' || st.fase == 'fin') st.fase = 'programado'
     d2guardar(s, st); responder(ctx, 'Alerta mundial ya; la luna de sangre final empieza en 1 minuto y dura ' + st.lunaMin + ' min.')
   }
   event.register(Commands.literal('evento')
@@ -865,9 +884,7 @@ ServerEvents.commandRegistry(event => {
         responder(ctx, 'Día 2 cancelado (la base y sus zombis siguen ahí; /evento dia2 limpiar para quitar los zombis).')
       })))
       .then(Commands.literal('reiniciar').executes(ctx => ok2(ctx, s => {
-        var st = d2(s), nuevo = { fase: 'off' }
-        if (st.base) { nuevo.base = true; nuevo.tipo = st.tipo || 'chica'; nuevo.x = st.x; nuevo.y = st.y; nuevo.z = st.z; nuevo.rot = st.rot }
-        d2guardar(s, nuevo); cmd(s, 'tag @a remove copixts_dia2')
+        d2guardar(s, d2baseDe(d2(s))); cmd(s, 'tag @a remove copixts_dia2')
         D2_JEFES.forEach(j => cmd(s, 'bossbar remove copixts:d2_' + j.k))
         responder(ctx, 'Día 2 reiniciado (se conserva la base colocada; la jaula y las cajas del helipuerto se quedan). Para probar otra vez: /evento dia2 senal')
       })))
@@ -951,7 +968,7 @@ function d2empezarPrueba(server, n, minLuna, durLuna) {
     guardar(server, 'copixts_oleada_ms', Date.now() + num(server, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000)
     msg(server, n, 'El evento estaba en espera: lo puse EN MARCHA como día 2 sin mover a nadie (para volver a la sala de espera: /evento lobby).', 'gray')
   }
-  var nuevo = { fase: 'off', base: true, tipo: s.tipo || 'chica', x: s.x, y: s.y, z: s.z, rot: s.rot, colocando: s.colocando }
+  var nuevo = d2baseDe(s)
   d2guardar(server, nuevo)
   cmd(server, 'tag @a remove copixts_dia2')
   // tú de jugador, fuera del portón sur, para entrar como lo harán los demás

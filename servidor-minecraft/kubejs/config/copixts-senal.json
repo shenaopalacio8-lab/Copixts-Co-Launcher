@@ -1,0 +1,26 @@
+{
+  "_leeme": "Ajustes del día 2 'La señal de radio' (/senal). Cambia los números, guarda y escribe /senal recargar en el juego. Si rompes el formato, se usan los valores por defecto (bórralo y se vuelve a crear).",
+  "avisos_segundos": [
+    900,
+    600,
+    300,
+    180,
+    60,
+    30,
+    10
+  ],
+  "sonidos": true,
+  "titulos": true,
+  "barra_cuenta": true,
+  "barra_evento": true,
+  "luna_tras_minutos": 90,
+  "luna_duracion_minutos": 25,
+  "tope_zombis_base": 90,
+  "refuerzos_cada_segundos": 45,
+  "aviso_senal_debil_minutos": 10,
+  "jefes_vida_x": 1.0,
+  "luna_tope_zombis_por_jugador": 22,
+  "luna_horda_cada_segundos": 120,
+  "mensaje_programado": "ATENCIÓN, SOBREVIVIENTES: Se ha detectado una transmisión de emergencia. Una operación especial comenzará en {tiempo}. Preparen sus armas y suministros.",
+  "mensaje_inicio": "TRANSMISIÓN DE EMERGENCIA: La señal ha sido localizada. Las coordenadas de la operación están disponibles. ¡Comienza la misión!"
+}
