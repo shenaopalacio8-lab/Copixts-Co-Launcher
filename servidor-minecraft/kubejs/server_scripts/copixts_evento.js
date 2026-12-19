@@ -8,6 +8,7 @@
 //  - Suministros automáticos: día 1 al empezar, día 2 a las 24 h, día 3 a las 48 h (para llegar bien armados al final)
 // Casi todo se hace con comandos normales de Minecraft para que sea fácil de revisar y cambiar.
 //  - Luna de sangre: cada 5 noches (y cuando quieras con /evento luna), cielo rojo y zombis de todo tipo
+//  - 2 vidas por jugador: al gastarlas queda en espectador para siempre (/evento vidas, /evento revivir)
 //  - Ping y TPS del servidor arriba a la derecha (pequeño), avión estrellado con /evento avion
 // Comandos: /evento ayuda   (necesitan ser OP)
 
@@ -31,6 +32,7 @@ var MAX_ZOMBIS = 260                     // con más zombis cargados que esto (o
 var TPS_MINIMO = 15
 var DIA_ZOMBIS_CADA = 600                // de día, cada 30 s se revisa si hay que traer zombis de los mods cerca de cada jugador
 var DIA_ZOMBIS_MAX = [4, 6, 8]           // zombis de mods que como mínimo rondan a cada jugador de día (día 1, 2, 3 del evento)
+var VIDAS = 2                            // vidas por jugador durante el evento; al gastarlas queda en espectador para siempre
 var ITEMS_LIMPIEZA = 800
 var BORDE_TAMANO = 5000                  // borde del mundo (bloques de lado, centrado en 0 0 = de -2500 a 2500): la zona que se pregenera con Chunky                 // si hay más objetos tirados en el suelo, se limpian solos (con aviso)
 
@@ -176,6 +178,7 @@ function salidaAlMundo(server, sel) {
     cmd(server, 'execute in minecraft:overworld positioned ' + c[0] + ' 0 ' + c[1] + ' positioned over motion_blocking_no_leaves run tp ' + sel + ' ~ ~ ~')
   }
   cmd(server, 'gamemode survival ' + sel)
+  cmd(server, 'gamemode spectator @a[tag=copixts_eliminado]')
   cmd(server, 'effect clear ' + sel)
   cmd(server, 'effect give ' + sel + ' minecraft:resistance 30 2 true')
   cmd(server, 'effect give ' + sel + ' minecraft:slow_falling 10 0 true')
@@ -196,6 +199,8 @@ function iniciar(server) {
   server.scheduleInTicks(10 * 20 + 2, () => {
     var ahora = Date.now()
     guardar(server, 'copixts_estado', 'iniciado')
+    guardarMuertes(server, {})
+    cmd(server, 'tag @a remove copixts_eliminado')
     guardar(server, 'copixts_inicio_ms', ahora)
     guardar(server, 'copixts_oleada_ms', ahora + MINUTOS_OLEADA * 60000)
     guardar(server, 'copixts_avisado', '')
@@ -352,15 +357,20 @@ function tieneTag(p, tag) {
   try { return p.tags.contains(tag) } catch (e) { }
   return false
 }
-function textoHud(ping, tps) {
+function corazones(n) { var t = ''; for (var i = 0; i < n; i++) t += '\u2764'; return t }
+function textoHud(ping, tps, vidas) {
   var S = '\u00a7'
+  var tv = ''
+  if (vidas != null) tv = ' ' + S + '8| ' + S + '7Vidas ' + (vidas <= 0 ? S + '8\u2620' : (vidas == 1 ? S + 'c' : S + 'a') + corazones(vidas))
   var cp = ping < 0 ? '7' : ping < 80 ? 'a' : ping < 160 ? 'e' : 'c'
   var ct = tps >= 19 ? 'a' : tps >= 15 ? 'e' : 'c'
-  return S + '7Ping ' + S + cp + (ping < 0 ? '?' : ping) + 'ms ' + S + '8| ' + S + '7TPS ' + S + ct + (Math.round(tps * 10) / 10).toFixed(1)
+  return S + '7Ping ' + S + cp + (ping < 0 ? '?' : ping) + 'ms ' + S + '8| ' + S + '7TPS ' + S + ct + (Math.round(tps * 10) / 10).toFixed(1) + tv
 }
-function pintarUno(p, tps) {
+function pintarUno(p, tps, server) {
   if (tieneTag(p, 'copixts_sin_hud')) { p.paint({ copixts_hud: { remove: true } }); return }
-  p.paint({ copixts_hud: { type: 'text', text: textoHud(pingDe(p), tps), x: -3, y: 3, alignX: 'right', alignY: 'top', scale: 0.75, shadow: true, draw: 'ingame' } })
+  var vidas = null
+  if (server && estado(server) != 'espera') vidas = vidasDe(server, String(p.getGameProfile().getName()))
+  p.paint({ copixts_hud: { type: 'text', text: textoHud(pingDe(p), tps, vidas), x: -3, y: 3, alignX: 'right', alignY: 'top', scale: 0.75, shadow: true, draw: 'ingame' } })
 }
 function quitarHud(p) { try { p.paint({ copixts_hud: { remove: true } }) } catch (e) { } }
 function pintarHud(server) {
@@ -368,7 +378,7 @@ function pintarHud(server) {
   var tps = tpsDe(server)
   var l = server.getPlayerList().getPlayers()
   for (var i = 0; i < l.size(); i++) {
-    try { pintarUno(l.get(i), tps) } catch (e) { if (!hudError) { hudError = true; console.warn('[Copixts] HUD de ping/TPS: ' + e) } }
+    try { pintarUno(l.get(i), tps, server) } catch (e) { if (!hudError) { hudError = true; console.warn('[Copixts] HUD de ping/TPS: ' + e) } }
   }
 }
 function hudTodos(server, on) {
@@ -596,6 +606,65 @@ function programarAviso(server, id, enSeg, quedan) {
   server.scheduleInTicks(enSeg * 20, () => avisoCierre(server, id, quedan))
 }
 
+// ---------------- vidas ----------------
+// Cada jugador tiene VIDAS vidas durante el evento (solo cuentan las muertes en el mundo del evento, en
+// supervivencia, con el evento iniciado). Al gastarlas queda en ESPECTADOR para siempre (aunque salga y
+// vuelva a entrar). Se guarda en el mundo: copixts_muertes = {"nombre": muertes}.
+function muertesMapa(server) {
+  try { return JSON.parse(leer(server, 'copixts_muertes', '{}')) || {} } catch (e) { return {} }
+}
+function guardarMuertes(server, m) { guardar(server, 'copixts_muertes', JSON.stringify(m)) }
+function vidasMax(server) { return num(server, 'copixts_vidas_max', VIDAS) }
+function vidasDe(server, n) { return Math.max(0, vidasMax(server) - (muertesMapa(server)[n] || 0)) }
+function eliminado(server, n) { return vidasDe(server, n) <= 0 }
+function aEspectador(server, n) {
+  cmd(server, 'tag ' + n + ' add copixts_eliminado')
+  cmd(server, 'gamemode spectator ' + n)
+}
+function registrarMuerte(server, n) {
+  if (estado(server) != 'iniciado') return
+  var m = muertesMapa(server)
+  m[n] = (m[n] || 0) + 1
+  guardarMuertes(server, m)
+  var quedan = vidasDe(server, n)
+  console.info('[Copixts] ' + n + ' murió (' + m[n] + ' muertes, le quedan ' + quedan + ' vidas)')
+  if (quedan <= 0) msg(server, '@a', n + ' se quedó sin vidas y ya no puede jugar. Ahora observa como espectador.', 'dark_red')
+  else msg(server, '@a', n + ' murió. Le queda' + (quedan == 1 ? ' 1 vida.' : 'n ' + quedan + ' vidas.'), 'red')
+}
+function despuesDeRevivir(server, n) {
+  if (estado(server) == 'espera') return
+  if (eliminado(server, n)) {
+    aEspectador(server, n)
+    titulo(server, n, 'ELIMINADO', 'Te quedaste sin vidas. Ahora eres espectador.', 'dark_red')
+    cmd(server, 'execute as ' + n + ' at @s run playsound minecraft:entity.wither.death master @s ~ ~ ~ 0.6 0.6')
+  } else if (estado(server) == 'iniciado') {
+    var q = vidasDe(server, n)
+    titulo(server, n, q == 1 ? 'ÚLTIMA VIDA' : 'Te quedan ' + q + ' vidas', q == 1 ? 'Si mueres otra vez, quedas fuera del evento' : '', q == 1 ? 'red' : 'gold')
+  }
+}
+function revisarVidasAlEntrar(server, n) {
+  if (estado(server) == 'espera') return
+  if (eliminado(server, n)) { aEspectador(server, n); msg(server, n, 'Te quedaste sin vidas en el evento: solo puedes mirar como espectador.', 'red') }
+  else cmd(server, 'tag ' + n + ' remove copixts_eliminado')
+}
+function esJugadorReal(e) {
+  try { if (e.isPlayer()) return true } catch (x) { }
+  try { return e.getGameProfile != undefined && e.getGameProfile() != null } catch (x) { return false }
+}
+
+EntityEvents.death(event => {
+  var e = event.entity
+  if (!esJugadorReal(e)) return
+  var server = event.server || e.getServer()
+  var n = String(e.getGameProfile().getName())
+  try { if (elegible(server, n)) registrarMuerte(server, n) } catch (err) { console.warn('[Copixts] vidas: ' + err) }
+})
+PlayerEvents.respawned(event => {
+  var server = event.server
+  var n = String(event.player.getGameProfile().getName())
+  server.scheduleInTicks(5, () => despuesDeRevivir(server, n))
+})
+
 // ---------------- utilidades de comandos ----------------
 var ZOMBIS_INVOCABLES = ['spore:inf_human', 'spore:inf_villager', 'spore:inf_husk', 'spore:inf_hazmat', 'undead_revamp2:thelurker',
   'undead_revamp2:therabidus', 'undead_revamp2:theswarmer', 'undead_revamp2:thespitter', 'undead_revamp2:thehunter', 'cannibal:cannibal', 'minecraft:zombie']
@@ -720,6 +789,7 @@ PlayerEvents.loggedIn(event => {
     if (est == 'espera' && !esStaff(server, n) && !enLobby(server, n)) aLobby(server, n)
     if (est == 'iniciado' && !esStaff(server, n) && enLobby(server, n)) salidaAlMundo(server, n)
     if (leer(server, 'copixts_pvp', '') != '') cmd(server, 'team join copixts_jugadores ' + n)
+    revisarVidasAlEntrar(server, n)
   })
 })
 
@@ -1000,6 +1070,33 @@ ServerEvents.commandRegistry(event => {
       .then(Commands.literal('pausa').executes(ctx => ok(ctx, s => { cmd(s, 'chunky pause'); responder(ctx, 'Pregeneración en pausa (se retoma con /evento pregenerar seguir).') })))
       .then(Commands.literal('seguir').executes(ctx => ok(ctx, s => { cmd(s, 'chunky continue'); responder(ctx, 'Pregeneración retomada.') })))
       .then(Commands.literal('empezar').executes(ctx => ok(ctx, s => { empezarPregen(s); responder(ctx, 'Pregeneración empezada: de -' + (BORDE_TAMANO / 2) + ' a ' + (BORDE_TAMANO / 2) + '.') }))))
+    .then(Commands.literal('vidas').executes(ctx => ok(ctx, s => {
+      var m = muertesMapa(s), l = s.getPlayerList().getPlayers(), partes = []
+      for (var i = 0; i < l.size(); i++) { var n = String(l.get(i).getGameProfile().getName()); partes.push(n + ' ' + vidasDe(s, n)) }
+      var fuera = Object.keys(m).filter(n => eliminado(s, n))
+      responder(ctx, 'Vidas por jugador (máx. ' + vidasMax(s) + '): ' + (partes.length ? partes.join(', ') : 'nadie conectado'))
+      responder(ctx, 'Eliminados: ' + (fuera.length ? fuera.join(', ') : 'ninguno'))
+    }))
+      .then(Commands.literal('max').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+        var v = Math.max(1, Arguments.INTEGER.getResult(ctx, 'numero')); guardar(s, 'copixts_vidas_max', v)
+        responder(ctx, 'Ahora cada jugador tiene ' + v + ' vidas en total (las muertes ya contadas siguen contando).')
+      }))))
+      .then(Commands.argument('jugador', Arguments.WORD.create(event)).then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+        var n = String(Arguments.WORD.getResult(ctx, 'jugador')), v = Math.max(0, Arguments.INTEGER.getResult(ctx, 'numero'))
+        var m = muertesMapa(s); m[n] = Math.max(0, vidasMax(s) - v); guardarMuertes(s, m)
+        if (v <= 0) aEspectador(s, n)
+        responder(ctx, n + ' ahora tiene ' + v + ' vida(s).' + (v > 0 ? ' Si estaba eliminado: /evento revivir ' + n : ''))
+      })))))
+    .then(Commands.literal('revivir').then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
+      var n = String(Arguments.WORD.getResult(ctx, 'jugador'))
+      var m = muertesMapa(s); m[n] = vidasMax(s) - 1; guardarMuertes(s, m)
+      cmd(s, 'tag ' + n + ' remove copixts_eliminado')
+      if (cmd(s, 'execute if entity @a[name=' + n + ']') > 0) {
+        salidaAlMundo(s, n)
+        titulo(s, n, 'REVIVISTE', 'Tienes 1 vida. No la desperdicies.', 'green')
+        responder(ctx, n + ' revivió con 1 vida y volvió al mundo.')
+      } else responder(ctx, n + ' tendrá 1 vida cuando vuelva a entrar.')
+    }))))
     .then(Commands.literal('dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
       for (var i = num(s, 'copixts_dia_entregado', 0) + 1; i <= d; i++) entregarDia(s, i)
@@ -1030,6 +1127,7 @@ function ayuda(ctx) {
     '--- LUNA DE SANGRE ---',
     '/evento luna  - esta noche | luna ahora | luna fin | luna auto on|off | luna cada <noches>',
     '--- JUGADORES ---',
+    '/evento vidas  - vidas de cada uno | vidas <jugador> <n> | vidas max <n> | /evento revivir <jugador>',
     '/evento traer [jugador]  - trae a todos (o a uno) | /evento ir_a <jugador>',
     '/evento curar [jugador]  - cura y alimenta | /evento congelar | descongelar',
     '/evento pvp on|off  | /evento limpiar_zombis [radio|todos]',
