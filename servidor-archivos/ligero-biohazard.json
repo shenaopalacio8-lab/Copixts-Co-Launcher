@@ -206,7 +206,7 @@
   {
    "nombre": "Efectos visuales, animaciones y menús pesados (se queda la ambientación)",
    "activo": true,
-   "motivo": "Shaders Euphoria, modelos de entidades (EMF/ETF), menú personalizado, pantallas de carga, animaciones de jugador, física del sonido (gasta mucha CPU), hojas sin culling (bajan FPS), música de instrumentos, tooltips decorados, etc. SE QUEDA la ambientación: sonidos de ambiente, goteo, lluvia bonita con su sonido, rayos mejorados, partículas sutiles (luciérnagas, polvo), Visuality y los efectos de pantalla (sangre) de Enhanced Visuals. (18/12/2026: FancyMenu, Drippy Loading Screen, Konkrete y Melody se DEVOLVIERON: hacen la pantalla de carga y el menú de Copixts Co.) (18/12/2026: se devolvieron Entity Model Features y Entity Texture Features porque sin ellos los zombis se ven simples: las texturas TZP y Fresh Animations del pack dependen de ellos.)",
+   "motivo": "Shaders Euphoria, modelos de entidades (EMF/ETF), menú personalizado, pantallas de carga, animaciones de jugador, física del sonido (gasta mucha CPU), hojas sin culling (bajan FPS), música de instrumentos, tooltips decorados, etc. SE QUEDA la ambientación: sonidos de ambiente, goteo, lluvia bonita con su sonido, rayos mejorados, partículas sutiles (luciérnagas, polvo), Visuality y los efectos de pantalla (sangre) de Enhanced Visuals. (18/12/2026: FancyMenu, Drippy Loading Screen, Konkrete y Melody se DEVOLVIERON: hacen la pantalla de carga y el menú de Copixts Co.) (18/12/2026: se devolvieron Entity Model Features y Entity Texture Features porque sin ellos los zombis se ven simples: las texturas TZP y Fresh Animations del pack dependen de ellos.) (18/12/2026: CoroUtil se queda porque lo necesita Zombie Awareness, los zombis \"como Cursed Walking\".)",
    "mundo_nuevo": false,
    "capitulos_misiones": [],
    "mods": [
@@ -416,7 +416,7 @@
    "alexsmobs-1.22.9.jar"
   ],
   "coroutil-forge-1.20.1-1.3.7.jar": [
-   "watut-forge-1.20.1-1.2.3.jar"
+   "zombieawareness-1.20.1-1.13.1.jar"
   ],
   "create-1.20.1-6.0.8.jar": [
    "CreateTweaker-forge-1.20.1-4.0.15.jar",

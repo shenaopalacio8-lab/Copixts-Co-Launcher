@@ -10,7 +10,14 @@ QUITAR = ('BHMenu', 'e4mc')  # además: lista 'quitados' del json
 #  se reparte una copia modificada (reconexión ACTIVADA por defecto) desde extras/biohazard/mods/dreconnect-forge-1.0-ALPHA-copixts.jar,
 #  ezac / Trusted Clients (anti-trampas: el servidor revisa los mods y texturas del jugador),
 #  Vehicle Unofficial (carros y motos de MrCrayfish portado a 1.20.1; necesita Framework 0.7.15+, que ya viene en el pack)
+#  Zombie Awareness (zombis que te rastrean por sangre, ruido y luz, como en Cursed Walking; necesita CoroUtil, que viene en el pack)
 EXTRA = [
+ {
+  "path": "mods/zombieawareness-1.20.1-1.13.1.jar",
+  "size": 291139,
+  "hash": "173c30c8918da57be9398b3687ea19a81455c2c1",
+  "url": "https://cdn.modrinth.com/data/mMTOWOaA/versions/vmo9rLxO/zombieawareness-1.20.1-1.13.1.jar"
+ },
  {
   "path": "mods/trueuuid-1.3.0-forge-1.20.1.jar",
   "size": 296603,

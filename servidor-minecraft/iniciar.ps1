@@ -29,7 +29,12 @@ $modsServidor = @(
     @{ n = 'SimpleBackups-1.20.1-3.1.24.jar'; u = 'https://cdn.modrinth.com/data/fzSKSXVK/versions/27zw3anx/SimpleBackups-1.20.1-3.1.24.jar'; h = 'dcbb71212dd474e160152d12c37b807e580f5043' },
     # El anti-trampas exige que el jugador también lo tenga: solo se instala cuando el launcher ya lo
     # reparte (está en la lista publicada con PUBLICAR-ARCHIVOS.bat). Si no, nadie podría entrar.
-    @{ n = 'ezac-0.3.2.jar'; u = 'https://cdn.modrinth.com/data/G2Z02IvF/versions/dYyKLvaf/ezac-0.3.2.jar'; h = 'e3b44efcba514823fd685024e99aaa15758b6fea'; publicado = 'ezac-0.3.2.jar' }
+    @{ n = 'ezac-0.3.2.jar'; u = 'https://cdn.modrinth.com/data/G2Z02IvF/versions/dYyKLvaf/ezac-0.3.2.jar'; h = 'e3b44efcba514823fd685024e99aaa15758b6fea'; publicado = 'ezac-0.3.2.jar' },
+    # Zombis "como en Cursed Walking" (18/12/2026): Zombie Awareness (te rastrean por sangre, ruido y luz)
+    # y su librería CoroUtil. También los necesita el jugador, así que igual que el anti-trampas:
+    # se instalan cuando el launcher ya los reparte.
+    @{ n = 'coroutil-forge-1.20.1-1.3.7.jar'; u = 'https://edge.forgecdn.net/files/5096/38/coroutil-forge-1.20.1-1.3.7.jar'; h = '7f5f0b62a638b6053c95919cbe8c2bea2e0c93d0'; publicado = 'coroutil-forge-1.20.1-1.3.7.jar' },
+    @{ n = 'zombieawareness-1.20.1-1.13.1.jar'; u = 'https://cdn.modrinth.com/data/mMTOWOaA/versions/vmo9rLxO/zombieawareness-1.20.1-1.13.1.jar'; h = '173c30c8918da57be9398b3687ea19a81455c2c1'; publicado = 'zombieawareness-1.20.1-1.13.1.jar' }
 )
 if ($mc -ne '1.20.1') {
     # Otra versión de Minecraft (evento nuevo): se buscan en Modrinth las versiones que correspondan
@@ -58,7 +63,7 @@ foreach ($m in $modsServidor) {
             try { $listaPublicada = (Invoke-WebRequest "https://copixts-archivos.pages.dev/$($V.lista)/archivos.json" -UseBasicParsing -TimeoutSec 30).Content } catch { $listaPublicada = '' }
         }
         if ($listaPublicada -notlike "*$($m.publicado)*") {
-            Write-Host "El anti-trampas ($($m.n)) se instalará cuando publiques los archivos del launcher con PUBLICAR-ARCHIVOS.bat." -ForegroundColor Yellow
+            Write-Host "$($m.n) (también lo necesitan los jugadores) se instalará cuando publiques los archivos del launcher con PUBLICAR-ARCHIVOS.bat." -ForegroundColor Yellow
             continue
         }
     }
