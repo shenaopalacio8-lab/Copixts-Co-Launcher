@@ -1,0 +1,82 @@
+{
+  "radio.senal": {
+    "category": "master",
+    "subtitle": "copixts.radio",
+    "sounds": [
+      {
+        "name": "copixts:radio/senal",
+        "stream": true
+      }
+    ]
+  },
+  "radio.confirmacion": {
+    "category": "master",
+    "subtitle": "copixts.radio",
+    "sounds": [
+      {
+        "name": "copixts:radio/confirmacion",
+        "stream": true
+      }
+    ]
+  },
+  "radio.aviso": {
+    "category": "master",
+    "subtitle": "copixts.radio",
+    "sounds": [
+      {
+        "name": "copixts:radio/aviso",
+        "stream": true
+      }
+    ]
+  },
+  "radio.llegada": {
+    "category": "master",
+    "subtitle": "copixts.radio",
+    "sounds": [
+      {
+        "name": "copixts:radio/llegada",
+        "stream": true
+      }
+    ]
+  },
+  "radio.lanzamiento": {
+    "category": "master",
+    "subtitle": "copixts.radio",
+    "sounds": [
+      {
+        "name": "copixts:radio/lanzamiento",
+        "stream": true
+      }
+    ]
+  },
+  "radio.asegurado": {
+    "category": "master",
+    "subtitle": "copixts.radio",
+    "sounds": [
+      {
+        "name": "copixts:radio/asegurado",
+        "stream": true
+      }
+    ]
+  },
+  "radio.luna": {
+    "category": "master",
+    "subtitle": "copixts.radio",
+    "sounds": [
+      {
+        "name": "copixts:radio/luna",
+        "stream": true
+      }
+    ]
+  },
+  "radio.fin": {
+    "category": "master",
+    "subtitle": "copixts.radio",
+    "sounds": [
+      {
+        "name": "copixts:radio/fin",
+        "stream": true
+      }
+    ]
+  }
+}

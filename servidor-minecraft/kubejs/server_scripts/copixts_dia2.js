@@ -112,12 +112,19 @@ function d2alarmaRadio(server) {
   cmd(server, 'execute as @a at @s run playsound minecraft:block.note_block.bit master @s ~ ~ ~ 1 0.8')
   cmd(server, 'execute as @a at @s run playsound minecraft:block.beacon.activate master @s ~ ~ ~ 0.6 0.6')
 }
+// VOZ de la radio: sonidos copixts:radio.<nombre> (los reparte el launcher en kubejs/assets/copixts/sounds/radio).
+// Voz cansada y con miedo, con interferencias. Quien no los tenga solo ve el texto.
+function d2voz(server, nombre, retraso) {
+  var c = () => cmd(server, 'execute as @a at @s run playsound copixts:radio.' + nombre + ' master @s ~ ~ ~ 1 1')
+  if (retraso) server.scheduleInTicks(retraso, c); else c()
+}
 // varias líneas con pausas, como una transmisión que entra y se corta
-function d2transmision(server, lineas, cada, color) {
-  for (var i = 0; i < lineas.length; i++) d2lineaEn(server, i * (cada || 50), lineas[i], color)
+// (el texto va como subtítulos de la voz: sin pitidos propios, la voz ya trae la estática)
+function d2transmision(server, lineas, cada, color, inicio) {
+  for (var i = 0; i < lineas.length; i++) d2lineaEn(server, (inicio || 0) + i * (cada || 50), lineas[i], color)
 }
 function d2lineaEn(server, ticks, texto, color) {
-  server.scheduleInTicks(Math.max(1, ticks), () => { d2estatica(server, '@a'); d2radio(server, '@a', texto, color) })
+  server.scheduleInTicks(Math.max(1, ticks), () => d2radio(server, '@a', texto, color))
 }
 
 
@@ -248,6 +255,7 @@ function d2senal(server) {
   s.jefes = []; s.muertos = []; s.tJefe = {}; s.faltan = {}; s.asegurado = false; s.ganadores = []
   d2guardar(server, s)
   d2alarmaRadio(server)
+  d2voz(server, 'senal', 60)
   titulo(server, '@a', '\uD83D\uDCFB TRANSMISIÓN DE EMERGENCIA', 'Escucha la radio...', 'dark_green')
   d2transmision(server, [
     'ATENCIÓN, SOBREVIVIENTES.',
@@ -256,8 +264,8 @@ function d2senal(server) {
     'Hay una instalación con suministros de emergencia. Repetimos: hay suministros disponibles.',
     'Si alguien recibe este mensaje, diríjase a las coordenadas indicadas.',
     'No sabemos cuánto tiempo permanecerán seguros. ...kssshh...'
-  ], 70)
-  server.scheduleInTicks(440, () => {
+  ], 100, 'green', 70)
+  server.scheduleInTicks(640, () => {
     cmd(server, 'tellraw @a ' + JSON.stringify([{ text: '\uD83D\uDCCD Coordenadas de la señal: ', color: 'gold', bold: true },
       { text: d2coords(s), color: 'yellow', bold: true }, { text: '  (base militar abandonada)', color: 'gray' }]))
     titulo(server, '@a', 'X ' + s.x + '   Z ' + s.z, 'Coordenadas de la señal de rescate', 'gold')
@@ -315,7 +323,7 @@ function d2revisarZonas(server, s) {
 function d2llegada(server, s) {
   s.llegada = true; s.fase = 'llegada'; s.tLlegada = Date.now(); s.proxRefuerzo = Date.now() + D2_REFUERZOS_SEG * 1000
   d2guardar(server, s)
-  d2estatica(server, '@a')
+  d2voz(server, 'llegada')
   d2radio(server, '@a', 'Han llegado a la zona de operaciones. La instalación sigue activa, pero algo ha salido mal. Mantengan la formación.')
   titulo(server, '@a', 'ZONA DE OPERACIONES', 'Los suministros están en el helipuerto central', 'gold')
   var t = d2tipo(s)
@@ -333,6 +341,7 @@ function d2caeLanzamiento(server) {
     cmd(server, d2ow('fill ' + (x - 2) + ' ' + y + ' ' + (z - 2) + ' ' + (x + 2) + ' ' + (y + 3) + ' ' + (z + 2) + ' minecraft:iron_bars hollow'))
     cmd(server, d2ow('fill ' + (x - 1) + ' ' + y + ' ' + (z - 1) + ' ' + (x + 1) + ' ' + (y + 1) + ' ' + (z + 1) + ' minecraft:green_concrete'))
     cmd(server, d2ow('setblock ' + x + ' ' + (y + 2) + ' ' + z + ' minecraft:redstone_lamp'))
+    d2voz(server, 'lanzamiento')
     d2radio(server, '@a', 'Lanzamiento de suministros en el helipuerto. El contenedor está sellado: no se abrirá hasta que caigan los tres jefes.', 'yellow')
   })
 }
@@ -488,7 +497,7 @@ function d2asegurar(server) {
   cmd(server, 'forceload add ' + (x - 3) + ' ' + (z - 3) + ' ' + (x + 3) + ' ' + (z + 3))
   server.scheduleInTicks(40, () => d2ponerCajas(server, 1))
   for (var f = 0; f < 5; f++) d2fuegoEn(server, f * 12, x + (f % 3) - 1, y + 1, z + ((f + 1) % 3) - 1)
-  d2estatica(server, '@a')
+  d2voz(server, 'asegurado', 40)
   d2radio(server, '@a', 'Se ha confirmado actividad en la instalación. Los suministros han sido localizados. Buena suerte, supervivientes.')
   titulo(server, '@a', 'SUMINISTROS ASEGURADOS', ganadores.length ? 'Lo lograron: ' + ganadores.join(', ') : 'El contenedor está abierto', 'gold')
   msg(server, '@a', 'El contenedor del helipuerto está abierto: ' + juegos + ' juego(s) de cajas (armas, equipo y médico) en el helipuerto central. Repártanlo bien.', 'yellow')
@@ -525,11 +534,12 @@ function d2alertaLuna(server) {
   cmd(server, 'execute as @a at @s run playsound orva_alarms:nuclearsiren master @s ~ ~ ~ 0.8 1')
   cmd(server, 'execute as @a at @s run playsound minecraft:entity.elder_guardian.curse master @s ~ ~ ~ 0.7 0.5')
   titulo(server, '@a', '\u26A0 ALERTA MUNDIAL \u26A0', 'Se aproxima una LUNA DE SANGRE. Refúgiense.', 'dark_red')
+  d2voz(server, 'luna', 50)
   d2transmision(server, [
     'ALERTA MUNDIAL: Los sistemas de vigilancia han detectado una alteración atmosférica.',
     'Los infectados están mostrando un comportamiento extremadamente agresivo.',
     'Refúgiense inmediatamente. Se aproxima una LUNA DE SANGRE.'
-  ], 60, 'red')
+  ], 130, 'red', 60)
   console.info('[Copixts] Día 2: alerta de luna de sangre final')
 }
 function d2empezarLuna(server, minutos) {
@@ -542,7 +552,7 @@ function d2empezarLuna(server, minutos) {
   cmd(server, 'gamerule doDaylightCycle false')
   lunaSangre(server)                                  // de copixts_evento.js: cielo rojo, hordas a todos cada poco, zombis furiosos
   guardar(server, 'copixts_luna_horda_ms', Date.now() + 15000)
-  msg(server, '@a', 'La luna de sangre durará unos ' + minutos + ' minutos. Las hordas te encuentran estés donde estés.', 'red')
+  msg(server, '@a', 'La luna de sangre durará unos ' + minutos + ' minutos. Las hordas te encuentran estés donde estés (cada 2 minutos).', 'red')
   console.info('[Copixts] Día 2: LUNA DE SANGRE FINAL (' + minutos + ' min)')
 }
 function d2acabarLuna(server) {
@@ -555,7 +565,7 @@ function d2acabarLuna(server) {
   finLuna(server, true)
   server.scheduleInTicks(100, () => {
     var g = s.ganadores || []
-    d2estatica(server, '@a')
+    d2voz(server, 'fin')
     d2radio(server, '@a', 'Amanece. Si están escuchando esto... sobrevivieron al segundo día. Mañana será peor. Fin de la transmisión.')
     titulo(server, '@a', 'FIN DEL DÍA 2', g.length ? 'Los suministros fueron para: ' + g.join(', ') : 'Nadie aseguró los suministros', 'gold')
   })
@@ -576,11 +586,11 @@ function d2reloj(server) {
   else if (f == 'senal' || f == 'llegada') {
     if (!s.m1 && ahora - s.tSenal > 120000) {
       s.m1 = true; d2guardar(server, s)
-      d2estatica(server, '@a'); d2radio(server, '@a', 'Se ha confirmado una transmisión de emergencia. Coordenadas recibidas: ' + d2coords(s) + '. Hay suministros militares en la zona.')
+      d2voz(server, 'confirmacion'); d2radio(server, '@a', 'Se ha confirmado una transmisión de emergencia. Coordenadas recibidas: ' + d2coords(s) + '. Hay suministros militares en la zona.')
     }
     if (!s.m2 && !s.llegada && ahora - s.tSenal > num(server, 'copixts_d2_aviso_min', D2_AVISO_MIN) * 60000) {
       s.m2 = true; d2guardar(server, s)
-      d2estatica(server, '@a'); d2radio(server, '@a', 'ATENCIÓN: La señal está perdiendo intensidad. Se detecta una concentración anormal de infectados alrededor de la instalación.', 'gold')
+      d2voz(server, 'aviso'); d2radio(server, '@a', 'ATENCIÓN: La señal está perdiendo intensidad. Se detecta una concentración anormal de infectados alrededor de la instalación.', 'gold')
     }
     d2revisarZonas(server, s); s = d2(server)
     if (!s.llegada && d2cerca(server, s, d2tipo(s).llegada) > 0) { d2llegada(server, s); s = d2(server) }
@@ -601,7 +611,6 @@ function d2reloj(server) {
   if (s.lunaFinal) {
     if (ahora >= s.tLunaFin) { d2acabarLuna(server); return }
     if (!lunaActiva(server)) { d2acabarLuna(server); return }            // la terminó el staff con /evento luna fin
-    if (num(server, 'copixts_luna_horda_ms', 0) > ahora + 60000) guardar(server, 'copixts_luna_horda_ms', ahora + 60000)   // hordas cada minuto
     var h = horaMC(server)
     if (h > 17000 || h < 12900) cmd(server, 'time set 13000')
   }

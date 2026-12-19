@@ -186,7 +186,7 @@
     },
     "mob_effects": [],
     "spawn_category_multiplier": {
-      "monster": 4.0
+      "monster": 1.5
     }
   },
   "text_components": {

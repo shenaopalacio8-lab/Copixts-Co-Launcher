@@ -75,6 +75,16 @@ DETALLE COMPLETO (del documento del servidor)
         y más fuerte (velocidad II y fuerza II) y llama a 4 infectados a su lado. Aviso en pantalla.
       - Arreglado un aviso del registro: los proyectiles de Spore (thrown_block) ya no se tratan como
         zombis.
+    VOCES DE LA RADIO (19/12/2026, 15:15): todos los mensajes de radio del día 2 tienen VOZ en español
+      (voz de hombre cansado y con miedo: lenta, temblorosa, con respiraciones) con efecto de radio
+      vieja (banda estrecha, estática, chasquidos, cortes de señal y pitido de fin de mensaje). El texto
+      sigue saliendo en el chat como subtítulos. 8 audios (señal, confirmación, aviso, llegada,
+      lanzamiento, asegurado, alerta de luna y fin): sonidos copixts:radio.<nombre>.
+      Están en Archivos Launcher\extras\biohazard\kubejs\assets\copixts\ (sounds.json, sounds\radio\*.ogg):
+      HAY QUE PUBLICAR los archivos del launcher (Archivos Launcher\PUBLICAR-ARCHIVOS.bat) para que los
+      jugadores los reciban al abrir el launcher. Quien no los tenga solo ve el texto.
+      Probar un audio: /playsound copixts:radio.senal master @s
+      Se generan con herramientas\generar-voces-radio.py (Piper TTS + efectos), por si hay que cambiar frases.
     QUÉ PASA:
       1. SEÑAL: a la hora programada todos oyen una alarma de emergencia y reciben por la "radio"
          (chat) la transmisión con las coordenadas del COMPLEJO MILITAR ABANDONADO, más un título con
@@ -101,7 +111,7 @@ DETALLE COMPLETO (del documento del servidor)
          copixts_dia2 (para el día 3) y salen sus nombres en pantalla.
       5. LUNA DE SANGRE FINAL OBLIGATORIA: 1 minuto antes, ALERTA MUNDIAL (sirena nuclear). Luego se
          hace de noche, el tiempo se congela (nadie puede dormir), cielo rojo y hordas a TODOS cada
-         minuto, estén donde estén. Dura 25 min (se puede cambiar). Al terminar amanece y sale
+         2 minutos (con límite por jugador), estén donde estén. Dura 25 min (se puede cambiar). Al terminar amanece y sale
          "FIN DEL DÍA 2".
     LA BASE (200 x 200; centro = helipuerto donde estabas al colocarla; norte sin girar):
       NO  estación de comunicaciones (consolas y antena de 40 bloques), búnker de mando, generadores.

@@ -25,10 +25,11 @@ var DIA_MS = 24 * 60 * 60 * 1000
 var URL_INTRO = 'water://local/video/intro.mp4'
 
 var LUNA_CADA = 5                        // luna de sangre automática cada cuántas noches (durante el evento)
-var LUNA_HORDA_SEG = 90                  // en luna de sangre: una horda a cada jugador cada 1,5 minutos
-var LUNA_HORDA_TICKS = 2400              // duración de cada horda de luna de sangre
+var LUNA_HORDA_SEG = 120                 // en luna de sangre: una horda a cada jugador cada 2 minutos (antes 1,5 y se pisaban: dos hordas a la vez)
+var LUNA_HORDA_TICKS = 1100              // duración de cada horda de luna de sangre (~2 tandas; acaba antes de que llegue la siguiente)
+var LUNA_TOPE_JUGADOR = 22               // si un jugador ya tiene esta cantidad de zombis a 48 bloques, no se le manda otra horda
 var HUD_TICKS = 40                       // cada cuánto se actualiza el ping/TPS de la esquina (2 s)
-var MAX_ZOMBIS = 260                     // con más zombis cargados que esto (o TPS < 15) no se mandan hordas nuevas
+var MAX_ZOMBIS = 180                     // con más zombis cargados que esto (o TPS < 15) no se mandan hordas nuevas (antes 260)
 var TPS_MINIMO = 15
 var DIA_ZOMBIS_CADA = 600                // de día, cada 30 s se revisa si hay que traer zombis de los mods cerca de cada jugador
 var DIA_ZOMBIS_MAX = [4, 6, 8]           // zombis de mods que como mínimo rondan a cada jugador de día (día 1, 2, 3 del evento)
@@ -430,6 +431,9 @@ function finLuna(server, forzada) {
 }
 function hordaLuna(server, n) {
   if (!servidorAguanta(server, 'de luna a ' + n)) return
+  // límite por jugador: si ya tiene muchos zombis alrededor, esta vez no se le manda horda
+  var cerca = cmd(server, 'execute as ' + n + ' at @s if entity @e[type=#copixts:zombis,distance=..48]')
+  if (cerca >= LUNA_TOPE_JUGADOR) { console.info('[Copixts] Horda de luna a ' + n + ' aplazada: ya tiene ' + cerca + ' zombis cerca'); return }
   if (cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS + ' hordes:copixts_luna') <= 0) cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS)
   cmd(server, 'execute as ' + n + ' at @s run playsound minecraft:entity.zombie.ambient master @s ~ ~ ~ 1 0.5')
 }
