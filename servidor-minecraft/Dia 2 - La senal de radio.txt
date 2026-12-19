@@ -105,6 +105,12 @@ DETALLE COMPLETO (del documento del servidor)
          avión de carga y cae el LANZAMIENTO: contenedor sellado dentro de una jaula de rejas.
          Mientras quede algún jefe vivo, cada 45 s llegan refuerzos alrededor de un jugador de la base.
          A mitad de vida cada jefe SE ENFURECE (más rápido y fuerte) y llama a 4 infectados.
+         En el chat sale la coordenada de cada jefe (X, Z). Si los demás jefes ya cayeron y uno
+         nunca despertó (nadie llegó a su zona), despierta solo y se avisa dónde está.
+         MUTANTE ALFA: el Mutant Zombie normalmente "muere" y se vuelve a levantar (hasta 3 veces).
+         Ahora sale sin resurrecciones. Por si acaso, tras su muerte se revisa a los 8 y 21 s: si
+         sigue vivo, vuelve a contar como vivo (con su barra) y se avisa "se ha vuelto a levantar".
+         La recompensa espera ~22 s tras el último jefe para estar seguros de que están muertos.
       4. SUMINISTROS ASEGURADOS: al caer los 3 jefes, mensaje 4, fuegos artificiales y se abre la jaula
          con cajas físicas (nadie las recibe solo): 1 juego (armas + equipo + médico) por cada 3
          jugadores que estaban dentro de la base (máx. 4). Esos jugadores reciben la etiqueta
@@ -155,7 +161,7 @@ DETALLE COMPLETO (del documento del servidor)
       programar <min_señal> <min_luna> [duración]   programa a tu medida (minutos desde ahora)
       senal           manda la transmisión YA
       jefes           da por hecha la llegada: los jefes salen cuando alguien se acerque a su zona
-      jefes_ya        lanzamiento y los 3 jefes AHORA (solo salen en zonas cargadas: ve cerca)
+      jefes_ya        lanzamiento y los jefes que falten AHORA (carga su zona, no hace falta ir cerca)
       asegurar        abre los suministros a la fuerza
       cajas           vuelve a poner las cajas de la recompensa en el helipuerto (si faltara alguna)
       luna_final [min]  alerta ya y luna final en 1 minuto     luna_fin  la termina

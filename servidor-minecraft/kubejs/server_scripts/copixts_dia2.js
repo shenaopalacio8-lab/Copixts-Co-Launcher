@@ -327,7 +327,7 @@ function d2llegada(server, s) {
   d2radio(server, '@a', 'Han llegado a la zona de operaciones. La instalación sigue activa, pero algo ha salido mal. Mantengan la formación.')
   titulo(server, '@a', 'ZONA DE OPERACIONES', 'Los suministros están en el helipuerto central', 'gold')
   var t = d2tipo(s)
-  D2_JEFES.forEach(j => msg(server, '@a', '\u2620 Se detecta algo enorme en ' + t.jefes[j.k].zona + '.', j.color))
+  D2_JEFES.forEach(j => { var p = d2punto(s, t.jefes[j.k].pos[0], t.jefes[j.k].pos[1]); msg(server, '@a', '\u2620 Se detecta algo enorme en ' + t.jefes[j.k].zona + ' (X ' + p[0] + ', Z ' + p[1] + ').', j.color) })
 }
 function d2caeLanzamiento(server) {
   var s = d2(server), x = s.x, y = s.y, z = s.z
@@ -347,7 +347,8 @@ function d2caeLanzamiento(server) {
 }
 function d2nbtJefe(j, vida) {
   var nombre = JSON.stringify({ text: j.nombre, color: j.color, bold: true })
-  return '{PersistenceRequired:1b,Tags:["copixts_base","copixts_jefe","copixts_jefe_' + j.k + '"],CustomName:\'' + nombre + '\',CustomNameVisible:1b,' +
+  // Lives:0 = el Mutant Zombie no resucita (normalmente revive hasta 3 veces si no se le quema)
+  return '{PersistenceRequired:1b,' + (j.k == 'mutante' ? 'Lives:0,' : '') + 'Tags:["copixts_base","copixts_jefe","copixts_jefe_' + j.k + '"],CustomName:\'' + nombre + '\',CustomNameVisible:1b,' +
     'Health:' + vida + 'f,Attributes:[{Name:"minecraft:generic.max_health",Base:' + vida + 'd},{Name:"minecraft:generic.attack_damage",Base:' + j.dano + 'd},' +
     '{Name:"minecraft:generic.armor",Base:' + j.armadura + 'd},{Name:"minecraft:generic.follow_range",Base:56d},{Name:"minecraft:generic.knockback_resistance",Base:0.8d}]}'
 }
@@ -375,7 +376,7 @@ function d2sacarJefe(server, k) {
   cmd(server, cerca + 'title @s times 10 70 20')
   cmd(server, cerca + 'title @s subtitle ' + JSON.stringify({ text: 'Jefe de ' + t.jefes[k].zona, color: 'gray' }))
   cmd(server, cerca + 'title @s title ' + JSON.stringify({ text: '\u2620 ' + j.nombre.toUpperCase(), color: j.color, bold: true }))
-  msg(server, '@a', '\u2620 ' + j.nombre + ' ha despertado en ' + t.jefes[k].zona + '.', j.color)
+  msg(server, '@a', '\u2620 ' + j.nombre + ' ha despertado en ' + t.jefes[k].zona + ' (X ' + p[0] + ', Z ' + p[1] + ').', j.color)
   console.info('[Copixts] Día 2: jefe ' + j.nombre + ' (' + vida + ' de vida)')
 }
 function d2reforzarJefe(server, j, vida) {
@@ -384,6 +385,7 @@ function d2reforzarJefe(server, j, vida) {
   cmd(server, d2ow('data merge entity ' + sel + ' {Health:' + vida + 'f}'))
   cmd(server, d2ow('effect give ' + sel + ' minecraft:glowing 100000 0 true'))           // se ven a través de las paredes (y en el directo)
   cmd(server, d2ow('effect give ' + sel + ' minecraft:fire_resistance 100000 0 true'))
+  if (j.k == 'mutante') cmd(server, d2ow('data merge entity ' + sel + ' {Lives:0}'))
 }
 function d2revisarJefesNuevos(server, s) {
   var t = d2tipo(s)
@@ -391,13 +393,32 @@ function d2revisarJefesNuevos(server, s) {
     var k = D2_JEFES[i].k
     if ((s.jefes || []).indexOf(k) >= 0) continue
     var p = d2punto(s, t.jefes[k].pos[0], t.jefes[k].pos[1])
-    var radio = k == 'mutante' ? 55 : t.activar
+    var radio = k == 'mutante' ? 55 : t.activar + 20
     if (d2cercaDe(server, p[0], s.y, p[1], radio) > 0) {
       if (k == 'mutante' && !s.drop) d2caeLanzamiento(server)
       d2sacarJefe(server, k)
       return
     }
   }
+  // los demás jefes ya cayeron y este no ha despertado (nadie llegó a su zona): despierta solo y se avisa dónde está
+  var muertos = (s.muertos || []).length, vivos = (s.jefes || []).length - muertos
+  if (s.llegada && vivos == 0 && muertos > 0 && !s.despertando) {
+    for (var j = 0; j < D2_JEFES.length; j++) {
+      if ((s.jefes || []).indexOf(D2_JEFES[j].k) < 0) { s.despertando = true; d2guardar(server, s); d2sacarJefeSeguro(server, D2_JEFES[j].k); return }
+    }
+  }
+}
+// saca un jefe aunque su zona no esté cargada (la carga un momento)
+function d2sacarJefeSeguro(server, k) {
+  var s = d2(server), t = d2tipo(s), p = d2punto(s, t.jefes[k].pos[0], t.jefes[k].pos[1])
+  cmd(server, 'forceload add ' + p[0] + ' ' + p[1])
+  server.scheduleInTicks(40, () => {
+    if (k == 'mutante' && !d2(server).drop) d2caeLanzamiento(server)
+    d2sacarJefe(server, k)
+    var s2 = d2(server); s2.despertando = false; d2guardar(server, s2)
+    msg(server, '@a', '\u2620 Falta un jefe: ve a X ' + p[0] + ', Z ' + p[1] + ' (' + t.jefes[k].zona + '). Brilla a través de las paredes.', 'red')
+  })
+  server.scheduleInTicks(200, () => cmd(server, 'forceload remove ' + p[0] + ' ' + p[1]))
 }
 function d2barras(server, s) {
   for (var i = 0; i < D2_JEFES.length; i++) {
@@ -473,7 +494,34 @@ function d2jefeCaido(server, k) {
   msg(server, '@a', '\u2620 Cayó ' + j.nombre + '. ' + (quedan > 0 ? 'Quedan ' + quedan + ' jefe(s).' : '¡Los tres jefes han caído!'), 'gold')
   cmd(server, 'execute in minecraft:overworld positioned ' + s.x + ' ' + s.y + ' ' + s.z + ' as @a[distance=..260] at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.8 1')
   console.info('[Copixts] Día 2: cayó ' + j.nombre + ' (quedan ' + quedan + ')')
-  if (quedan <= 0) server.scheduleInTicks(60, () => d2asegurar(server))
+  if (j.k == 'mutante') { server.scheduleInTicks(160, () => d2verificarMuerte(server, 'mutante')); server.scheduleInTicks(420, () => d2verificarMuerte(server, 'mutante')) }
+  if (quedan <= 0) server.scheduleInTicks(440, () => d2comprobarYAsegurar(server))   // ~22 s: da tiempo a ver si el Mutante resucita
+}
+// el Mutant Zombie puede "morir" y levantarse otra vez: si sigue ahí con vida, no cuenta como muerto
+function d2jefeSigueVivo(server, k) {
+  cmd(server, 'scoreboard objectives add copixts_pos dummy')
+  if (cmd(server, 'execute in minecraft:overworld store result score #vivo_' + k + ' copixts_pos run data get entity @e[tag=copixts_jefe_' + k + ',limit=1] Health') <= 0) return false
+  var sb = server.getScoreboard()
+  return Number(sb.getOrCreatePlayerScore('#vivo_' + k, sb.getObjective('copixts_pos')).getScore()) > 0
+}
+function d2verificarMuerte(server, k) {
+  var s = d2(server)
+  if (s.asegurado || (s.muertos || []).indexOf(k) < 0 || !d2jefeSigueVivo(server, k)) return false
+  s.muertos = s.muertos.filter(x => x != k); d2guardar(server, s)
+  var j = D2_JEFES.filter(x => x.k == k)[0], vida = (s.vidaJefe || {})[k] || j.vida
+  cmd(server, d2ow('data merge entity @e[tag=copixts_jefe_' + k + ',limit=1] {Lives:0}'))
+  var barra = 'copixts:d2_' + k
+  cmd(server, 'bossbar add ' + barra + ' ' + JSON.stringify({ text: j.nombre, color: j.color, bold: true }))
+  cmd(server, 'bossbar set ' + barra + ' color ' + j.barra); cmd(server, 'bossbar set ' + barra + ' max ' + vida)
+  msg(server, '@a', '\u2620 ¡' + j.nombre + ' se ha vuelto a levantar! Esta vez no podrá resucitar: remátenlo.', 'dark_red')
+  console.info('[Copixts] Día 2: ' + j.nombre + ' resucitó; se le quitan las resurrecciones')
+  return true
+}
+function d2comprobarYAsegurar(server) {
+  var revivio = false
+  D2_JEFES.forEach(j => { if (d2verificarMuerte(server, j.k)) revivio = true })
+  if (revivio || (d2(server).muertos || []).length < D2_JEFES.length) return    // alguno se levantó: aún no hay recompensa
+  d2asegurar(server)
 }
 
 // ---------------- 4) suministros asegurados ----------------
@@ -741,8 +789,9 @@ ServerEvents.commandRegistry(event => {
         var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }
         if (st.fase != 'llegada') { st.fase = 'llegada'; st.llegada = true; st.tSenal = st.tSenal || Date.now(); st.m1 = true; st.m2 = true; st.proxRefuerzo = Date.now() + D2_REFUERZOS_SEG * 1000; d2guardar(s, st) }
         if (!d2(s).drop) d2caeLanzamiento(s)
-        D2_JEFES.forEach(j => d2sacarJefe(s, j.k))
-        responder(ctx, 'Lanzamiento y los 3 jefes forzados ahora (solo aparecen los que están en zonas cargadas: ve cerca).')
+        var hechos = d2(s).jefes || [], i = 0
+        D2_JEFES.forEach(j => { if (hechos.indexOf(j.k) < 0) { var kk = j.k; s.scheduleInTicks(1 + 60 * (i++), () => d2sacarJefeSeguro(s, kk)) } })
+        responder(ctx, 'Lanzamiento y los jefes que faltaban aparecen ahora (uno cada 3 s), aunque nadie esté cerca. En el chat sale dónde está cada uno.')
       })))
       .then(Commands.literal('cajas').executes(ctx => ok2(ctx, s => {
         var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }
