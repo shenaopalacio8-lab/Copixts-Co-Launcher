@@ -138,6 +138,13 @@ DETALLE COMPLETO (del documento del servidor)
         una pistola. Vienen descargadas: hay que recargar.
       EQUIPO: 2 piezas de armadura militar (lrarmor), 60 % mochila (Backpacked), escudo, herramientas.
       MÉDICO: manzanas doradas, vacunas, Rad-Away, pociones, latas y 10 % manzana dorada encantada.
+    PROBAR EN EL MUNDO DEL EVENTO: párate donde quieras -> /evento dia2 base -> espera el aviso
+      "Base lista" -> /evento dia2 senal (o probar) -> ... -> /evento dia2 borrar (queda como antes).
+      OJO LAG: poner la base en terreno que nadie ha visitado obliga a generar mundo nuevo (mucho lag y
+      errores "Undermod UW05" en el registro, que son solo avisos de ese mod). Pon la base en una zona
+      ya explorada o pregenerada. "/evento dia2 senal" sin base ya NO busca sitio lejos (eso causó el
+      lag del 19/12 16:09: generó terreno a 700-1100 bloques y las piezas no se pudieron poner porque
+      el terreno no había cargado). Ahora cada pieza espera a que su terreno cargue y reintenta.
     PREPARAR ANTES DEL DÍA 2 (con el servidor encendido):
       1. Ve a un sitio lejos del avión y de la sala (la base ocupa 100 bloques hacia cada lado;
          700-1100 bloques del centro está bien) y ponte donde quieras el helipuerto central:
@@ -166,6 +173,11 @@ DETALLE COMPLETO (del documento del servidor)
       asegurar        abre los suministros a la fuerza
       cajas           vuelve a poner las cajas de la recompensa en el helipuerto (si faltara alguna)
       luna_final [min]  alerta ya y luna final en 1 minuto     luna_fin  la termina
+      borrar          QUITA la base entera: zombis, jefes, jaula y edificios, y devuelve el terreno
+                      tal como estaba antes de ponerla (se guarda un respaldo al colocarla, en
+                      world\generated\copixts\structures\respaldo\). Una base puesta antes del 19/12 tarde
+                      no tiene respaldo: borrar deja el sitio plano con pasto. ~1 min (16 trozos).
+                      Con una base puesta, "base" no deja poner otra: primero borrar.
       limpiar         borra los zombis y jefes de la base que estén cargados (repite cerca de cada zona)
       cancelar        para todo lo programado (si la luna final iba, la termina)
       reiniciar       vuelve a antes de la señal, pero conserva la base (para probar otra vez)

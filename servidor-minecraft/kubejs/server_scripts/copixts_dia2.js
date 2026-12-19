@@ -148,6 +148,8 @@ function d2colocarChica(server, x, y, z, rot) {
   var o = D2_TIPOS.chica.origen[String(rot)]
   if (!o) return false
   cmd(server, 'forceload add ' + (x - 40) + ' ' + (z - 40) + ' ' + (x + 39) + ' ' + (z + 39))
+  var s0 = d2(server); s0.resp = []; d2guardar(server, s0)
+  if (d2cargado(server, x - 40, z - 40, x + 39, z + 39, y)) d2respaldar(server, 'chica', x - 40, z - 40, x + 39, z + 39, y + 4)
   var ok = cmd(server, d2ow('place template copixts:base_militar ' + (x + o[1]) + ' ' + (y - 4) + ' ' + (z + o[2]) + ' ' + o[0]))
   if (ok > 0) { d2talarArriba(server, x - 38, z - 38, x + 37, z + 37, y + 15, y + 30); d2guardarBase(server, 'chica', x, y, z, rot) }
   server.scheduleInTicks(200, () => cmd(server, 'forceload remove ' + (x - 40) + ' ' + (z - 40) + ' ' + (x + 39) + ' ' + (z + 39)))
@@ -160,7 +162,7 @@ function d2colocarPiezas(server, tipo, x, y, z, rot, alTerminar) {
   var t = D2_TIPOS[tipo]
   if (!D2_ROT[String(rot)] || !t || !t.piezas) { if (alTerminar) alTerminar(false); return }
   d2guardarBase(server, tipo, x, y, z, rot)
-  var s = d2(server); s.colocando = 0; d2guardar(server, s)
+  var s = d2(server); s.colocando = 0; s.resp = []; d2guardar(server, s)
   var total = t.n * t.n
   msg(server, '@a[tag=copixts_staff]', 'Colocando la ' + t.nombre + ' en ' + x + ' ' + y + ' ' + z + ': ' + total + ' piezas, ~' + Math.ceil(total * D2_TROZO_TICKS / 20 / 10) * 10 + ' s. Puede haber algo de lag mientras tanto.', 'gold')
   var k = 0
@@ -175,7 +177,9 @@ function d2trozo(server, tipo, i, j, x, y, z, rot, alTerminar) {
   var a = d2rot(i * T - m, j * T - m, rot), b = d2rot(i * T + T - 1 - m, j * T + T - 1 - m, rot)
   var x1 = x + Math.min(a[0], b[0]), x2 = x + Math.max(a[0], b[0]), z1 = z + Math.min(a[1], b[1]), z2 = z + Math.max(a[1], b[1])
   cmd(server, 'forceload add ' + x1 + ' ' + z1 + ' ' + x2 + ' ' + z2)
-  server.scheduleInTicks(30, () => {
+  d2cuandoCargado(server, x1, z1, x2, z2, y, 0, cargado => {
+    if (!cargado) console.warn('[Copixts] Día 2: la pieza ' + i + '_' + j + ' tardó mucho en cargar; se intenta igual')
+    d2respaldar(server, 'p' + i + '_' + j, x1, z1, x2, z2, y)
     for (var qx = x1; qx <= x2; qx += 40) {
       for (var qz = z1; qz <= z2; qz += 40) {
         var ex = Math.min(x2, qx + 39), ez = Math.min(z2, qz + 39)
@@ -187,13 +191,51 @@ function d2trozo(server, tipo, i, j, x, y, z, rot, alTerminar) {
     }
     d2talarArriba(server, x1, z1, x2, z2, y + 40, y + 60)
     var o = d2rot(i * T - m, j * T - m, rot)
-    var ok = cmd(server, d2ow('place template ' + t.piezas + i + '_' + j + ' ' + (x + o[0]) + ' ' + (y - 2) + ' ' + (z + o[1]) + ' ' + D2_ROT[rot]))
-    if (ok <= 0) console.warn('[Copixts] Día 2: no se pudo poner la pieza ' + t.piezas + i + '_' + j)
+    var orden = 'place template ' + t.piezas + i + '_' + j + ' ' + (x + o[0]) + ' ' + (y - 2) + ' ' + (z + o[1]) + ' ' + D2_ROT[rot]
+    var ok = cmd(server, d2ow(orden))
+    if (ok <= 0) d2reintentarPieza(server, orden, i + '_' + j, 1)
     var s = d2(server); s.colocando = (s.colocando || 0) + 1; d2guardar(server, s)
     if (s.colocando % 4 == 0) msg(server, '@a[tag=copixts_staff]', 'Base: ' + s.colocando + '/' + total + ' piezas.', 'gray')
-    server.scheduleInTicks(20, () => cmd(server, 'forceload remove ' + x1 + ' ' + z1 + ' ' + x2 + ' ' + z2))
+    server.scheduleInTicks(ok > 0 ? 20 : 400, () => cmd(server, 'forceload remove ' + x1 + ' ' + z1 + ' ' + x2 + ' ' + z2))
     if (alTerminar) server.scheduleInTicks(25, () => { console.info('[Copixts] Día 2: ' + t.nombre + ' colocada en ' + x + ' ' + y + ' ' + z); alTerminar(true) })
   })
+}
+// espera (hasta ~30 s) a que las 4 esquinas de una zona estén cargadas: en terreno nuevo el mundo tarda en generarse
+function d2cargado(server, x1, z1, x2, z2, y) {
+  var c = [[x1, z1], [x2, z1], [x1, z2], [x2, z2]]
+  for (var n = 0; n < 4; n++) if (cmd(server, 'execute in minecraft:overworld if loaded ' + c[n][0] + ' ' + y + ' ' + c[n][1]) <= 0) return false
+  return true
+}
+function d2cuandoCargado(server, x1, z1, x2, z2, y, intento, hacer) {
+  server.scheduleInTicks(intento == 0 ? 30 : 40, () => {
+    if (d2cargado(server, x1, z1, x2, z2, y)) hacer(true)
+    else if (intento >= 15) hacer(false)
+    else d2cuandoCargado(server, x1, z1, x2, z2, y, intento + 1, hacer)
+  })
+}
+function d2reintentarPieza(server, orden, nombre, intento) {
+  server.scheduleInTicks(60, () => {
+    if (cmd(server, d2ow(orden)) > 0) { console.info('[Copixts] Día 2: pieza ' + nombre + ' puesta al reintento ' + intento); return }
+    if (intento < 5) d2reintentarPieza(server, orden, nombre, intento + 1)
+    else { console.warn('[Copixts] Día 2: no se pudo poner la pieza ' + nombre); msg(server, '@a[tag=copixts_staff]', 'Base: la pieza ' + nombre + ' no se pudo poner (terreno sin cargar). Prueba /evento dia2 borrar y vuelve a ponerla.', 'red') }
+  })
+}
+// RESPALDO DEL TERRENO: antes de tocar cada trozo se guarda tal cual estaba (en world\generated\copixts\structures\respaldo\)
+// para que /evento dia2 borrar lo deje como antes. Si falla, borrar deja el sitio plano.
+var D2_RESP_ABAJO = 13, D2_RESP_ALTO = 75
+function d2respaldar(server, nombre, x1, z1, x2, z2, y) {
+  try {
+    var BlockPos = Java.loadClass('net.minecraft.core.BlockPos')
+    var mgr = server.getStructureManager(), id = 'copixts:respaldo/' + nombre
+    var tpl = mgr.getOrCreate(id)
+    tpl.fillFromWorld(server.overworld(), new BlockPos(x1, y - D2_RESP_ABAJO, z1), new BlockPos(x2 - x1 + 1, D2_RESP_ALTO, z2 - z1 + 1), false, null)
+    if (!mgr.save(id)) throw 'no se pudo guardar'
+    var s = d2(server); s.resp = (s.resp || []).filter(r => r[0] != nombre).concat([[nombre, x1, y - D2_RESP_ABAJO, z1, x2, z2]]); d2guardar(server, s)
+    return true
+  } catch (err) {
+    console.warn('[Copixts] Día 2: sin respaldo del terreno de ' + nombre + ': ' + err)
+    return false
+  }
 }
 // altura del suelo en x z (con un marcador: no hace falta Java); el chunk tiene que estar cargado
 function d2alturaEn(server, x, z) {
@@ -720,7 +762,8 @@ ServerEvents.commandRegistry(event => {
     var n = quien(ctx)
     if (!n) { responder(ctx, 'Usa este comando como jugador, parado donde quieras el centro de la base (el helipuerto).'); return }
     if (!enMundo(s, n)) { responder(ctx, 'Ponte en el mundo del evento (no en la sala de espera).'); return }
-    var p = posicionDe(s, n)
+    var p = posicionDe(s, n), ya = d2(s)
+    if (ya.base && (ya.resp || []).length) { responder(ctx, 'Ya hay una base en ' + d2coords(ya) + '. Primero /evento dia2 borrar (deja el terreno como estaba) y luego ponla donde quieras.'); return }
     if (tipo == 'chica') {
       if (d2colocarChica(s, p[0], p[1], p[2], rot)) responder(ctx, 'Base pequeña (72 x 72) colocada en ' + p.join(' ') + ' (rotación ' + rot + '). Portón al ' + PORTON[String(rot)] + '.')
       else responder(ctx, 'No se pudo colocar (¿está base_militar.nbt en el datapack copixts-evento? Reinicia con 2-INICIAR-SERVIDOR).')
@@ -763,7 +806,10 @@ ServerEvents.commandRegistry(event => {
       .then(Commands.literal('probar').executes(ctx => ok2(ctx, s => d2probar(ctx, s, 15, 5)))
         .then(INT('min_luna').executes(ctx => ok2(ctx, s => d2probar(ctx, s, Arguments.INTEGER.getResult(ctx, 'min_luna'), 5)))
           .then(INT('duracion_luna').executes(ctx => ok2(ctx, s => d2probar(ctx, s, Arguments.INTEGER.getResult(ctx, 'min_luna'), Arguments.INTEGER.getResult(ctx, 'duracion_luna')))))))
-      .then(Commands.literal('senal').executes(ctx => ok2(ctx, s => { d2senal(s); responder(ctx, 'Señal de radio enviada.') })))
+      .then(Commands.literal('senal').executes(ctx => ok2(ctx, s => {
+        if (!d2(s).base) { responder(ctx, 'No hay base colocada. Ponla primero donde estés con /evento dia2 base (buscar un sitio lejano genera mundo nuevo y da mucho lag) y luego /evento dia2 senal.'); return }
+        d2senal(s); responder(ctx, 'Señal de radio enviada.')
+      })))
       .then(Commands.literal('programar').then(INT('min_senal').then(INT('min_luna')
         .executes(ctx => ok2(ctx, s => {
           d2programar(s, Arguments.INTEGER.getResult(ctx, 'min_senal'), Arguments.INTEGER.getResult(ctx, 'min_luna'), D2_LUNA_MIN)
@@ -804,6 +850,7 @@ ServerEvents.commandRegistry(event => {
       .then(Commands.literal('luna_final').executes(ctx => ok2(ctx, s => lunaYa(ctx, s, 0)))
         .then(INT('minutos').executes(ctx => ok2(ctx, s => lunaYa(ctx, s, Math.max(1, Arguments.INTEGER.getResult(ctx, 'minutos')))))))
       .then(Commands.literal('luna_fin').executes(ctx => ok2(ctx, s => { if (d2(s).lunaFinal) d2acabarLuna(s); else responder(ctx, 'La luna final no está activa.') })))
+      .then(Commands.literal('borrar').executes(ctx => ok2(ctx, s => d2borrar(s, l => responder(ctx, l)))))
       .then(Commands.literal('limpiar').executes(ctx => ok2(ctx, s => {
         var n = cmd(s, d2ow('kill @e[tag=copixts_base]'))
         D2_JEFES.forEach(j => cmd(s, 'bossbar remove copixts:d2_' + j.k))
@@ -826,6 +873,46 @@ ServerEvents.commandRegistry(event => {
       })))
     ))
 })
+
+// BORRAR LA BASE: quita zombis/jefes, devuelve el terreno guardado (o lo deja plano si no hay respaldo) y olvida la base
+function d2borrar(server, aviso) {
+  var s = d2(server)
+  if (!s.base) { aviso('No hay base colocada.'); return }
+  var t = d2tipo(s), x = s.x, y = s.y, z = s.z, m = Math.ceil(t.lado / 2) + 2
+  cmd(server, d2ow('kill @e[tag=copixts_base]'))
+  D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
+  if (s.lunaFinal) { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
+  cmd(server, 'tag @a remove copixts_dia2')
+  var resp = s.resp || []
+  d2guardar(server, { fase: 'off' })
+  var trozos = []
+  if (resp.length) resp.forEach(r => trozos.push({ resp: r }))
+  else for (var qx = x - m; qx <= x + m; qx += 40) for (var qz = z - m; qz <= z + m; qz += 40) trozos.push({ x1: qx, z1: qz, x2: Math.min(x + m, qx + 39), z2: Math.min(z + m, qz + 39) })
+  aviso(resp.length ? 'Borrando la base y devolviendo el terreno como estaba (' + trozos.length + ' trozos, ~' + Math.ceil(trozos.length * 3.5) + ' s).'
+    : 'Esta base no tiene respaldo del terreno (se puso antes de este cambio): se borra y el sitio queda PLANO con pasto (' + trozos.length + ' trozos).')
+  for (var n = 0; n < trozos.length; n++) d2borrarTrozoEn(server, n * D2_TROZO_TICKS + 1, trozos[n], y, n == trozos.length - 1)
+}
+function d2borrarTrozoEn(server, ticks, tr, y, ultimo) {
+  server.scheduleInTicks(ticks, () => {
+    var x1, z1, x2, z2
+    if (tr.resp) { x1 = tr.resp[1]; z1 = tr.resp[3]; x2 = tr.resp[4]; z2 = tr.resp[5] } else { x1 = tr.x1; z1 = tr.z1; x2 = tr.x2; z2 = tr.z2 }
+    cmd(server, 'forceload add ' + x1 + ' ' + z1 + ' ' + x2 + ' ' + z2)
+    d2cuandoCargado(server, x1, z1, x2, z2, y, 0, () => {
+      cmd(server, d2ow('kill @e[type=!minecraft:player,x=' + x1 + ',y=' + (y - 15) + ',z=' + z1 + ',dx=' + (x2 - x1) + ',dy=90,dz=' + (z2 - z1) + ']'))
+      if (tr.resp) {
+        if (cmd(server, d2ow('place template copixts:respaldo/' + tr.resp[0] + ' ' + tr.resp[1] + ' ' + tr.resp[2] + ' ' + tr.resp[3])) <= 0)
+          console.warn('[Copixts] Día 2: no se pudo devolver el terreno ' + tr.resp[0])
+      } else {
+        for (var yy = y - 1; yy <= y + 39; yy += 20) cmd(server, d2ow('fill ' + x1 + ' ' + yy + ' ' + z1 + ' ' + x2 + ' ' + Math.min(y + 39, yy + 19) + ' ' + z2 + ' minecraft:air'))
+        cmd(server, d2ow('fill ' + x1 + ' ' + (y - 2) + ' ' + z1 + ' ' + x2 + ' ' + (y - 2) + ' ' + z2 + ' minecraft:grass_block'))
+        cmd(server, d2ow('fill ' + x1 + ' ' + (y - 5) + ' ' + z1 + ' ' + x2 + ' ' + (y - 3) + ' ' + z2 + ' minecraft:dirt'))
+      }
+      cmd(server, d2ow('kill @e[type=minecraft:item,x=' + x1 + ',y=' + (y - 15) + ',z=' + z1 + ',dx=' + (x2 - x1) + ',dy=90,dz=' + (z2 - z1) + ']'))
+      server.scheduleInTicks(20, () => cmd(server, 'forceload remove ' + x1 + ' ' + z1 + ' ' + x2 + ' ' + z2))
+      if (ultimo) { console.info('[Copixts] Día 2: base borrada'); msg(server, '@a[tag=copixts_staff]', 'Base borrada. Para ponerla otra vez: /evento dia2 base (donde estés parado).', 'green') }
+    })
+  })
+}
 
 // PRUEBA AL INSTANTE: deja el día 2 como nuevo, te pone de jugador fuera del portón sur y manda la señal ya.
 // Si no hay base, primero coloca la de 200 x 200 donde estás. La luna final llega a los min_luna minutos.
@@ -897,6 +984,7 @@ function ayudaDia2(ctx) {
     '/evento dia2 programar <min_señal> <min_luna> [duración_luna]  - a tu medida (minutos desde ahora)',
     'A MANO: /evento dia2 senal  - transmisión ya | jefes  - los jefes salen al acercarse | jefes_ya  - salen ya | asegurar  - abre los suministros',
     '/evento dia2 luna_final [minutos]  - alerta ya y luna en 1 minuto | luna_fin  - la termina',
+    '/evento dia2 borrar  - QUITA la base entera y deja el terreno como estaba antes (para probar en otro sitio)',
     '/evento dia2 limpiar  - borra los zombis de la base | cancelar | reiniciar (conserva la base)'
   ].forEach(l => responder(ctx, l))
 }
