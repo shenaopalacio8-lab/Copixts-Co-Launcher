@@ -111,6 +111,7 @@ DETALLE COMPLETO (del documento del servidor)
          Ahora sale sin resurrecciones. Por si acaso, tras su muerte se revisa a los 8 y 21 s: si
          sigue vivo, vuelve a contar como vivo (con su barra) y se avisa "se ha vuelto a levantar".
          La recompensa espera ~22 s tras el último jefe para estar seguros de que están muertos.
+         Los zombis YA NO INFECTAN a los jugadores (infección de The Hordes desactivada).
       4. SUMINISTROS ASEGURADOS: al caer los 3 jefes, mensaje 4, fuegos artificiales y se abre la jaula
          con cajas físicas (nadie las recibe solo): 1 juego (armas + equipo + médico) por cada 3
          jugadores que estaban dentro de la base (máx. 4). Esos jugadores reciben la etiqueta
