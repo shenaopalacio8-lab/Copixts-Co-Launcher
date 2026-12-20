@@ -47,12 +47,23 @@ async function isAdmin(request, env) {
     if (!given) return false;
     // anti fuerza bruta: 10 claves equivocadas seguidas desde la misma IP = bloqueada 15 minutos
     const ip = request.headers.get('CF-Connecting-IP') || 'desconocida';
+    // (el panel hace varias peticiones a la vez con la misma clave: solo cuenta cada clave equivocada DISTINTA)
     const rl = `rl:admin:${ip}`;
-    const fallos = parseInt(await env.DATOS.get(rl) || '0', 10);
-    if (fallos >= 10) return false;
-    const ok = (await sha256(given)) === (await sha256(env.ADMIN_KEY));
-    if (!ok) await env.DATOS.put(rl, String(fallos + 1), { expirationTtl: 900 });
+    const reg = (await env.DATOS.get(rl, 'json')) || { n: 0, ultima: '' };
+    if (reg.n >= 10) return false;
+    const h = await sha256(given);
+    const ok = h === (await sha256(env.ADMIN_KEY));
+    if (!ok && reg.ultima !== h) await env.DATOS.put(rl, JSON.stringify({ n: reg.n + 1, ultima: h }), { expirationTtl: 900 });
     return ok;
+}
+
+// para las rutas /api: null si la clave es buena; si no, la respuesta de error (con aviso claro si está bloqueada)
+async function sinPermiso(request, env) {
+    if (await isAdmin(request, env)) return null;
+    const ip = request.headers.get('CF-Connecting-IP') || 'desconocida';
+    const reg = (await env.DATOS.get(`rl:admin:${ip}`, 'json')) || { n: 0 };
+    if (reg.n >= 10) return json({ error: 'Demasiadas claves equivocadas desde esta conexión. Espera 15 minutos.' }, 429);
+    return json({ error: 'Clave incorrecta' }, 401);
 }
 
 async function readDoc(env, name, origin) {
@@ -354,12 +365,12 @@ export default {
         if (path === '/fallos' && request.method === 'POST') return recibirFallo(request, env);
         const fa = path.match(/^\/api\/fallos(?:\/([0-9a-f-]{20,40}))?$/);
         if (fa) {
-            if (!(await isAdmin(request, env))) return json({ error: 'Clave incorrecta' }, 401);
+            { const no = await sinPermiso(request, env); if (no) return no; }
             return adminFallos(request, env, fa[1]);
         }
 
         if (path === '/api/skins' || path === '/api/respaldo') {
-            if (!(await isAdmin(request, env))) return json({ error: 'Clave incorrecta' }, 401);
+            { const no = await sinPermiso(request, env); if (no) return no; }
             if (path === '/api/skins' && request.method === 'GET') {
                 const out = []; let cursor;
                 do {
@@ -390,7 +401,7 @@ export default {
 
         const api = path.match(/^\/api\/(config|instancias|noticias)$/);
         if (api) {
-            if (!(await isAdmin(request, env))) return json({ error: 'Clave incorrecta' }, 401);
+            { const no = await sinPermiso(request, env); if (no) return no; }
             if (request.method === 'GET') return json(await readDoc(env, api[1], url.origin));
             if (request.method === 'PUT') {
                 let doc;

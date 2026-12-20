@@ -138,6 +138,10 @@ DETALLE COMPLETO (del documento del servidor)
         una pistola. Vienen descargadas: hay que recargar.
       EQUIPO: 2 piezas de armadura militar (lrarmor), 60 % mochila (Backpacked), escudo, herramientas.
       MÉDICO: manzanas doradas, vacunas, Rad-Away, pociones, latas y 10 % manzana dorada encantada.
+    PANEL 19/12/2026 22:20: el bloqueo por claves equivocadas cuenta solo claves DISTINTAS (el panel
+      pide varias cosas a la vez con la misma clave) y, si estás bloqueado, lo dice claro (espera 15 min).
+    MANUAL RÁPIDO DE TODO EL EVENTO: "GUÍA PARA TRABAJAR SOLO" al principio de
+      "Cosas necesarias para el servidor.txt".
     SEGUNDA REVISIÓN DE SEGURIDAD 19/12/2026 21:50 (hallazgos que trajiste)
       1. Skins con nombre ajeno: ahora, al reclamar un nombre NUEVO, el panel pregunta a Mojang si ese
          nombre es de una cuenta PREMIUM y si lo es lo rechaza (su skin es la oficial). Además cada conexión
