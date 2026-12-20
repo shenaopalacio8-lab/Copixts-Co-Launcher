@@ -138,6 +138,17 @@ DETALLE COMPLETO (del documento del servidor)
         una pistola. Vienen descargadas: hay que recargar.
       EQUIPO: 2 piezas de armadura militar (lrarmor), 60 % mochila (Backpacked), escudo, herramientas.
       MÉDICO: manzanas doradas, vacunas, Rad-Away, pociones, latas y 10 % manzana dorada encantada.
+    QUÉ .BAT USAR (resumen rápido, 19/12/2026)
+      2-INICIAR-SERVIDOR.bat ........ encender el servidor NORMAL del evento (mundo "world", puerto 25565).
+                                      Antes abre playit. Para apagar: escribe stop en su ventana.
+      PRUEBAS-SOLO-STAFF.bat ........ encender el MUNDO DE PRUEBAS (solo OP, puerto 25566). Nunca a la vez
+                                      que el normal.
+      5-RESTAURAR-RESPALDO.bat ...... volver el mundo a un respaldo (con el servidor APAGADO).
+      4-ACTUALIZAR-MODS-SERVIDOR.bat  bajar los mods del modpack al servidor (no borra los propios).
+      Archivos Launcher\PUBLICAR-ARCHIVOS.bat  publicar los archivos de los jugadores (voces, extras...)
+                                      cuando Claude cambie algo de "extras".
+      Los cambios de scripts (kubejs) se aplican con /reload sin apagar; los de mods y config\ al
+      reiniciar con stop + 2-INICIAR-SERVIDOR.bat.
     REVISIÓN 19/12/2026 19:40 (errores, voz global, minimapa, vidas, 50-100 jugadores)
       ERRORES: los scripts cargan "11/11 con 0 errores". En el registro solo hay avisos del propio modpack
         (recetas de Create que no está instalado, armas "zeta"/"cib" de TACZ y tablas de botín de los
@@ -162,7 +173,14 @@ DETALLE COMPLETO (del documento del servidor)
         MIT; los jugadores NO tienen que instalar nada): se activan los grupos (enable_groups=true en
         config\voicechat\voicechat-server.properties), tú creas y entras al grupo "broadcast" y todos
         los que tengan el voice chat te oyen, estén donde estén. Solo los OP pueden (en su config).
-        PENDIENTE: poner el .jar en la carpeta mods del servidor y reiniciar.
+        INSTALADO (19/12/2026 19:45): mods\simplevoicechat_broadcast-mc1.20.1-1.0.1.jar (SHA1
+        0e5a9ccb497c0251ba0fce10e265989fb13a8a80, de modrinth.com) y enable_groups=true. Se activa al
+        reiniciar (stop + 2-INICIAR-SERVIDOR.bat). CÓMO HABLAR A TODOS: tecla G (grupos del voice chat)
+        -> crear grupo llamado  broadcast  -> entrar -> hablar. Para dejar de hablar a todos: salir del
+        grupo. Solo los OP pueden (su archivo de ajustes aparece en config\ al arrancar el servidor:
+        nombre del grupo y nivel de permiso). Los jugadores pueden hacer sus propios grupos para hablar
+        entre ellos (eso también viene con enable_groups). Copia de antes:
+        Respaldos-eventos\2026-12-19_antes-de-voz-global\
     LÍMITE DE ZOMBIS (anti-lag) Y VOZ (19/12/2026 19:10)
       LO QUE PASÓ: en la prueba de las 19:00 la luna de sangre de 1 minuto llegó a 1.710 zombis
         cargados con un solo jugador (el retraso subió a 12-21 s). Las hordas de la luna no iban (estabas
