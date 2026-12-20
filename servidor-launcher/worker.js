@@ -136,17 +136,6 @@ async function skins(request, env, url) {
         const meta = await env.DATOS.get(`meta:${key}`, 'json');
         const hash = await sha256(body.token);
         if (meta && meta.tokenHash !== hash) return json({ error: 'Ese nombre ya tiene una skin guardada desde otro launcher.' }, 403);
-        if (!meta) {
-            // nombre nuevo: (1) si es una cuenta PREMIUM de Mojang no se acepta (su dueño usa la skin oficial y
-            // nadie puede ocupar su nombre aquí); (2) cada conexión puede reclamar como mucho 3 nombres al día.
-            const premium = await esPremium(name);
-            if (premium === null) return json({ error: 'No se pudo comprobar el nombre con Mojang. Prueba en unos minutos.' }, 503);
-            if (premium) return json({ error: 'Ese nombre es de una cuenta premium: su skin es la oficial de Minecraft.' }, 403);
-            const rlNom = `rl:skinnom:${ip}`;
-            const nuevos = parseInt(await env.DATOS.get(rlNom) || '0', 10);
-            if (nuevos >= 3) return json({ error: 'Ya registraste varios nombres hoy desde esta conexión.' }, 429);
-            await env.DATOS.put(rlNom, String(nuevos + 1), { expirationTtl: 86400 });
-        }
         await env.DATOS.put(`png:${key}`, bytes);
         await env.DATOS.put(`meta:${key}`, JSON.stringify({ tokenHash: hash, slim: !!body.slim, updated: Date.now() }));
         await env.DATOS.put(rlKey, String(subidas + 1), { expirationTtl: 3600 });
@@ -162,19 +151,6 @@ async function skins(request, env, url) {
         return json({ ok: true });
     }
     return json({ error: 'Método no permitido' }, 405);
-}
-
-// ¿El nombre es de una cuenta premium? true / false / null (no se pudo saber)
-async function esPremium(nombre) {
-    try {
-        const r = await fetch('https://api.minecraftservices.com/minecraft/profile/lookup/name/' + encodeURIComponent(nombre));
-        if (r.status === 200) return true;
-        if (r.status === 404 || r.status === 204) return false;
-        const r2 = await fetch('https://api.mojang.com/users/profiles/minecraft/' + encodeURIComponent(nombre));
-        if (r2.status === 200) return true;
-        if (r2.status === 404 || r2.status === 204) return false;
-        return null;
-    } catch (e) { return null; }
 }
 
 // ---------- Para la página web ----------
