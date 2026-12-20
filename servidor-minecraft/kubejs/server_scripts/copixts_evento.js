@@ -1014,12 +1014,12 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('descongelar').executes(ctx => ok(ctx, s => { congelar(s, false); responder(ctx, 'Jugadores descongelados.') })))
     .then(Commands.literal('limpiar_zombis').executes(ctx => ok(ctx, s => {
       var n = quien(ctx); if (!n) { responder(ctx, 'Úsalo como jugador (o /evento limpiar_zombis todos).'); return }
-      responder(ctx, 'Zombis eliminados cerca de ti: ' + cmd(s, 'execute as ' + n + ' at @s run kill @e[type=#copixts:zombis,distance=..64]'))
+      responder(ctx, 'Zombis eliminados cerca de ti: ' + limQuitar(s, 'execute as ' + n + ' at @s', '@e[type=#copixts:zombis,distance=..64]'))
     }))
-      .then(Commands.literal('todos').executes(ctx => ok(ctx, s => { responder(ctx, 'Zombis eliminados en todo el mundo cargado: ' + cmd(s, 'kill @e[type=#copixts:zombis]')) })))
+      .then(Commands.literal('todos').executes(ctx => ok(ctx, s => { responder(ctx, 'Zombis eliminados en todo el mundo cargado: ' + limQuitar(s, 'execute in minecraft:overworld', '@e[type=#copixts:zombis]')) })))
       .then(Commands.argument('radio', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
         var n = quien(ctx), r = Math.max(1, Arguments.INTEGER.getResult(ctx, 'radio')); if (!n) { responder(ctx, 'Úsalo como jugador.'); return }
-        responder(ctx, 'Zombis eliminados a menos de ' + r + ' bloques: ' + cmd(s, 'execute as ' + n + ' at @s run kill @e[type=#copixts:zombis,distance=..' + r + ']'))
+        responder(ctx, 'Zombis eliminados a menos de ' + r + ' bloques: ' + limQuitar(s, 'execute as ' + n + ' at @s', '@e[type=#copixts:zombis,distance=..' + r + ']'))
       }))))
     .then(Commands.literal('ping').executes(ctx => ok(ctx, s => {
       var l = s.getPlayerList().getPlayers(), lista = []

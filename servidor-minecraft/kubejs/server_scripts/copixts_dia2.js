@@ -545,6 +545,7 @@ function d2refuerzos(server, s) {
 function d2jefeCaido(server, k) {
   var s = d2(server)
   if (!s.jefes || s.jefes.indexOf(k) < 0 || (s.muertos || []).indexOf(k) >= 0) return
+  if (s.fase != 'senal' && s.fase != 'llegada') return          // al limpiar/finalizar no cuenta como jefe caído
   s.muertos = (s.muertos || []).concat([k]); s.tUltimoJefe = Date.now()
   d2guardar(server, s)
   var j = D2_JEFES.filter(x => x.k == k)[0]
@@ -871,7 +872,7 @@ ServerEvents.commandRegistry(event => {
       .then(Commands.literal('luna_fin').executes(ctx => ok2(ctx, s => { if (d2(s).lunaFinal) d2acabarLuna(s); else responder(ctx, 'La luna final no está activa.') })))
       .then(Commands.literal('borrar').executes(ctx => ok2(ctx, s => d2borrar(s, l => responder(ctx, l)))))
       .then(Commands.literal('limpiar').executes(ctx => ok2(ctx, s => {
-        var n = cmd(s, d2ow('kill @e[tag=copixts_base]'))
+        var n = limQuitar(s, 'execute in minecraft:overworld', '@e[tag=copixts_base]')
         D2_JEFES.forEach(j => cmd(s, 'bossbar remove copixts:d2_' + j.k))
         responder(ctx, 'Borrados ' + n + ' zombis/jefes de la base (los que están en zonas cargadas; los demás se borran si repites el comando cerca de ellos).')
       })))
@@ -896,7 +897,7 @@ function d2borrar(server, aviso) {
   var s = d2(server)
   if (!s.base) { aviso('No hay base colocada.'); return }
   var t = d2tipo(s), x = s.x, y = s.y, z = s.z, m = Math.ceil(t.lado / 2) + 2
-  cmd(server, d2ow('kill @e[tag=copixts_base]'))
+  limQuitar(server, 'execute in minecraft:overworld', '@e[tag=copixts_base]')
   D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
   if (s.lunaFinal) { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
   cmd(server, 'tag @a remove copixts_dia2')
@@ -949,7 +950,7 @@ function d2probar(ctx, server, minLuna, durLuna) {
 function d2empezarPrueba(server, n, minLuna, durLuna) {
   var s = d2(server), t = d2tipo(s)
   // todo como antes de empezar (la base se conserva): sin zombis de la base, sin jaula ni cajas, sin barras
-  cmd(server, d2ow('kill @e[tag=copixts_base]'))
+  limQuitar(server, 'execute in minecraft:overworld', '@e[tag=copixts_base]')
   D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
   cmd(server, 'forceload add ' + s.x + ' ' + s.z)
   server.scheduleInTicks(20, () => {

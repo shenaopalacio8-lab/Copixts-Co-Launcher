@@ -21,6 +21,10 @@
   "jefes_vida_x": 1.0,
   "luna_tope_zombis_por_jugador": 22,
   "luna_horda_cada_segundos": 120,
+  "limite_por_2x2_chunks": 8,
+  "limite_cerca": 45,
+  "limite_luna_cerca": 26,
+  "radio_cerca": 64,
   "mensaje_programado": "ATENCIÓN, SOBREVIVIENTES: Se ha detectado una transmisión de emergencia. Una operación especial comenzará en {tiempo}. Preparen sus armas y suministros.",
   "mensaje_inicio": "TRANSMISIÓN DE EMERGENCIA: La señal ha sido localizada. Las coordenadas de la operación están disponibles. ¡Comienza la misión!"
 }

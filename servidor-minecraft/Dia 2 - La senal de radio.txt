@@ -138,6 +138,38 @@ DETALLE COMPLETO (del documento del servidor)
         una pistola. Vienen descargadas: hay que recargar.
       EQUIPO: 2 piezas de armadura militar (lrarmor), 60 % mochila (Backpacked), escudo, herramientas.
       MÉDICO: manzanas doradas, vacunas, Rad-Away, pociones, latas y 10 % manzana dorada encantada.
+    LÍMITE DE ZOMBIS (anti-lag) Y VOZ (19/12/2026 19:10)
+      LO QUE PASÓ: en la prueba de las 19:00 la luna de sangre de 1 minuto llegó a 1.710 zombis
+        cargados con un solo jugador (el retraso subió a 12-21 s). Las hordas de la luna no iban (estabas
+        en creativo): era la aparición natural de Enhanced Celestials (multiplicador 1,5 y zombis de mods
+        que quedan "persistentes", que Minecraft deja de contar para su límite, así que no paran). Además
+        los zombis duros tenían 20 % de traer un refuerzo con cada golpe (en cadena) y al borrarlos con
+        /evento zombis todos soltaron 1.618 objetos (más lag).
+      ARREGLOS:
+        - kubejs\server_scripts\copixts_limite.js (nuevo): cada zombi nuevo, venga de donde venga
+          (natural, luna, hordas, refuerzos, zonas de la base), se revisa ANTES de aparecer:
+            * por CELDA de 2 x 2 chunks (32 x 32 bloques): máximo 8 zombis;
+            * alrededor (64 bloques): máximo 45, y en LUNA DE SANGRE máximo 26.
+          Si no cabe, no aparece. Cada 10 s, si alguien tiene más de la cuenta alrededor (zombis viejos
+          que se cargan), se retiran los más lejanos SIN botín. Los 3 jefes nunca se bloquean.
+          Números en kubejs\config\copixts-senal.json: limite_por_2x2_chunks, limite_cerca,
+          limite_luna_cerca, radio_cerca (luego /senal recargar).
+        - Luna de sangre de Enhanced Celestials: multiplicador de monstruos 1,5 -> 1,0 (y la súper 2,0 -> 1,0)
+          en datapacks-evento, world\datapacks y mundo-pruebas\datapacks.
+        - Zombis duros: refuerzos 0,2 -> 0,05 (copixts_zombis.js).
+        - /evento zombis ..., /evento dia2 limpiar, /senal finalizar y reiniciar ya no matan: mandan los
+          zombis al vacío, sin soltar objetos.
+        - Un jefe retirado al limpiar/finalizar ya no cuenta como "caído" (podía volver a abrir los suministros).
+      Para aplicarlo: /reload (scripts y datapack). El de Enhanced Celestials se nota del todo al reiniciar.
+      VOZ (Simple Voice Chat): los registros muestran que tú SÍ conectas (por el túnel UDP de playit
+        cried-espresso.tun.ply.gg:19514), pero pepito9021 recibe la clave y su voz NUNCA llega al servidor
+        (no sale "successfully connected"): sus paquetes UDP se pierden en su lado. Su ping era muy alto
+        (1-2 s) y se le cortó la conexión ("Timed out"). Cambio: login_timeout 10000 -> 30000 en
+        config\voicechat\voicechat-server.properties (más tiempo para conectar con mala red; se aplica al
+        reiniciar el servidor). Lo que tiene que revisar él: Firewall de Windows -> permitir Java (javaw.exe)
+        en redes privadas Y públicas; sin VPN; probar otra red (datos del celular). En su .minecraft\logs\
+        latest.log las líneas [voicechat] dicen si llega a conectar.
+      Copia de antes: Respaldos-eventos\2026-12-19_antes-del-limite-zombis\
     ============== /senal: PANEL DE CONTROL DEL DÍA 2 (19/12/2026 18:30) ==============
     Lo normal ahora es manejar el día 2 con /senal (el /evento dia2 ... de antes sigue funcionando igual).
     MANUAL RÁPIDO (sin tocar archivos):

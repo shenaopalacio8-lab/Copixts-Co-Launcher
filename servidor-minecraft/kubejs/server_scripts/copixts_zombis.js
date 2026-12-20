@@ -8,7 +8,7 @@
 // Los valores están aquí abajo. Cambios: /reload.
 // Solo var (el Rhino de KubeJS falla con const/let en bucles/try).
 
-var ZOMBI_DURO = { vida: 40, dano: 6, velocidad: 0.30, seguir: 64, empuje: 0.6, armadura: 4, refuerzos: 0.2 }
+var ZOMBI_DURO = { vida: 40, dano: 6, velocidad: 0.30, seguir: 64, empuje: 0.6, armadura: 4, refuerzos: 0.05 }   // refuerzos: antes 0.2 (cada golpe podía traer otro zombi, en cadena)
 var ZOMBIS_NORMALES_IDS = { 'minecraft:zombie': true, 'minecraft:husk': true, 'minecraft:drowned': true, 'minecraft:zombie_villager': true }
 var ZOMBIS_MODS_PREFIJOS = ['spore:', 'undead_revamp2:', 'cannibal:', 'mutantmonsters:mutant_zombie']
 var MODS_SEGUIR = 56, MODS_VELOCIDAD = 1.12

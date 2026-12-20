@@ -34,6 +34,10 @@ var SENAL_DEF = {
   jefes_vida_x: 1.0,             // multiplicador de vida de los 3 jefes (1.0 = normal)
   luna_tope_zombis_por_jugador: 22, // en luna de sangre, no se manda horda a quien ya tenga tantos zombis cerca
   luna_horda_cada_segundos: 120, // en luna de sangre, una horda a cada jugador cada tantos segundos
+  limite_por_2x2_chunks: 8,      // máximo de zombis por cada celda de 2x2 chunks (32x32 bloques) - copixts_limite.js
+  limite_cerca: 45,              // máximo de zombis alrededor (radio_cerca) fuera de la luna
+  limite_luna_cerca: 26,         // máximo de zombis alrededor durante la luna de sangre
+  radio_cerca: 64,               // radio en bloques para los dos límites de arriba
   mensaje_programado: 'ATENCIÓN, SOBREVIVIENTES: Se ha detectado una transmisión de emergencia. Una operación especial comenzará en {tiempo}. Preparen sus armas y suministros.',
   mensaje_inicio: 'TRANSMISIÓN DE EMERGENCIA: La señal ha sido localizada. Las coordenadas de la operación están disponibles. ¡Comienza la misión!'
 }
@@ -189,7 +193,7 @@ function senalCerrar(server, como) {
   d2guardar(server, s)
   SENAL_LIMPIAR = true
   var n = senalVivosBase(server)
-  cmd(server, d2ow('kill @e[tag=copixts_base]'))
+  limQuitar(server, 'execute in minecraft:overworld', '@e[tag=copixts_base]')
   D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
   cmd(server, 'bossbar remove copixts:senal'); cmd(server, 'bossbar remove copixts:senal_cuenta'); SENAL_BARRA_TXT = ''
   var l = senalLineas(server, s, true)
@@ -326,7 +330,7 @@ ServerEvents.commandRegistry(event => {
     if (s.fase == 'programado' && s.tSenalProg) { responder(ctx, 'Ya está programada: empieza en ' + senalMMSS(s.tSenalProg - Date.now()) + '. Para cambiarla: /senal cancelar y vuelve a iniciar.'); return }
     if (senalEnCurso(s) || s.lunaFinal) { responder(ctx, 'El evento ya está en curso (fase ' + senalFase(s) + '). Usa /senal finalizar o /senal reiniciar antes de empezar otro.'); return }
     if (estado(server) != 'iniciado') responder(ctx, 'OJO: el evento principal está en "' + estado(server) + '" (sala de espera). Los que no son staff seguirán en la sala hasta /evento iniciar.')
-    cmd(server, d2ow('kill @e[tag=copixts_base]'))                     // restos de una partida anterior
+    limQuitar(server, 'execute in minecraft:overworld', '@e[tag=copixts_base]')     // restos de una partida anterior (sin botín)
     if (minutos <= 0) {
       var n = d2baseDe(s); n.fase = 'off'
       var luna = senalCfg('luna_tras_minutos')
@@ -370,7 +374,7 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('reiniciar').requires(OP).executes(ctx => ok(ctx, server => {
       var s = d2(server)
       if (s.lunaFinal || lunaActiva(server)) { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
-      cmd(server, d2ow('kill @e[tag=copixts_base]'))
+      limQuitar(server, 'execute in minecraft:overworld', '@e[tag=copixts_base]')
       D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
       cmd(server, 'bossbar remove copixts:senal'); cmd(server, 'bossbar remove copixts:senal_cuenta'); SENAL_BARRA_TXT = ''
       cmd(server, 'tag @a remove copixts_dia2')
