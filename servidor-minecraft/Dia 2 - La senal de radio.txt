@@ -138,6 +138,42 @@ DETALLE COMPLETO (del documento del servidor)
         una pistola. Vienen descargadas: hay que recargar.
       EQUIPO: 2 piezas de armadura militar (lrarmor), 60 % mochila (Backpacked), escudo, herramientas.
       MÉDICO: manzanas doradas, vacunas, Rad-Away, pociones, latas y 10 % manzana dorada encantada.
+    AUDITORÍA COMPLETA 19/12/2026 21:20 (launcher, panel, página y servidor)
+      LAUNCHER 1.1.9 (se actualiza solo):
+        - SEGURIDAD GRAVE ARREGLADA: las noticias, los nombres de eventos y el mensaje de mantenimiento
+          se metían como HTML en una ventana con acceso total al PC (diseño de Selvania). Quien tuviera la
+          clave del panel podía ejecutar programas en el PC de TODOS los jugadores con una noticia. Ahora
+          se muestran como texto. Además el launcher no puede abrir páginas de internet dentro (los enlaces
+          van al navegador, solo https), se bloquea navegar fuera de sus archivos y se niegan permisos.
+        - RAM: video de fondo de 63 MB (1080p a 22 Mb/s) -> 4 MB a 720p (se ve igual); el video se suelta
+          mientras juegas; el registro del juego ya no se copia entero a la consola (solo 400 líneas para
+          el informe de fallos); sin corrector ortográfico. No se pudo medir aquí; un launcher Electron
+          gasta ~300 MB como mínimo.
+      PANEL (Servidor Launcher Copixts\worker.js; subir con ACTUALIZAR-WORKER.bat):
+        - 10 claves equivocadas desde la misma conexión = bloqueada 15 min (anti fuerza bruta; si te pasa
+          a ti, espera 15 min).
+        - El panel no se puede meter dentro de otra página (anti clickjacking) y no se guarda en caché.
+        - Skins: máximo 15 subidas por hora por conexión; PNG mal formado ya no rompe el servidor.
+        - Nombres reservados: nadie puede subir una skin como "Copixts_By" (CustomSkinLoader mira primero
+          nuestras skins y alguien podía hacerse pasar por ti). Lista en config -> "skinsReservadas"
+          (por defecto Copixts_By). OJO: si alguien ya subió una con ese nombre, bórrala en el panel.
+        - Videos de YouTube con identificador comprobado.
+      PÁGINA WEB (Pagina Web; subir con PUBLICAR-WEB.bat): nuevo archivo _headers con cabeceras de
+        seguridad (no se puede meter en otra página, nosniff, sin cámara/micro). La página ya escapaba bien
+        los datos externos.
+      SERVIDOR:
+        - ops.json: quitada la segunda entrada de OP de "Copixts_By" con UUID NO premium (568637b0-...):
+          si fallaba la protección de nombres premium, cualquiera entraba sin premium como Copixts_By y con
+          OP. Quedan Copixts_By (premium) y pepito9021 (premium).
+        - server.properties: max-players 40 -> 100 (el evento es de 50 a 100).
+        - OfflineAuth (/register y /login de los no premium): todos los mensajes estaban EN CHINO;
+          traducidos al español (config\offlineauth\config.json).
+        - Revisado y bien: rcon apagado, sin contraseñas ni claves en GitHub, sin IP de casa publicada,
+          comandos de staff solo para OP.
+      ADVERTENCIAS (no se arreglan con código): 9 GB de RAM para +500 mods y 50-100 jugadores en una
+        laptop probablemente no alcanza: hacer una prueba con mucha gente antes. El mundo principal no está
+        pregenerado: /evento pregenerar empezar con el servidor encendido.
+      Copia de antes: Respaldos-eventos\2026-12-19_antes-de-auditoria\
     QUÉ .BAT USAR (resumen rápido, 19/12/2026)
       2-INICIAR-SERVIDOR.bat ........ encender el servidor NORMAL del evento (mundo "world", puerto 25565).
                                       Antes abre playit. Para apagar: escribe stop en su ventana.
