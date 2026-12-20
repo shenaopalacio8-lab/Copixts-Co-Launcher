@@ -44,7 +44,15 @@ async function isAdmin(request, env) {
     if (!env.ADMIN_KEY) return false;
     const auth = request.headers.get('Authorization') || '';
     const given = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-    return (await sha256(given)) === (await sha256(env.ADMIN_KEY));
+    if (!given) return false;
+    // anti fuerza bruta: 10 claves equivocadas seguidas desde la misma IP = bloqueada 15 minutos
+    const ip = request.headers.get('CF-Connecting-IP') || 'desconocida';
+    const rl = `rl:admin:${ip}`;
+    const fallos = parseInt(await env.DATOS.get(rl) || '0', 10);
+    if (fallos >= 10) return false;
+    const ok = (await sha256(given)) === (await sha256(env.ADMIN_KEY));
+    if (!ok) await env.DATOS.put(rl, String(fallos + 1), { expirationTtl: 900 });
+    return ok;
 }
 
 async function readDoc(env, name, origin) {
@@ -100,15 +108,26 @@ async function skins(request, env, url) {
     if (request.method === 'POST' && !m[2]) {
         let body;
         try { body = await request.json(); } catch { return json({ error: 'Datos no válidos' }, 400); }
-        if (typeof body.token !== 'string' || body.token.length < 32) return json({ error: 'Falta el token' }, 400);
-        const bytes = Uint8Array.from(atob(body.png || ''), c => c.charCodeAt(0));
+        if (typeof body.token !== 'string' || body.token.length < 32 || body.token.length > 200) return json({ error: 'Falta el token' }, 400);
+        const ip = request.headers.get('CF-Connecting-IP') || 'desconocida';
+        const rlKey = `rl:skin:${ip}`;
+        const subidas = parseInt(await env.DATOS.get(rlKey) || '0', 10);
+        if (subidas >= 15) return json({ error: 'Demasiadas skins subidas seguidas; espera un rato.' }, 429);
+        let bytes;
+        try { bytes = Uint8Array.from(atob(String(body.png || '')), c => c.charCodeAt(0)); } catch { return json({ error: 'El archivo no es un PNG.' }, 400); }
         const bad = checkPng(bytes);
         if (bad) return json({ error: bad }, 400);
+        // nombres del staff/premium protegidos: nadie puede subir una skin con ellos para hacerse pasar por ellos
+        // (CustomSkinLoader mira primero este servidor). Lista en config.json -> "skinsReservadas".
+        const cfg = await readDoc(env, 'config', url.origin);
+        const reservadas = (Array.isArray(cfg.skinsReservadas) ? cfg.skinsReservadas : ['Copixts_By']).map(n => String(n).toLowerCase());
+        if (reservadas.includes(key)) return json({ error: 'Ese nombre está reservado (cuenta premium del staff).' }, 403);
         const meta = await env.DATOS.get(`meta:${key}`, 'json');
         const hash = await sha256(body.token);
         if (meta && meta.tokenHash !== hash) return json({ error: 'Ese nombre ya tiene una skin guardada desde otro launcher.' }, 403);
         await env.DATOS.put(`png:${key}`, bytes);
         await env.DATOS.put(`meta:${key}`, JSON.stringify({ tokenHash: hash, slim: !!body.slim, updated: Date.now() }));
+        await env.DATOS.put(rlKey, String(subidas + 1), { expirationTtl: 3600 });
         return json({ ok: true });
     }
     if (request.method === 'DELETE' && !m[2]) {
@@ -160,7 +179,7 @@ export function parsearFeed(xml, max = 6) {
     for (const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
         const e = m[1];
         const id = (e.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1];
-        if (!id) continue;
+        if (!id || !/^[\w-]{11}$/.test(id)) continue;
         out.push({
             id,
             titulo: desentidad((e.match(/<title>([^<]*)<\/title>/) || [])[1]),
@@ -269,7 +288,14 @@ export default {
         const path = url.pathname.replace(/\/+$/, '') || '/';
 
         if (path === '/') return Response.redirect(`${url.origin}/admin`, 302);
-        if (path === '/admin') return new Response(ADMIN_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        if (path === '/admin') return new Response(ADMIN_HTML, { headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+            'X-Frame-Options': 'DENY',                                  // nadie puede meter el panel dentro de otra página
+            'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+            'Referrer-Policy': 'no-referrer'
+        } });
 
         const pub = path.match(/^\/launcher\/(config|instancias|noticias)\.json$/);
         if (pub && request.method === 'GET') return json(await readDoc(env, pub[1], url.origin), 200, CORS);

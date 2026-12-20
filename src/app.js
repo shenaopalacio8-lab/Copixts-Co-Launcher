@@ -3,7 +3,28 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 
-const { app, ipcMain, nativeTheme, net } = require('electron');
+const { app, ipcMain, nativeTheme, net, shell } = require('electron');
+
+// Copixts Co.: menos memoria (sin funciones de Chromium que el launcher no usa)
+app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,MediaSessionService,SpareRendererForSitePerProcess');
+
+// Copixts Co. — SEGURIDAD: las ventanas del launcher tienen acceso a Node (diseño de Selvania), así que
+// NUNCA deben cargar páginas de internet dentro. Cualquier enlace se abre en el navegador del sistema
+// (solo https) y se bloquea navegar fuera de los archivos del propio launcher.
+app.on('web-contents-created', (_, contents) => {
+    contents.setWindowOpenHandler(({ url }) => {
+        try { if (new URL(url).protocol === 'https:') shell.openExternal(url); } catch (e) { }
+        return { action: 'deny' };
+    });
+    contents.on('will-navigate', (e, url) => {
+        if (!url.startsWith('file://')) {
+            e.preventDefault();
+            try { if (new URL(url).protocol === 'https:') shell.openExternal(url); } catch (err) { }
+        }
+    });
+    contents.on('will-attach-webview', e => e.preventDefault());
+    contents.session.setPermissionRequestHandler((wc, permiso, responder) => responder(false));
+});
 
 // Copixts Co.: el inicio de sesión con Microsoft (minecraft-java-core) usa fetch en este proceso. El fetch de
 // Node no usa los certificados ni el proxy de Windows: con antivirus que revisan HTTPS (Avast, Kaspersky,

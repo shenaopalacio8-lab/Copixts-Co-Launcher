@@ -32,7 +32,9 @@ function createWindow() {
         show: false,
         webPreferences: {
             contextIsolation: false,
-            nodeIntegration: true
+            nodeIntegration: true,
+            spellcheck: false,          // sin corrector ortográfico (carga diccionarios y gasta memoria)
+            webviewTag: false
         },
     });
     Menu.setApplicationMenu(null);

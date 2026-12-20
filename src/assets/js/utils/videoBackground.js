@@ -38,6 +38,22 @@ class VideoBackground {
     }
 
     pause() { if (this.video && !this.video.paused) this.video.pause(); }
+    // Mientras se juega (launcher oculto) se suelta el video del todo: libera el decodificador y sus búferes.
+    liberar() {
+        if (!this.video || this.liberado) return;
+        this.liberado = true;
+        this.src = this.video.getAttribute('src');
+        this.video.pause();
+        this.video.removeAttribute('src');
+        this.video.load();
+    }
+    restaurar() {
+        if (!this.video || !this.liberado) return;
+        this.liberado = false;
+        if (this.src) this.video.setAttribute('src', this.src);
+        this.video.load();
+        this.resume();
+    }
     resume() {
         if (!this.video || this.mode === 'off' || document.hidden) return;
         this.video.play().catch(() => {});

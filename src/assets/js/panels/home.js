@@ -3,6 +3,7 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
+import videoFondo from '../utils/videoBackground.js'
 import { modoLigero, aplicarAjustesLigeros, asegurarPaquetes, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
 
 const { Launch, Microsoft } = require('minecraft-java-core')
@@ -257,7 +258,7 @@ class Home {
                         <div class="news-header">
                             <img class="server-status-icon" src="assets/images/icon/emblema.png">
                             <div class="header-text">
-                                <div class="title">${News.title}</div>
+                                <div class="title">${escHTML(News.title ?? '')}</div>
                             </div>
                             <div class="date">
                                 <div class="day">${date.day}</div>
@@ -266,8 +267,8 @@ class Home {
                         </div>
                         <div class="news-content">
                             <div class="bbWrapper">
-                                <p>${News.content.replace(/\n/g, '</br>')}</p>
-                                <p class="news-author">Autor - <span>${News.author}</span></p>
+                                <p>${escHTML(News.content ?? '').replace(/\n/g, '<br>')}</p>
+                                <p class="news-author">Autor - <span>${escHTML(News.author ?? 'Copixts Co.')}</span></p>
                             </div>
                         </div>`
                     newsElement.appendChild(blockNews);
@@ -380,17 +381,17 @@ class Home {
                         instance.whitelist.map(whitelist => {
                             if (whitelist == auth?.name) {
                                 if (instance.name == instanceSelect) {
-                                    instancesListPopup.innerHTML += `<div id="${instance.name}" class="instance-elements active-instance">${instance.name}</div>`
+                                    instancesListPopup.innerHTML += `<div id="${escHTML(instance.name)}" class="instance-elements active-instance">${escHTML(instance.name)}</div>`
                                 } else {
-                                    instancesListPopup.innerHTML += `<div id="${instance.name}" class="instance-elements">${instance.name}</div>`
+                                    instancesListPopup.innerHTML += `<div id="${escHTML(instance.name)}" class="instance-elements">${escHTML(instance.name)}</div>`
                                 }
                             }
                         })
                     } else {
                         if (instance.name == instanceSelect) {
-                            instancesListPopup.innerHTML += `<div id="${instance.name}" class="instance-elements active-instance">${instance.name}</div>`
+                            instancesListPopup.innerHTML += `<div id="${escHTML(instance.name)}" class="instance-elements active-instance">${escHTML(instance.name)}</div>`
                         } else {
-                            instancesListPopup.innerHTML += `<div id="${instance.name}" class="instance-elements">${instance.name}</div>`
+                            instancesListPopup.innerHTML += `<div id="${escHTML(instance.name)}" class="instance-elements">${escHTML(instance.name)}</div>`
                         }
                     }
                 }
@@ -628,22 +629,30 @@ class Home {
             infoStarting.innerHTML = `Aplicando parches...`
         });
 
+        // Copixts Co.: la primera línea del juego oculta el launcher (y suelta el video de fondo para gastar
+        // menos memoria mientras juegas). El registro del juego ya NO se copia entero en la consola del
+        // launcher (ocupaba memoria y CPU todo el rato): solo se guardan las últimas 400 líneas para el informe.
+        let juegoAbierto = false;
         launch.on('data', (e) => {
-            progressBar.style.display = "none"
-            if (configClient.launcher_config.closeLauncher == 'close-launcher') {
-                ipcRenderer.send("main-window-hide")
-            };
-            new logger('Minecraft', '#36b030');
-            ipcRenderer.send('main-window-progress-load')
-            infoStarting.innerHTML = `Abriendo Minecraft...`
+            if (!juegoAbierto) {
+                juegoAbierto = true;
+                progressBar.style.display = "none"
+                if (configClient.launcher_config.closeLauncher == 'close-launcher') {
+                    ipcRenderer.send("main-window-hide")
+                    videoFondo.liberar();
+                };
+                new logger('Minecraft', '#36b030');
+                ipcRenderer.send('main-window-progress-load')
+                infoStarting.innerHTML = `Abriendo Minecraft...`
+            }
             for (const line of String(e).split(/\r?\n/)) { if (line.trim()) logTail.push(line); }
             if (logTail.length > 400) logTail.splice(0, logTail.length - 400);
-            console.log(e);
         })
 
         launch.on('close', code => {
             if (configClient.launcher_config.closeLauncher == 'close-launcher') {
                 ipcRenderer.send("main-window-show")
+                videoFondo.restaurar();
             };
             ipcRenderer.send('main-window-progress-reset')
             infoStartingBOX.style.display = "none"
@@ -701,7 +710,7 @@ function textoError(err) {
     if (e && e.message) return e.message;
     try { return JSON.stringify(e); } catch { return String(e); }
 }
-const escHTML = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const escHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function explicarError(err) {
     const t = textoError(err);

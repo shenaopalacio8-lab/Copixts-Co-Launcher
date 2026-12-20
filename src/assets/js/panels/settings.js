@@ -424,7 +424,7 @@ class Settings {
                 this.pendingSkin = { data, slim: await guessSlim(data) };
                 this.showSkin(this.pendingSkin, 'Vista previa (aún sin guardar)');
             } catch (err) {
-                new popup().openPopup({ title: 'Skin no válida', content: err.message, options: true });
+                new popup().openPopup({ title: 'Skin no válida', content: String(err?.message || err).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), options: true });
             }
         });
         document.querySelector('.skin-model').addEventListener('click', e => {
@@ -495,7 +495,7 @@ class Settings {
                 await uploadSkin(account.name, cfg.skinTokens[key], this.pendingSkin.data, this.pendingSkin.slim);
                 msg = '¡Listo! Los demás jugadores verán tu skin en el evento.';
             } catch (err) {
-                msg = `Se guardó en el launcher, pero no se pudo subir: ${err.message}`;
+                msg = `Se guardó en el launcher, pero no se pudo subir: ${String(err?.message || err).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}`;
             }
         }
         this.pendingSkin = null;

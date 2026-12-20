@@ -171,7 +171,7 @@ async function refreshStatus() {
     statusBusy = true;
     try {
         let nameServerElement = document.querySelector('.server-status-name')
-        if (nameServerElement) nameServerElement.innerHTML = opt.nameServer
+        if (nameServerElement) nameServerElement.textContent = opt.nameServer ?? ''
         const { ip, port } = await resolveAddress(opt.ip, opt.port);
         const r = await mcPing(ip, port).catch(() => null);
         if (opt !== statusOpt) return; // cambió de instancia mientras se medía

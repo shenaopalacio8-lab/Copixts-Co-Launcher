@@ -125,7 +125,9 @@ class Splash {
         if (this.checked) return;
         this.checked = true;
         config.GetConfig().then(res => {
-            if (res.maintenance) return this.shutdown(res.maintenance_message);
+            // el mensaje viene del panel: se muestra como texto (nunca como HTML)
+            if (res.maintenance) return this.shutdown(String(res.maintenance_message || 'El launcher está en mantenimiento.')
+                .replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])).replace(/\n/g, '<br>'));
             this.startLauncher();
         }).catch(e => {
             console.error(e);

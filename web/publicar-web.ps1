@@ -9,8 +9,8 @@ if (Test-Path $sitio) { Remove-Item $sitio -Recurse -Force }
 New-Item -ItemType Directory $sitio | Out-Null
 Copy-Item (Join-Path $dir 'index.html') $sitio
 # Archivos extra para buscadores y redes: robots.txt, sitemap.xml, portada.jpg (imagen al compartir),
-# ads.txt (anuncios) y los archivos de verificación de Google (googleXXXX.html) o Bing (BingSiteAuth.xml)
-foreach ($pat in 'ads.txt', 'robots.txt', 'sitemap.xml', 'portada.jpg', 'google*.html', 'BingSiteAuth.xml') {
+# ads.txt (anuncios), _headers (cabeceras de seguridad) y los archivos de verificación de Google (googleXXXX.html) o Bing (BingSiteAuth.xml)
+foreach ($pat in '_headers', 'ads.txt', 'robots.txt', 'sitemap.xml', 'portada.jpg', 'google*.html', 'BingSiteAuth.xml') {
     Get-ChildItem $dir -Filter $pat -File -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName $sitio }
 }
 cmd /c "npx --yes wrangler pages project create $Proyecto --production-branch main >nul 2>&1"
