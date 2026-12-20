@@ -38,7 +38,15 @@ class Login {
         let microsoftBtn = document.querySelector('.connect-home');
         loginHome.style.display = 'block';
 
+        // Copixts Co.: sin esta protección, un doble clic abría dos inicios de sesión de Microsoft a la vez,
+        // que se pisaban las cookies ("contextID ... did not have a matching cookie"). Ahora solo hay uno.
+        let loginEnCurso = false;
+
         microsoftBtn.addEventListener("click", () => {
+            if (loginEnCurso) return;
+            loginEnCurso = true;
+            microsoftBtn.disabled = true;
+
             popupLogin.openPopup({
                 title: 'Conectando',
                 content: 'Espera un momento...',
@@ -70,6 +78,10 @@ class Login {
                     content: String(err?.message || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''),
                     options: true
                 });
+            }).finally(() => {
+                // Copixts Co.: al terminar (bien o con error) el botón vuelve a estar disponible
+                loginEnCurso = false;
+                microsoftBtn.disabled = false;
             });
         })
     }
