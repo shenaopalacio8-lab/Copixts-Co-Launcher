@@ -142,6 +142,18 @@ DETALLE COMPLETO (del documento del servidor)
       pide varias cosas a la vez con la misma clave) y, si estás bloqueado, lo dice claro (espera 15 min).
     MANUAL RÁPIDO DE TODO EL EVENTO: "GUÍA PARA TRABAJAR SOLO" al principio de
       "Cosas necesarias para el servidor.txt".
+    VIGILANTE Y GUARDADO SEGURO (19/12/2026 22:45) - server.properties
+      max-tick-time: -1 -> 180000 (3 minutos). Antes, si el servidor se quedaba congelado de verdad, se
+        quedaba así para siempre. Ahora, si un solo tick tarda más de 3 minutos (congelado, no lag normal:
+        los picos de lag de hoy fueron de segundos), Minecraft escribe un informe en crash-reports\ y se
+        cierra, e iniciar.ps1 lo vuelve a encender solo a los 10 s. Se puede perder lo que no se haya
+        guardado desde el último guardado automático (unos 5 minutos). Si alguna vez se cierra solo en un
+        momento de mucho trabajo (pregenerar, colocar la base), sube el número (300000 = 5 min) o vuelve a -1.
+      sync-chunk-writes: false -> true (lo normal de Minecraft): cada trozo de mundo se escribe al disco
+        de verdad al guardarlo; si se va la luz o Windows se cuelga no se pierden cambios. Lo hace el hilo
+        de guardado, no el del juego, así que no debería notarse.
+      Se aplica al encender con 2-INICIAR-SERVIDOR.bat. Copia de antes:
+        Respaldos-eventos\2026-12-19_antes-de-watchdog\server.properties
     SEGUNDA REVISIÓN DE SEGURIDAD 19/12/2026 21:50 (hallazgos que trajiste)
       1. Skins con nombre ajeno: ahora, al reclamar un nombre NUEVO, el panel pregunta a Mojang si ese
          nombre es de una cuenta PREMIUM y si lo es lo rechaza (su skin es la oficial). Además cada conexión
