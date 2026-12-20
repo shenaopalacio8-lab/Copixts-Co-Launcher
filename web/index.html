@@ -193,7 +193,7 @@ section{padding:84px 0;border-top:1px solid var(--line)}
     <div class="paso"><h3>Instala</h3><p>Elige la carpeta y si quieres un acceso directo en el escritorio.</p></div>
     <div class="paso"><h3>Entra y juega</h3><p>Inicia sesión, pulsa Jugar y espera la primera descarga del modpack (unos 2 GB).</p></div>
   </div>
-  <p class="aviso"><b>¿Windows dice "Windows protegió su PC"?</b> Es normal en programas nuevos sin firma de pago. Pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>. <a href="#windows">Ver la guía con dibujo</a>.</p>
+  <p class="aviso"><b>¿Windows dice "Windows protegió su PC"?</b> Pasa porque el launcher todavía no tiene firma digital. <b>Solo si lo bajaste con el botón de esta página</b>, comprueba su huella y ábrelo. Si te lo pasó otra persona o lo bajaste de otro sitio, <b>no lo abras</b>. <a href="#windows">Cómo comprobarlo</a>.</p>
 </div></section>
 
 <style>
@@ -255,7 +255,8 @@ section{padding:84px 0;border-top:1px solid var(--line)}
 </style>
 <section id="windows"><div class="wrap">
   <h2>¿Windows no te deja abrirlo?</h2>
-  <p class="lead-sec" style="color:var(--mute);max-width:720px;margin:14px 0 0">Al abrir el instalador por primera vez, Windows puede mostrar una pantalla azul que dice <b style="color:#fff">"Windows protegió su PC"</b>. Es normal: pasa con programas nuevos que no pagan una firma digital. Así lo abres:</p>
+  <p class="lead-sec" style="color:var(--mute);max-width:720px;margin:14px 0 0">Al abrir el instalador por primera vez, Windows puede mostrar una pantalla azul que dice <b style="color:#fff">"Windows protegió su PC"</b>. Pasa porque el launcher todavía no tiene firma digital (Windows no sabe quién lo hizo). Ese aviso existe para protegerte: <b style="color:#fff">ábrelo solo si lo descargaste con el botón de esta página</b> (viene de los "Releases" oficiales en GitHub) y si su huella coincide con la de abajo. Nunca lo hagas con un archivo que te pasaron por Discord, WhatsApp u otra web.</p>
+  <div class="aviso" id="huella-box" hidden style="margin-top:14px"><b>Huella SHA-256 del instalador oficial (<span id="huella-ver"></span>):</b><br><code id="huella" style="word-break:break-all;user-select:all"></code><br><small>Para comprobarla: abre PowerShell y escribe <code>Get-FileHash "$env:USERPROFILE\Downloads\CopixtsCo-Launcher-Instalador.exe"</code>. El número debe ser exactamente el mismo (da igual mayúsculas o minúsculas). Si no coincide, bórralo y avisa en el Discord.</small></div>
   <div class="guia">
     <ol>
       <li><b>Abre el instalador</b><span>Si sale la pantalla azul "Windows protegió su PC", no la cierres.</span></li>
@@ -275,8 +276,8 @@ section{padding:84px 0;border-top:1px solid var(--line)}
   </div>
   <div class="faq">
     <details><summary>El navegador dice que el archivo "no se descarga habitualmente"</summary><p>En Chrome o Edge, abre las descargas (Ctrl + J), pulsa los tres puntos junto al archivo y elige <b>Conservar</b> (en Edge: <b>Conservar → Mostrar más → Conservar de todos modos</b>).</p></details>
-    <details><summary>Mi antivirus lo borró o lo bloquea</summary><p>Algunos antivirus desconfían de cualquier programa nuevo. Restaura el archivo desde la cuarentena y añade la carpeta del launcher como excepción. Si el antivirus no te deja, avisa en el Discord.</p></details>
-    <details><summary>¿Es seguro?</summary><p>Sí. El launcher es de código abierto: cualquiera puede revisar el código en <a href="https://github.com/shenaopalacio8-lab/Copixts-Co-Launcher" target="_blank" rel="noopener">GitHub</a>, y GitHub lo compila directamente desde ese código. Descárgalo solo desde esta página o desde el Discord oficial; si alguien te lo pasa por otro lado, no lo abras.</p></details>
+    <details><summary>Mi antivirus lo borró o lo bloquea</summary><p>Algunos antivirus desconfían de cualquier programa nuevo sin firma. No desactives el antivirus: comprueba la huella de arriba y avisa en el Discord para que lo revisemos y lo reportemos como falso positivo.</p></details>
+    <details><summary>¿Es seguro?</summary><p>Sí. El launcher es de código abierto: cualquiera puede revisar el código en <a href="https://github.com/shenaopalacio8-lab/Copixts-Co-Launcher" target="_blank" rel="noopener">GitHub</a>, y GitHub lo compila directamente desde ese código. Descárgalo solo con el botón de esta página (que lleva a GitHub); si alguien te lo pasa por otro lado, no lo abras.</p></details>
     <details><summary>¿Y en Mac?</summary><p>Mac también bloquea apps sin firma. Haz clic derecho sobre la app → <b>Abrir</b> → <b>Abrir</b>. Si no aparece la opción, ve a Ajustes del Sistema → Privacidad y seguridad y pulsa <b>Abrir igualmente</b>.</p></details>
   </div>
 </div></section>
@@ -376,7 +377,15 @@ footer img{height:26px;opacity:.9}
   document.getElementById('anio').textContent = new Date().getFullYear();
   fetch('https://api.github.com/repos/shenaopalacio8-lab/Copixts-Co-Launcher/releases/latest')
     .then(r => r.ok ? r.json() : null)
-    .then(d => { if (d && d.tag_name) document.getElementById('version').textContent = 'Versión ' + String(d.tag_name).replace(/[^\w.\-]/g, ''); })
+    .then(d => {
+      if (!d || !d.tag_name) return;
+      const tag = String(d.tag_name).replace(/[^\w.\-]/g, '');
+      document.getElementById('version').textContent = 'Versión ' + tag;
+      // huella SHA-256 que GitHub calcula del instalador (para comprobar que el archivo es el oficial)
+      const exe = (d.assets || []).find(a => a.name === 'CopixtsCo-Launcher-Instalador.exe');
+      const dg = exe && /^sha256:([0-9a-f]{64})$/i.exec(String(exe.digest || ''));
+      if (dg) { document.getElementById('huella').textContent = dg[1].toUpperCase(); document.getElementById('huella-ver').textContent = tag; document.getElementById('huella-box').hidden = false; }
+    })
     .catch(() => {});
 }
 </script>

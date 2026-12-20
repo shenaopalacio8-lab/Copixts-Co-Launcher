@@ -138,6 +138,27 @@ DETALLE COMPLETO (del documento del servidor)
         una pistola. Vienen descargadas: hay que recargar.
       EQUIPO: 2 piezas de armadura militar (lrarmor), 60 % mochila (Backpacked), escudo, herramientas.
       MÉDICO: manzanas doradas, vacunas, Rad-Away, pociones, latas y 10 % manzana dorada encantada.
+    SEGUNDA REVISIÓN DE SEGURIDAD 19/12/2026 21:50 (hallazgos que trajiste)
+      1. Skins con nombre ajeno: ahora, al reclamar un nombre NUEVO, el panel pregunta a Mojang si ese
+         nombre es de una cuenta PREMIUM y si lo es lo rechaza (su skin es la oficial). Además cada conexión
+         puede reclamar como mucho 3 nombres al día. Entre nombres no premium sigue valiendo "el primero
+         que la sube": no hay forma de saber desde la web quién es dueño de un nombre no premium. Si alguien
+         ocupa uno, bórrala desde el panel (pestaña skins) y el dueño la vuelve a subir.
+      2. /fallos (informes de fallos): el cuerpo se lee con tope REAL (200 KB, no se confía en
+         Content-Length) y hay un tope global de 120 informes por hora (además de 6 por IP cada 10 min).
+      3. Dirección del servidor: /launcher/instancias.json muestra el túnel de playit porque el launcher
+         la necesita para conectar a los jugadores; es la misma dirección que se reparte para jugar, así
+         que no es secreta. Lo que nunca se publica es la IP de tu casa (playit la oculta). Se corrigió el
+         comentario del código que decía lo contrario.
+      4. Página web y el aviso de Windows: ya no dice simplemente "pulsa Ejecutar de todas formas". Ahora
+         explica que el aviso sale porque el launcher no tiene firma, que solo se abra si se bajó con el
+         botón de la página, y muestra la HUELLA SHA-256 oficial del instalador (la que calcula GitHub)
+         con el comando de PowerShell para comprobarla. También se quitó "añade la carpeta como
+         excepción del antivirus" y "descárgalo del Discord".
+         PENDIENTE (lo de verdad): FIRMAR el instalador. Opciones: SignPath Foundation (gratis para
+         proyectos de código abierto, hay que solicitarlo en signpath.org) o Azure Trusted Signing (de
+         pago, ~10 USD/mes). Con firma, Windows deja de mostrar "Editor desconocido".
+      Subir: Servidor Launcher Copixts\ACTUALIZAR-WORKER.bat y Pagina Web\PUBLICAR-WEB.bat.
     AUDITORÍA COMPLETA 19/12/2026 21:20 (launcher, panel, página y servidor)
       LAUNCHER 1.1.9 (se actualiza solo):
         - SEGURIDAD GRAVE ARREGLADA: las noticias, los nombres de eventos y el mensaje de mantenimiento

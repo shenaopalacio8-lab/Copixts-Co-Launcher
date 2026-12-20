@@ -6,7 +6,7 @@
  *    GET  /launcher/instancias.json    eventos (versión, servidor, archivos)
  *    GET  /launcher/noticias.json      noticias de la pantalla principal
  *  Página web (con CORS, para copixts-co.pages.dev):
- *    GET  /launcher/estado.json        servidor en línea y jugadores (sin mostrar la IP), caché 60 s
+ *    GET  /launcher/estado.json        servidor en línea y jugadores (sin la dirección), caché 60 s
  *    GET  /launcher/youtube.json       últimos videos del canal de YouTube, caché 30 min
  *  Panel de administración:
  *    GET  /admin                       página para editar noticias y mantenimiento
@@ -125,6 +125,17 @@ async function skins(request, env, url) {
         const meta = await env.DATOS.get(`meta:${key}`, 'json');
         const hash = await sha256(body.token);
         if (meta && meta.tokenHash !== hash) return json({ error: 'Ese nombre ya tiene una skin guardada desde otro launcher.' }, 403);
+        if (!meta) {
+            // nombre nuevo: (1) si es una cuenta PREMIUM de Mojang no se acepta (su dueño usa la skin oficial y
+            // nadie puede ocupar su nombre aquí); (2) cada conexión puede reclamar como mucho 3 nombres al día.
+            const premium = await esPremium(name);
+            if (premium === null) return json({ error: 'No se pudo comprobar el nombre con Mojang. Prueba en unos minutos.' }, 503);
+            if (premium) return json({ error: 'Ese nombre es de una cuenta premium: su skin es la oficial de Minecraft.' }, 403);
+            const rlNom = `rl:skinnom:${ip}`;
+            const nuevos = parseInt(await env.DATOS.get(rlNom) || '0', 10);
+            if (nuevos >= 3) return json({ error: 'Ya registraste varios nombres hoy desde esta conexión.' }, 429);
+            await env.DATOS.put(rlNom, String(nuevos + 1), { expirationTtl: 86400 });
+        }
         await env.DATOS.put(`png:${key}`, bytes);
         await env.DATOS.put(`meta:${key}`, JSON.stringify({ tokenHash: hash, slim: !!body.slim, updated: Date.now() }));
         await env.DATOS.put(rlKey, String(subidas + 1), { expirationTtl: 3600 });
@@ -140,6 +151,19 @@ async function skins(request, env, url) {
         return json({ ok: true });
     }
     return json({ error: 'Método no permitido' }, 405);
+}
+
+// ¿El nombre es de una cuenta premium? true / false / null (no se pudo saber)
+async function esPremium(nombre) {
+    try {
+        const r = await fetch('https://api.minecraftservices.com/minecraft/profile/lookup/name/' + encodeURIComponent(nombre));
+        if (r.status === 200) return true;
+        if (r.status === 404 || r.status === 204) return false;
+        const r2 = await fetch('https://api.mojang.com/users/profiles/minecraft/' + encodeURIComponent(nombre));
+        if (r2.status === 200) return true;
+        if (r2.status === 404 || r2.status === 204) return false;
+        return null;
+    } catch (e) { return null; }
 }
 
 // ---------- Para la página web ----------
@@ -160,7 +184,9 @@ async function cacheado(request, ctx, segundos, generar) {
     return r;
 }
 
-// Se consulta desde aquí (no desde la página) para que la IP del servidor no aparezca en la web.
+// Se consulta desde aquí para que la página web no tenga que llevar la dirección del servidor. OJO: la dirección
+// (el túnel de playit) SÍ es pública en /launcher/instancias.json porque el launcher la necesita para conectar a los
+// jugadores; es la misma que se reparte para jugar. Lo que nunca se publica es la IP de la casa (playit la oculta).
 async function estadoServidor(env, origin) {
     const inst = await readDoc(env, 'instancias', origin);
     const s = Object.values(inst)[0]?.status || {};
@@ -212,10 +238,18 @@ async function recibirFallo(request, env) {
     const rlKey = `rl:fallo:${ip}`;
     const usados = parseInt(await env.DATOS.get(rlKey) || '0', 10);
     if (usados >= 6) return json({ error: 'Demasiados informes seguidos; espera unos minutos.' }, 429);
+    // tope global (por si llegan desde muchas IP): como mucho 120 informes por hora en total
+    const hora = Math.floor(Date.now() / 3600000);
+    const glKey = `rl:fallo:todos:${hora}`;
+    const totalHora = parseInt(await env.DATOS.get(glKey) || '0', 10);
+    if (totalHora >= 120) return json({ error: 'Demasiados informes ahora mismo; prueba más tarde.' }, 429);
     const largo = parseInt(request.headers.get('Content-Length') || '0', 10);
     if (largo > MAX_INFORME + 8192) return json({ error: 'Informe demasiado grande' }, 413);
+    // se lee el cuerpo con tope REAL (no se confía en Content-Length)
+    let texto;
+    try { texto = await leerConTope(request, MAX_INFORME + 8192); } catch { return json({ error: 'Informe demasiado grande' }, 413); }
     let b;
-    try { b = JSON.parse(await request.text()); } catch { return json({ error: 'Datos no válidos' }, 400); }
+    try { b = JSON.parse(texto); } catch { return json({ error: 'Datos no válidos' }, 400); }
     if (typeof b !== 'object' || !b || typeof b.informe !== 'string' || !b.informe.trim()) return json({ error: 'Falta el informe' }, 400);
     const fecha = Date.now();
     const id = `${String(9999999999999 - fecha).padStart(13, '0')}-${crypto.randomUUID().slice(0, 8)}`;
@@ -230,7 +264,22 @@ async function recibirFallo(request, env) {
     const doc = { ...meta, codigo: recorta(b.codigo, 40), informe: b.informe.slice(-MAX_INFORME) };
     await env.DATOS.put(`fallo:${id}`, JSON.stringify(doc), { expirationTtl: FALLO_TTL, metadata: meta });
     await env.DATOS.put(rlKey, String(usados + 1), { expirationTtl: 600 });
+    await env.DATOS.put(glKey, String(totalHora + 1), { expirationTtl: 7200 });
     return json({ ok: true, id });
+}
+async function leerConTope(request, max) {
+    if (!request.body) return '';
+    const reader = request.body.getReader(), partes = []; let total = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > max) { try { await reader.cancel(); } catch { } throw new Error('demasiado grande'); }
+        partes.push(value);
+    }
+    const out = new Uint8Array(total); let o = 0;
+    for (const p of partes) { out.set(p, o); o += p.byteLength; }
+    return new TextDecoder().decode(out);
 }
 
 async function adminFallos(request, env, id) {
