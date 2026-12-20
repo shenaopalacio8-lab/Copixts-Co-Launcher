@@ -32,6 +32,7 @@ var SENAL_DEF = {
   refuerzos_cada_segundos: 45,   // refuerzos mientras queden jefes vivos
   aviso_senal_debil_minutos: 10, // minutos hasta el mensaje 2 (la señal se debilita)
   jefes_vida_x: 1.0,             // multiplicador de vida de los 3 jefes (1.0 = normal)
+  jefes_vida_max_x: 8,           // la vida de los jefes sube +30 % por jugador hasta este tope (x8)
   luna_tope_zombis_por_jugador: 22, // en luna de sangre, no se manda horda a quien ya tenga tantos zombis cerca
   luna_horda_cada_segundos: 120, // en luna de sangre, una horda a cada jugador cada tantos segundos
   limite_por_2x2_chunks: 8,      // máximo de zombis por cada celda de 2x2 chunks (32x32 bloques) - copixts_limite.js
@@ -157,7 +158,7 @@ function senalArrancar(server) {
 // ---------------- final, resumen ----------------
 function senalCajas(server, s) {
   if (!s.asegurado) return null
-  var sitios = [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [-1, -1], [0, -1], [1, -1], [-2, 0], [2, 0], [0, 2]]
+  var sitios = d2sitiosCajas()
   var total = (s.juegos || 1) * 3, cerradas = 0
   if (cmd(server, 'execute in minecraft:overworld if loaded ' + s.x + ' ' + s.y + ' ' + s.z) <= 0) return { total: total, abiertas: null }
   for (var i = 0; i < total; i++) {
@@ -453,7 +454,10 @@ function senalRecuperar(ctx, server) {
   s = d2(server)
   if (senalEnCurso(s) && !s.asegurado && (s.muertos || []).length >= D2_JEFES.length) { d2asegurar(server); hecho.push('los 3 jefes habían caído: suministros asegurados') }
   s = d2(server)
-  if (s.asegurado && s.juegos) { var c = senalCajas(server, s); if (c && c.abiertas != null && c.abiertas == 0 && cmd(server, 'execute in minecraft:overworld if block ' + s.x + ' ' + s.y + ' ' + s.z + ' minecraft:chest') <= 0) { cmd(server, 'forceload add ' + (s.x - 3) + ' ' + (s.z - 3) + ' ' + (s.x + 3) + ' ' + (s.z + 3)); server.scheduleInTicks(40, () => d2ponerCajas(server, 1)); hecho.push('faltaban las cajas: puestas otra vez') } }
+  if (s.asegurado && s.juegos && cmd(server, 'execute in minecraft:overworld if loaded ' + s.x + ' ' + s.y + ' ' + s.z) > 0 &&
+      cmd(server, 'execute in minecraft:overworld if block ' + s.x + ' ' + s.y + ' ' + s.z + ' minecraft:chest') <= 0 && cmd(server, 'execute in minecraft:overworld if block ' + s.x + ' ' + s.y + ' ' + s.z + ' minecraft:barrel') <= 0) {
+    cmd(server, 'forceload add ' + (s.x - 9) + ' ' + (s.z - 9) + ' ' + (s.x + 9) + ' ' + (s.z + 9)); server.scheduleInTicks(40, () => d2ponerCajas(server, 1)); hecho.push('faltaban las cajas: puestas otra vez')
+  }
   s = d2(server)
   if (senalEnCurso(s) && !s.asegurado) {
     var falta = (s.jefes || []).filter(k => (s.muertos || []).indexOf(k) < 0 && cmd(server, d2ow('execute if entity @e[tag=copixts_jefe_' + k + ']')) <= 0)

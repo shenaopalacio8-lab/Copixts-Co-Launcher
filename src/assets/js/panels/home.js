@@ -549,6 +549,18 @@ class Home {
             await this.db.updateData('configClient', configClient);
         }
 
+        // Copixts Co.: el minimapa de Xaero arriba a la derecha tapaba la vista. Se apaga UNA sola vez
+        // (quien lo quiera lo vuelve a activar en sus ajustes con la tecla Y; el mapa grande con M sigue igual).
+        if (!configClient.minimapa_off_v1) {
+            try {
+                const fs = require('fs'), p = require('path'), f = p.join(gameDir, 'config', 'xaerominimap.txt');
+                if (fs.existsSync(f)) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/^minimap:true/m, 'minimap:false'));
+                else { fs.mkdirSync(p.dirname(f), { recursive: true }); fs.writeFileSync(f, 'minimap:false\n'); }
+                configClient.minimapa_off_v1 = true;
+                await this.db.updateData('configClient', configClient);
+            } catch (e) { console.warn('No se pudo apagar el minimapa', e); }
+        }
+
         if (ligero && !configClient.ligero_aplicado_v1) {
             const f = aplicarAjustesLigeros(gameDir);
             if (f) { configClient.ligero_aplicado_v1 = true; await this.db.updateData('configClient', configClient); }

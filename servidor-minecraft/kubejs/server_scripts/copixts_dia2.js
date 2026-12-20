@@ -20,6 +20,7 @@ var D2_REFUERZOS_SEG = 45        // mientras vivan los jefes, llegan refuerzos c
 var D2_LUNA_MIN = 25             // duración por defecto de la luna de sangre final (minutos reales)
 var D2_LUNA_AVISO_SEG = 60       // alerta mundial 1 minuto antes de que empiece
 var D2_TOPE_ZOMBIS = 90          // nunca más de esto zombis de la base vivos a la vez (se cuenta lo cargado)
+var D2_JUEGOS_MAX = 34           // juegos de cajas máximos al asegurar (1 juego = 3 cajas por cada 3 jugadores: 34 = 100 jugadores)
 var D2_TROZO_TICKS = 70          // las bases por piezas se colocan una pieza cada 3,5 s (200x200: 16 piezas ~1 min; 400x400: 25 ~1 min 30 s)
 
 // las dos bases. zonas: centro respecto al helipuerto (sin girar), n = zombis base, r = radio donde salen
@@ -347,7 +348,7 @@ function d2vivosBase(server) { return cmd(server, d2ow('execute if entity @e[tag
 function d2llenarZona(server, s, nombre) {
   var z = d2tipo(s).zonas[nombre], n = d2escala(server)
   var cuantos = Math.min(z.n + n, D2_TOPE_ZOMBIS - d2vivosBase(server))
-  var elites = 1 + Math.floor(n / 3)
+  var elites = Math.min(4, 1 + Math.floor(n / 3))          // con 50-100 jugadores no más de 4 especiales por zona (son los más pesados)
   var p = d2punto(s, z.c[0], z.c[1])
   for (var i = 0; i < cuantos; i += 6) d2tandaZonaEn(server, 1 + (i / 6) * 10, p[0], p[1], z.r, Math.min(6, cuantos - i), D2_GUARDIAS)
   d2tandaZonaEn(server, 5, p[0], p[1], Math.max(4, Math.round(z.r / 2)), elites, D2_ELITES)
@@ -411,7 +412,8 @@ function d2nbtJefe(j, vida) {
     'Health:' + vida + 'f,Attributes:[{Name:"minecraft:generic.max_health",Base:' + vida + 'd},{Name:"minecraft:generic.attack_damage",Base:' + j.dano + 'd},' +
     '{Name:"minecraft:generic.armor",Base:' + j.armadura + 'd},{Name:"minecraft:generic.follow_range",Base:56d},{Name:"minecraft:generic.knockback_resistance",Base:0.8d}]}'
 }
-function d2vidaJefe(server, j) { return Math.round(j.vida * senalCfg('jefes_vida_x', 1) * Math.min(3, 1 + 0.3 * (d2escala(server) - 1))) }
+// +30 % de vida por cada jugador más, hasta x8 (antes x3: con 50-100 jugadores los jefes caían en segundos)
+function d2vidaJefe(server, j) { return Math.round(j.vida * senalCfg('jefes_vida_x', 1) * Math.min(senalCfg('jefes_vida_max_x', 8), 1 + 0.3 * (d2escala(server) - 1))) }
 // cada jefe aparece cuando un jugador se acerca a su zona
 function d2sacarJefe(server, k) {
   var s = d2(server), j = D2_JEFES.filter(x => x.k == k)[0], t = d2tipo(s)
@@ -597,24 +599,25 @@ function d2asegurar(server) {
   d2guardar(server, s)
   ganadores.forEach(n => cmd(server, 'tag ' + n + ' add copixts_dia2'))
   D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
-  // se abre la jaula y aparecen las cajas: 1 juego (armas + equipo + médico) por cada 3 jugadores que lo lograron (máx. 4).
-  // El helipuerto se carga a la fuerza antes: si el último jefe muere lejos (la cuarentena está a ~100 bloques)
-  // esa zona puede no estar cargada y entonces las cajas NO se ponían.
-  var juegos = Math.max(1, Math.min(4, Math.ceil(ganadores.length / 3)))
-  s.juegos = juegos; d2guardar(server, s)
-  cmd(server, 'forceload add ' + (x - 3) + ' ' + (z - 3) + ' ' + (x + 3) + ' ' + (z + 3))
+  // se abre la jaula y aparecen las cajas: 1 juego (armas + equipo + médico) por cada 3 jugadores que estén JUGANDO
+  // el evento (en supervivencia, no solo los de la base), para 50-100 personas: hasta D2_JUEGOS_MAX juegos, en filas
+  // sobre el helipuerto (17 x 17). El helipuerto se carga a la fuerza antes (si no, las cajas no se ponían).
+  var jugando = Math.max(ganadores.length, d2vivos(server).length)
+  var juegos = Math.max(1, Math.min(D2_JUEGOS_MAX, Math.ceil(jugando / 3)))
+  s.juegos = juegos; s.jugandoAlAsegurar = jugando; d2guardar(server, s)
+  cmd(server, 'forceload add ' + (x - 9) + ' ' + (z - 9) + ' ' + (x + 9) + ' ' + (z + 9))
   server.scheduleInTicks(40, () => d2ponerCajas(server, 1))
   for (var f = 0; f < 5; f++) d2fuegoEn(server, f * 12, x + (f % 3) - 1, y + 1, z + ((f + 1) % 3) - 1)
   d2voz(server, 'asegurado', 40)
   d2radio(server, '@a', 'Se ha confirmado actividad en la instalación. Los suministros han sido localizados. Buena suerte, supervivientes.')
   titulo(server, '@a', 'SUMINISTROS ASEGURADOS', ganadores.length ? 'Lo lograron: ' + ganadores.join(', ') : 'El contenedor está abierto', 'gold')
-  msg(server, '@a', 'El contenedor del helipuerto está abierto: ' + juegos + ' juego(s) de cajas (armas, equipo y médico) en el helipuerto central. Repártanlo bien.', 'yellow')
+  msg(server, '@a', 'El contenedor del helipuerto está abierto: ' + juegos + ' juego(s) de cajas (armas, equipo y médico, ' + juegos * 3 + ' cajas) para ' + jugando + ' jugador(es), en el helipuerto central. Uno por cabeza: repártanlo bien.', 'yellow')
   console.info('[Copixts] Día 2: suministros asegurados por ' + (ganadores.join(', ') || 'nadie (forzado)') + ', ' + juegos + ' juego(s) de cajas')
 }
 function d2ponerCajas(server, intento) {
   var s = d2(server), x = s.x, y = s.y, z = s.z, juegos = s.juegos || 1
-  cmd(server, d2ow('fill ' + (x - 2) + ' ' + y + ' ' + (z - 2) + ' ' + (x + 2) + ' ' + (y + 3) + ' ' + (z + 2) + ' minecraft:air'))
-  var sitios = [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [-1, -1], [0, -1], [1, -1], [-2, 0], [2, 0], [0, 2]]
+  cmd(server, d2ow('fill ' + (x - 8) + ' ' + y + ' ' + (z - 8) + ' ' + (x + 8) + ' ' + (y + 3) + ' ' + (z + 8) + ' minecraft:air'))
+  var sitios = d2sitiosCajas()
   var tablas = ['lanzamiento_armas', 'lanzamiento_equipo', 'lanzamiento_medico'], puestas = 0
   for (var i = 0; i < juegos * 3; i++) {
     var p = sitios[i], t = tablas[i % 3]
@@ -625,10 +628,17 @@ function d2ponerCajas(server, intento) {
     console.warn('[Copixts] Día 2: cajas puestas ' + puestas + '/' + juegos * 3 + ', reintento ' + intento)
     server.scheduleInTicks(60, () => d2ponerCajas(server, intento + 1)); return
   }
-  cmd(server, d2ow('setblock ' + x + ' ' + (y + 1) + ' ' + (z + 2) + ' minecraft:lantern'))
   console.info('[Copixts] Día 2: ' + puestas + ' cajas de suministros puestas en el helipuerto (' + x + ' ' + y + ' ' + z + ')')
   if (puestas < juegos * 3) msg(server, '@a[tag=copixts_staff]', 'OJO: solo se pusieron ' + puestas + ' cajas en el helipuerto. Usa /evento dia2 cajas para volver a ponerlas.', 'red')
-  server.scheduleInTicks(200, () => cmd(server, 'forceload remove ' + (x - 3) + ' ' + (z - 3) + ' ' + (x + 3) + ' ' + (z + 3)))
+  server.scheduleInTicks(200, () => cmd(server, 'forceload remove ' + (x - 9) + ' ' + (z - 9) + ' ' + (x + 9) + ' ' + (z + 9)))
+}
+// sitios de las cajas sobre el helipuerto (17 x 17): filas separadas por un pasillo, de dentro hacia fuera.
+// 9 filas x 17 = 153 sitios (D2_JUEGOS_MAX 34 juegos = 102 cajas para 100 jugadores)
+function d2sitiosCajas() {
+  var l = []
+  for (var dz = -8; dz <= 8; dz += 2) for (var dx = -8; dx <= 8; dx++) l.push([dx, dz])
+  l.sort((a, b) => (Math.abs(a[0]) + Math.abs(a[1]) * 1.5) - (Math.abs(b[0]) + Math.abs(b[1]) * 1.5))
+  return l
 }
 function d2fuegoEn(server, ticks, x, y, z) {
   server.scheduleInTicks(Math.max(1, ticks), () => cmd(server, d2ow('summon minecraft:firework_rocket ' + x + ' ' + y + ' ' + z +
@@ -861,8 +871,8 @@ ServerEvents.commandRegistry(event => {
       })))
       .then(Commands.literal('cajas').executes(ctx => ok2(ctx, s => {
         var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }
-        if (!st.juegos) { st.juegos = Math.max(1, Math.min(4, Math.ceil(d2vivos(s).length / 3))); d2guardar(s, st) }
-        cmd(s, 'forceload add ' + (st.x - 3) + ' ' + (st.z - 3) + ' ' + (st.x + 3) + ' ' + (st.z + 3))
+        if (!st.juegos) { st.juegos = Math.max(1, Math.min(D2_JUEGOS_MAX, Math.ceil(d2vivos(s).length / 3))); d2guardar(s, st) }
+        cmd(s, 'forceload add ' + (st.x - 9) + ' ' + (st.z - 9) + ' ' + (st.x + 9) + ' ' + (st.z + 9))
         s.scheduleInTicks(40, () => d2ponerCajas(s, 1))
         responder(ctx, 'Volviendo a poner las cajas de suministros en el helipuerto (' + st.juegos + ' juego(s)).')
       })))

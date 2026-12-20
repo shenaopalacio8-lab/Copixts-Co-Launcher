@@ -138,6 +138,31 @@ DETALLE COMPLETO (del documento del servidor)
         una pistola. Vienen descargadas: hay que recargar.
       EQUIPO: 2 piezas de armadura militar (lrarmor), 60 % mochila (Backpacked), escudo, herramientas.
       MÉDICO: manzanas doradas, vacunas, Rad-Away, pociones, latas y 10 % manzana dorada encantada.
+    REVISIÓN 19/12/2026 19:40 (errores, voz global, minimapa, vidas, 50-100 jugadores)
+      ERRORES: los scripts cargan "11/11 con 0 errores". En el registro solo hay avisos del propio modpack
+        (recetas de Create que no está instalado, armas "zeta"/"cib" de TACZ y tablas de botín de los
+        mods zombiekit/keerdm/jeffs que no se pueden leer): vienen así en el modpack, no rompen el evento
+        y no se tocaron. Los únicos picos de lag de hoy fueron la luna de 1.710 zombis (ya limitada).
+      VIDAS EN PANTALLA: ahora se ven siempre (antes solo con el evento en marcha, por eso en la sala de
+        espera solo salía ping y TPS). copixts_evento.js.
+      MINIMAPA: el launcher 1.1.8 lo apaga UNA vez a cada jugador al darle a JUGAR (config\xaerominimap.txt
+        minimap:false). Quien lo quiera lo vuelve a activar en los ajustes de Xaero (tecla Y); el mapa
+        grande (M) sigue igual.
+      DÍA 2 PARA 50-100 JUGADORES:
+        - Suministros: 1 juego (armas + equipo + médico = 3 cajas) por cada 3 jugadores que estén
+          JUGANDO (en supervivencia; antes eran solo los de la base y máximo 4 juegos). Máximo 34 juegos
+          = 102 cajas (100 jugadores), en filas con pasillos sobre el helipuerto (17 x 17).
+          Ej.: 10 jugadores = 4 juegos (12 cajas); 50 = 17 juegos (51 cajas); 100 = 34 (102 cajas).
+        - Jefes: +30 % de vida por jugador hasta x8 (antes x3): con 50 jugadores el Mutante tiene 2.400.
+          Tope ajustable: jefes_vida_max_x en kubejs\config\copixts-senal.json.
+        - Especiales por zona: máximo 4 (antes 1 por cada 3 jugadores: con 50 eran 17 por zona).
+        - /senal recuperar y /evento dia2 cajas ya cubren todo el helipuerto.
+      VOZ GLOBAL (hablar a todos como en los eventos de los creadores): Simple Voice Chat no lo trae.
+        Hace falta el mod de servidor "SimpleVoiceChat Broadcast" (Forge 1.20.1, v1.0.1, 7 KB, licencia
+        MIT; los jugadores NO tienen que instalar nada): se activan los grupos (enable_groups=true en
+        config\voicechat\voicechat-server.properties), tú creas y entras al grupo "broadcast" y todos
+        los que tengan el voice chat te oyen, estén donde estén. Solo los OP pueden (en su config).
+        PENDIENTE: poner el .jar en la carpeta mods del servidor y reiniciar.
     LÍMITE DE ZOMBIS (anti-lag) Y VOZ (19/12/2026 19:10)
       LO QUE PASÓ: en la prueba de las 19:00 la luna de sangre de 1 minuto llegó a 1.710 zombis
         cargados con un solo jugador (el retraso subió a 12-21 s). Las hordas de la luna no iban (estabas

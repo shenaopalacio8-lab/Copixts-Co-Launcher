@@ -377,7 +377,7 @@ function textoHud(ping, tps, vidas) {
 function pintarUno(p, tps, server) {
   if (tieneTag(p, 'copixts_sin_hud')) { p.paint({ copixts_hud: { remove: true } }); return }
   var vidas = null
-  if (server && estado(server) != 'espera') vidas = vidasDe(server, String(p.getGameProfile().getName()))
+  if (server) vidas = vidasDe(server, String(p.getGameProfile().getName()))      // siempre (antes solo con el evento en marcha)
   p.paint({ copixts_hud: { type: 'text', text: textoHud(pingDe(p), tps, vidas), x: -3, y: 3, alignX: 'right', alignY: 'top', scale: 0.75, shadow: true, draw: 'ingame' } })
 }
 function quitarHud(p) { try { p.paint({ copixts_hud: { remove: true } }) } catch (e) { } }
