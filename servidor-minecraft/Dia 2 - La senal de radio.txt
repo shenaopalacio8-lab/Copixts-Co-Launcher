@@ -155,9 +155,9 @@ DETALLE COMPLETO (del documento del servidor)
          botón de la página, y muestra la HUELLA SHA-256 oficial del instalador (la que calcula GitHub)
          con el comando de PowerShell para comprobarla. También se quitó "añade la carpeta como
          excepción del antivirus" y "descárgalo del Discord".
-         PENDIENTE (lo de verdad): FIRMAR el instalador. Opciones: SignPath Foundation (gratis para
-         proyectos de código abierto, hay que solicitarlo en signpath.org) o Azure Trusted Signing (de
-         pago, ~10 USD/mes). Con firma, Windows deja de mostrar "Editor desconocido".
+         DECIDIDO (19/12 21:50): NO se firma el instalador (no es posible). La página vuelve a dar
+         los pasos claros (Más información -> Ejecutar de todas formas) solo para quien lo bajó con el
+         botón de la página, con la huella SHA-256 para quien quiera comprobarlo.
       Subir: Servidor Launcher Copixts\ACTUALIZAR-WORKER.bat y Pagina Web\PUBLICAR-WEB.bat.
     AUDITORÍA COMPLETA 19/12/2026 21:20 (launcher, panel, página y servidor)
       LAUNCHER 1.1.9 (se actualiza solo):

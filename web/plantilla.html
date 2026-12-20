@@ -193,7 +193,7 @@ section{padding:84px 0;border-top:1px solid var(--line)}
     <div class="paso"><h3>Instala</h3><p>Elige la carpeta y si quieres un acceso directo en el escritorio.</p></div>
     <div class="paso"><h3>Entra y juega</h3><p>Inicia sesión, pulsa Jugar y espera la primera descarga del modpack (unos 2 GB).</p></div>
   </div>
-  <p class="aviso"><b>¿Windows dice "Windows protegió su PC"?</b> Pasa porque el launcher todavía no tiene firma digital. <b>Solo si lo bajaste con el botón de esta página</b>, comprueba su huella y ábrelo. Si te lo pasó otra persona o lo bajaste de otro sitio, <b>no lo abras</b>. <a href="#windows">Cómo comprobarlo</a>.</p>
+  <p class="aviso"><b>¿Windows dice "Windows protegió su PC"?</b> Es normal: el launcher no tiene firma digital de pago. Si lo bajaste con el botón de esta página, pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>. Si te lo pasó otra persona o lo bajaste de otro sitio, no lo abras. <a href="#windows">Ver la guía con dibujo</a>.</p>
 </div></section>
 
 <style>
@@ -255,7 +255,7 @@ section{padding:84px 0;border-top:1px solid var(--line)}
 </style>
 <section id="windows"><div class="wrap">
   <h2>¿Windows no te deja abrirlo?</h2>
-  <p class="lead-sec" style="color:var(--mute);max-width:720px;margin:14px 0 0">Al abrir el instalador por primera vez, Windows puede mostrar una pantalla azul que dice <b style="color:#fff">"Windows protegió su PC"</b>. Pasa porque el launcher todavía no tiene firma digital (Windows no sabe quién lo hizo). Ese aviso existe para protegerte: <b style="color:#fff">ábrelo solo si lo descargaste con el botón de esta página</b> (viene de los "Releases" oficiales en GitHub) y si su huella coincide con la de abajo. Nunca lo hagas con un archivo que te pasaron por Discord, WhatsApp u otra web.</p>
+  <p class="lead-sec" style="color:var(--mute);max-width:720px;margin:14px 0 0">Al abrir el instalador por primera vez, Windows puede mostrar una pantalla azul que dice <b style="color:#fff">"Windows protegió su PC"</b>. Es normal: el launcher no tiene firma digital de pago y Windows no conoce al autor. Si lo descargaste con el botón de esta página (viene de los "Releases" oficiales en GitHub), sigue estos pasos. <b style="color:#fff">No lo hagas con un archivo que te pasaron por Discord, WhatsApp u otra web.</b> Si quieres estar 100 % seguro, compara su huella con la de abajo.</p>
   <div class="aviso" id="huella-box" hidden style="margin-top:14px"><b>Huella SHA-256 del instalador oficial (<span id="huella-ver"></span>):</b><br><code id="huella" style="word-break:break-all;user-select:all"></code><br><small>Para comprobarla: abre PowerShell y escribe <code>Get-FileHash "$env:USERPROFILE\Downloads\CopixtsCo-Launcher-Instalador.exe"</code>. El número debe ser exactamente el mismo (da igual mayúsculas o minúsculas). Si no coincide, bórralo y avisa en el Discord.</small></div>
   <div class="guia">
     <ol>
