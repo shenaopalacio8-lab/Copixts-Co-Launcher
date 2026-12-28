@@ -499,3 +499,7 @@ DETALLE COMPLETO (del documento del servidor)
  - El launcher 1.1.13 simplifica la animación de los zombis LEJANOS en PCs flojas; hordas y jefes se siguen
    viendo a la misma distancia. Detalles en "Cosas necesarias para el servidor.txt", sección del 28/12/2026.
  - Este día no cambió ningún comando de la señal ni de la luna.
+
+--- 28/12/2026, 02:00 ---
+Sin cambios en el Día 2. Se mantienen los créditos a Biohazard: Project Genesis (YeraX7 / VoidCube) y siguen
+entrando los no premium. Detalles en "Cosas necesarias para el servidor.txt".
