@@ -1,0 +1,1 @@
+import sys,time,pickle; import escena,mundo; D=escena.arma(); pickle.dump((D,dict(mundo.TEX),escena.OBJ),open('deco.pkl','wb')); print({k:v.shape for k,v in D.items() if hasattr(v,'shape')},len(D['arboles']),len(D['fuegos']),len(mundo.TEX))

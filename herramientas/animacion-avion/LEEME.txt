@@ -1,0 +1,8 @@
+Animación del vuelo CX-427 (intro del evento Biohazard, 193 s, 1920x1080, 30 fps).
+Orden: skins1.py -> deco.py (crea deco.pkl) -> final.py s01,s02... (tomas) -> mezcla.py (sonido) -> ffmpeg (unir).
+  guion1.py / guion2.py  tomas s01-s12 / s13-s38      anim.py   esqueleto y poses
+  motor.py               render (moderngl)            revisa.py busca saltos y pies bajo el suelo
+  proyecto.py            crea el .blend (pip bpy 5.1)  creditos.py  lista de autores
+Requiere: moderngl, numpy, scipy, pillow, ffmpeg y herramientas/avion-blender.py.
+Sonidos (no van aquí): ESC-50 (github karolpiczak/ESC-50, solo clips CC0/CC BY), CDDA-Soundpacks
+(CC-Sounds) y los del propio Minecraft. Lista exacta en usados.json y en el archivo de créditos.

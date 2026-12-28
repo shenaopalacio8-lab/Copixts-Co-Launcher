@@ -509,3 +509,8 @@ entrando los no premium. Detalles en "Cosas necesarias para el servidor.txt".
    /evento tickets . Conviene que 1 persona del staff solo atienda eso.
  - Antes del día 2: mapa generado, base puesta (/evento dia2 base) y  /evento revisar  sin cosas en rojo.
  - No cambió nada de la señal, los jefes ni la luna.
+
+--- 28/12/2026, 04:15: NUEVA INTRO ---
+ - La intro del evento es ahora la animación del vuelo CX-427 (3 min 13 s). Es del DÍA 1:
+   /evento iniciar_con_intro 193   (antes 122). Se publica con PUBLICAR-ARCHIVOS.bat.
+ - No cambió nada de la señal, los jefes ni la luna. Detalles en "Cosas necesarias para el servidor.txt".
