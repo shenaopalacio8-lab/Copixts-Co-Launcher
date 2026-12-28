@@ -258,8 +258,8 @@ body {
 .home-logo {
     position: absolute;
     top: 30px;
-    left: 34px;
-    height: 58px;
+    left: 30px;
+    height: 66px;
     filter: drop-shadow(0 0 10px rgba(255,255,255,0.20));
     z-index: 2;
 }

@@ -1,6 +1,7 @@
 import cairocffi as cairo, math
 from PIL import Image, ImageFont, ImageDraw, ImageFilter
-FONT='Montserrat.ttf'
+import os,sys
+AQUI=os.path.dirname(os.path.abspath(__file__)); FONT=os.path.join(AQUI,'Montserrat.ttf'); OX8=os.path.join(AQUI,'oxanium-800.ttf'); OX7=os.path.join(AQUI,'oxanium-700.ttf')
 def emblem(size, color=(1,1,1), gap_ratio=0.045):
     """Cubo isométrico con un corte que forma una C. Devuelve PIL RGBA."""
     surf=cairo.ImageSurface(cairo.FORMAT_ARGB32,size,size); cr=cairo.Context(surf)
@@ -45,21 +46,36 @@ def glow(im, radius, strength=0.55, pad=None):
     g=Image.new('RGBA',(W,H),(255,255,255,0)); g.putalpha(a)
     out=Image.new('RGBA',(W,H),(0,0,0,0)); out.alpha_composite(g); out.alpha_composite(base)
     return out
-def logo(height=600, with_glow=True, sub='CO.'):
-    big=text_img('COPIXTS', int(height*0.46), 800, track=height*0.01)
-    small=text_img(sub, int(height*0.46), 300, track=height*0.01)
-    em=emblem(int(height*1.0))
-    em=em.crop(em.getbbox())
-    em=em.resize((int(em.width*height*0.92/em.height), int(height*0.92)), Image.LANCZOS)
-    gap=int(height*0.14); lg=int(height*0.10)
-    th=big.height+lg+small.height
-    W=em.width+int(height*0.16)+max(big.width,small.width); H=max(em.height,th)
-    im=Image.new('RGBA',(W,H),(0,0,0,0))
-    im.alpha_composite(em,(0,(H-em.height)//2))
-    x=em.width+int(height*0.16); y=(H-th)//2
-    im.alpha_composite(big,(x,y)); im.alpha_composite(small,(x,y+big.height+lg))
-    return glow(im, int(height*0.05)) if with_glow else im
+# ---------- MARCA 2 (28/12/2026): el icono es la "C" de COPIXTS ----------
+def linea(t,f,e): return sum(f.getlength(c) for c in t)+e*(len(t)-1)
+def pinta(d,t,f,x,y,e,al='i'):
+    """texto con separación; y = línea base; devuelve (x inicial, x final)"""
+    w=linea(t,f,e); x={'i':x,'d':x-w,'c':x-w/2}[al]; x0=x
+    for c in t: d.text((x,y),c,font=f,fill=(255,)*4,anchor='ls'); x+=f.getlength(c)+e
+    return x0,x0+w
+def cubo(h):
+    """icono recortado, de alto h"""
+    e=emblem(int(h*2.4)); e=e.crop(e.getbbox()); return e.resize((round(e.width*h/e.height),round(h)),Image.LANCZOS)
+def horizontal(h=600,sub=True,capas=False):
+    """logo principal. h = alto del cubo en píxeles. capas=True devuelve (cubo, letras) con el mismo tamaño, para animar"""
+    u=h/196; im=Image.new('RGBA',(int(1100*u),int(420*u)),(0,)*4); d=ImageDraw.Draw(im); y=250*u; q=cubo(h); ic=im.copy(); ic.alpha_composite(q,(int(40*u),int(y-156*u))); x=40*u+q.width+16*u; f=ImageFont.truetype(OX8,int(150*u)); a,b=pinta(d,'OPIXTS',f,x,y,6*u)
+    if sub: g=ImageFont.truetype(OX7,int(40*u)); a2,_=pinta(d,'CO.',g,b,y+58*u,10*u,'d'); d.rectangle((40*u+q.width/2+2*u,y+42.5*u,a2-22*u,y+45.5*u),fill=(255,)*4)
+    t=im.copy(); t.alpha_composite(ic); c=t.getbbox()
+    return (ic.crop(c),im.crop(c)) if capas else t.crop(c)
+def vertical(h=600,sub=True):
+    """versión para redes y espacios cuadrados: icono arriba, misma letra"""
+    u=h/270; im=Image.new('RGBA',(int(900*u),int(620*u)),(0,)*4); d=ImageDraw.Draw(im); q=cubo(h); im.alpha_composite(q,(int(450*u-q.width/2),int(20*u))); f=ImageFont.truetype(OX8,int(122*u)); a,b=pinta(d,'COPIXTS',f,450*u,402*u,13*u,'c')
+    if sub: g=ImageFont.truetype(OX7,int(42*u)); a2,b2=pinta(d,'CO.',g,452*u,462*u,14*u,'c'); yy=448*u; d.rectangle((a+3*u,yy-1.7*u,a2-24*u,yy+1.7*u),fill=(255,)*4); d.rectangle((b2+20*u,yy-1.7*u,b-3*u,yy+1.7*u),fill=(255,)*4)
+    return im.crop(im.getbbox())
+def color(im,c): o=Image.new('RGBA',im.size,c+(255,)); o.putalpha(im.getchannel('A')); return o
+def ajusta(im,w=None,h=None): e=min((w or 1e9)/im.width,(h or 1e9)/im.height); return im.resize((round(im.width*e),round(im.height*e)),Image.LANCZOS)
+def centra(im,W,H,fondo,ocupa=.7):
+    o=Image.new('RGBA',(W,H),fondo); q=ajusta(im,W*ocupa,H*ocupa); o.alpha_composite(q,((W-q.width)//2,(H-q.height)//2)); return o
 if __name__=='__main__':
-    e=emblem(1024); e.save('out/emblema.png')
-    L=logo(600); L.save('out/logo.png')
-    bg=Image.new('RGBA',L.size,(0,0,0,255)); bg.alpha_composite(L); bg.convert('RGB').save('out/_prev_logo.png')
+    S=os.path.join(AQUI,'..'); g=lambda im,n: im.save(os.path.join(S,n),optimize=False)
+    H=horizontal(900); V=vertical(1100)
+    g(ajusta(H,1600),'logo_sin_brillo.png'); g(ajusta(H,2000),'logo_grande_blanco.png'); g(color(ajusta(H,2000),(12,14,20)),'logo_grande_negro.png')
+    g(glow(ajusta(H,930),16),'logo_brillo.png'); g(glow(ajusta(H,1860),32),'logo_brillo_grande.png')
+    g(ajusta(horizontal(900,False),1600),'logo_mini_blanco.png'); a,b=horizontal(900,capas=True); g(ajusta(a,1600),'capa_cubo.png'); g(ajusta(b,1600),'capa_letras.png')
+    g(ajusta(V,1200),'vertical_blanco.png'); g(color(ajusta(V,1200),(12,14,20)),'vertical_negro.png'); g(glow(ajusta(V,900),18),'vertical_brillo.png'); g(ajusta(vertical(900,False),800),'vertical_mini_blanco.png')
+    N=(10,11,14,255); g(centra(glow(ajusta(V,900),16),1080,1080,N,.80),'redes_perfil_vertical_1080.png'); e=Image.open(os.path.join(S,'emblema_brillo.png')).convert('RGBA'); g(centra(e,1080,1080,N,.74),'redes_perfil_icono_1080.png'); g(centra(glow(ajusta(H,1500),24),1500,500,N,.62),'redes_portada_1500x500.png')

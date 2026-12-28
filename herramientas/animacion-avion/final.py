@@ -31,13 +31,15 @@ def sal(a,b,t): x=min(1,max(0,(t-a)/(b-a))); return 1-(1-x)**4
 TB,TD=5.35,6.55                                    # golpes: BIOHAZARD y la descripción
 class Final:
     def __init__(s):
-        im=np.asarray(Image.open('/home/claude/copixts-co-launcher/marca/logo_sin_brillo.png').convert('RGBA'))[...,3].astype(np.float32)/255; n,l,st,c=cv2.connectedComponentsWithStats((im>.35).astype('uint8'))
+        # logo por capas (marca/fuentes/marca.py): el cubo y las letras vienen separados para poder animarlos
+        A=lambda n:np.asarray(Image.open('/home/claude/copixts-co-launcher/marca/'+n).convert('RGBA'))[...,3].astype(np.float32)/255
+        cu=A('capa_cubo.png'); le=A('capa_letras.png'); im=np.maximum(cu,le); n,l,st,c=cv2.connectedComponentsWithStats((cu>.35).astype('uint8'))
         P=[]
         for i in range(1,n):
-            m=cv2.dilate((l==i).astype('uint8'),np.ones((3,3)))*im
-            if st[i][4]>30: P.append((st[i],m))
+            m=cv2.dilate((l==i).astype('uint8'),np.ones((3,3)))*cu
+            if st[i][4]>300: P.append((st[i],m))
         x1=max(q[0][0]+q[0][2] for q in P); ico=sorted(P,key=lambda q:-q[0][4])[:3]; s.ico=sorted(ico,key=lambda q:q[0][1]); arr=s.ico[0]; ot=sorted(s.ico[1:],key=lambda q:q[0][0]); s.caras=[arr]+ot
-        s.ix=(min(q[0][0] for q in s.caras),max(q[0][0]+q[0][2] for q in s.caras)); s.iy=(min(q[0][1] for q in s.caras),max(q[0][1]+q[0][3] for q in s.caras)); s.im=im; s.txt=im.copy(); s.txt[:,:s.ix[1]+4]=0; s.lh,s.lw=im.shape
+        s.ix=(min(q[0][0] for q in s.caras),max(q[0][0]+q[0][2] for q in s.caras)); s.iy=(min(q[0][1] for q in s.caras),max(q[0][1]+q[0][3] for q in s.caras)); s.im=im; s.txt=le; s.x0=int(np.argmax(le.max(0)>.3)); s.lh,s.lw=im.shape
         m,_=titulo_capa(1); s.tm=m; y=np.linspace(0,1,H)[:,None]; k=np.clip((y-.40)/.2,0,1); s.tc=np.dstack([(242-110*k),(40-28*k),(34-24*k)]).astype(np.float32)*1.
         s.gl=cv2.GaussianBlur(cv2.resize(m,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),11); s.gl2=cv2.GaussianBlur(s.gl,(0,0),34)
         r=np.random.default_rng(4); z=sum(cv2.resize(r.random((max(2,9*2**i),max(2,16*2**i))).astype(np.float32),(W//4*2,H//4),interpolation=cv2.INTER_CUBIC)/2**i for i in range(4)); s.hu=np.clip((z-z.mean())/z.std()*.5+.35,0,1); 
@@ -59,8 +61,8 @@ class Final:
                 yy2=np.linspace(0,1,s.lh)[:,None]*1.; k0=(st[1]+st[3]*(1-a*1.15))/s.lh; m=m*np.clip((yy2-k0)*9,0,1)+m*np.exp(-((yy2-k0)*26)**2)*1.2
             z=s.pon(f,m,esc,cx+vx*d,cy+vy*d,a**1.4*(1-.12*fu_)*min(br,1.8)); g+=z*a*(.55+.9*(br-1))
         if mv>0:
-            xs=np.arange(s.lw)[None,:]; fr=s.ix[1]+(s.lw-s.ix[1])*(sua(2.5,3.45,t)*1.12); k=np.clip((fr-xs)/60,0,1); m=s.txt*k; z=s.pon(f,m,esc,cx-(1-sal(2.4,3.5,t))*40,cy,1-.12*fu_); g+=z*.45; z=s.pon(f,s.txt*np.exp(-((xs-fr)/26.)**2)*(fr<s.lw),esc,cx,cy,1.4); g+=z*2
-        if 3.6<t<4.5: xs=np.arange(s.lw)[None,:]+np.arange(s.lh)[:,None]*.5; z=s.pon(f,s.im*np.exp(-((xs-(t-3.6)/.8*(s.lw+300))/60.)**2),esc,cx,cy,.9); g+=z
+            xs=np.arange(s.lw)[None,:]; fr=s.x0+(s.lw-s.x0)*(sua(2.5,3.45,t)*1.12); k=np.clip((fr-xs)/100,0,1); m=s.txt*k; z=s.pon(f,m,esc,cx-(1-sal(2.4,3.5,t))*30,cy,1-.12*fu_); g+=z*.45; z=s.pon(f,s.txt*np.exp(-((xs-fr)/44.)**2)*(fr<s.lw),esc,cx,cy,1.4); g+=z*2
+        if 3.6<t<4.5: xs=np.arange(s.lw)[None,:]+np.arange(s.lh)[:,None]*.5; z=s.pon(f,s.im*np.exp(-((xs-(t-3.6)/.8*(s.lw+500))/100.)**2),esc,cx,cy,.9); g+=z
         if g.max()>.01: b=cv2.GaussianBlur(cv2.resize(g,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),9); f+=cv2.resize(b,(W,H))[...,None]*np.float32((92,108,140))*(1-.5*fu_)
         # BIOHAZARD
         q=t-TB

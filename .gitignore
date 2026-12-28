@@ -10,3 +10,4 @@ data
 # Carpetas data de los datapacks / kubejs / hordes del servidor (sí se guardan)
 !servidor-minecraft/**/data/
 web/contacto.txt
+__pycache__/

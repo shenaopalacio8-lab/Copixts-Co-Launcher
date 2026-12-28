@@ -1,0 +1,23 @@
+MARCA DE COPIXTS CO. (desde el 28/12/2026)
+==========================================
+La idea: el icono (el cubo) ES la "C" de COPIXTS. Debajo va una línea fina y "CO." pequeño a la derecha.
+El icono no cambió: es el mismo de siempre. Letra: Oxanium (libre, licencia OFL).
+
+CUÁL USAR
+  logo_brillo.png / logo_brillo_grande.png ... logo principal con brillo, sobre fondos oscuros (videos, miniaturas)
+  logo_sin_brillo.png / logo_grande_blanco.png  logo principal blanco, sin brillo
+  logo_grande_negro.png ...................... para fondos claros
+  logo_mini_blanco.png ....................... sin "CO.", para tamaños pequeños (barra de la página web)
+  vertical_brillo / _blanco / _negro.png ..... versión vertical: cubo arriba y COPIXTS CO. debajo (redes, cuadrados)
+  vertical_mini_blanco.png ................... vertical sin "CO.", para tamaños pequeños
+  redes_perfil_vertical_1080.png ............. foto de perfil con el nombre
+  redes_perfil_icono_1080.png ................ foto de perfil solo con el icono (la que mejor se ve en pequeño)
+  redes_portada_1500x500.png ................. cabecera para redes
+  lobby_1792x768.png ......................... la imagen del panel de la sala de espera (14x6 mapas)
+  emblema_*.png, icono_app_*.png ............. el icono solo (sin cambios)
+  capa_cubo.png / capa_letras.png ............ el logo en dos capas, para animarlo
+  anterior\ .................................. el logo viejo, guardado por si acaso (ya no se usa)
+
+CONSEJOS: no lo estires, no le cambies la letra y déjale aire alrededor (al menos la mitad del cubo).
+Si mide menos de unos 150 px de ancho, usa la versión mini o solo el icono: el "CO." ya no se lee.
+Para regenerarlo todo: marca/fuentes -> python3 marca.py && python3 aplicar.py
