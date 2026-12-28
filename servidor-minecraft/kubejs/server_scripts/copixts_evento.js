@@ -1359,6 +1359,7 @@ function ayuda(ctx) {
     '/evento hud on|off | hud <jugador>  - ping y TPS arriba a la derecha',
     '--- LAG Y PING ---',
     '/evento ping  - ping de cada jugador | /evento lag  - TPS, zombis, objetos tirados | /evento perfil  - mide qué da lag (60 s, da un enlace)',
+    '/evento ensayo_carga [jugadores]  - simula 50 jugadores (o los que digas) y mide si la PC aguanta | ensayo_carga parar',
     '/evento limpiar_suelo [aviso] | limpiar_suelo auto on|off  - borra objetos tirados',
     '--- SESIONES LARGAS ---',
     '/evento cerrar <minutos>  - avisa a todos, guarda y apaga el servidor | /evento cerrar_cancelar',

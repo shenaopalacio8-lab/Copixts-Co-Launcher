@@ -73,7 +73,7 @@ $lineas = if (Test-Path $base) { Get-Content $base } else { @() }
 $forzar = [ordered]@{
     'online-mode'='false'; 'white-list'='false'; 'enforce-whitelist'='false'
     'server-port'='25565'; 'allow-flight'='true'; 'spawn-protection'='0'
-    'max-players'='40'; 'enable-command-block'='true'; 'difficulty'='hard'
+    'max-players'='60'; 'enable-command-block'='true'; 'difficulty'='hard'
     'motd'='§f§lCOPIXTS CO. §7- §cBIOHAZARD'
     'level-name'='world'; 'max-tick-time'='-1'
 }

@@ -469,3 +469,23 @@ DETALLE COMPLETO (del documento del servidor)
       hay menos de 11 GB libres y enseña qué programas gastan más.
     Archivos: kubejs\server_scripts\copixts_evento.js, copixts_dia2.js, copixts_senal.js, iniciar.ps1.
     Aplicar: /reload (scripts). Copia de antes: Respaldos-eventos\2026-12-27_antes-de-revision-comandos\
+
+  50 JUGADORES CON 16 GB DE RAM 27/12/2026 (decidido: el evento es de máximo 50 personas)
+    CUENTAS: servidor 9 GB de juego + ~2 GB que Java usa aparte = ~11 GB. Windows ~3-4 GB. Total ~15 de 16 GB.
+      Cabe MUY justo y solo si en esa PC no hay nada más abierto. Con Minecraft abierto a la vez NO cabe
+      (es lo que pasó el 20/12). No subir los 9 GB de user_jvm_args.txt: con 16 GB sería peor.
+    PRUEBA NUEVA:  /evento ensayo_carga   simula 50 jugadores (de 10 en 10, ~8 min) y dice hasta cuántos aguanta.
+      /evento ensayo_carga 30 = otra cantidad.  /evento ensayo_carga parar = cortarla (limpia todo).
+      Hacerla sin gente, con el evento en espera y con todo cerrado menos el servidor y playit.
+      Es optimista: no mide internet, disparos, coches ni voz.
+      Archivo: kubejs\server_scripts\copixts_carga.js  (se aplica con /reload).
+    AJUSTES EN server.properties (se aplican con stop + 2-INICIAR-SERVIDOR.bat):
+      max-players 100 -> 60 (50 jugadores + staff)
+      simulation-distance 6 -> 5 (un 28 % menos de mundo activo por jugador)
+      entity-broadcast-range-percentage 100 -> 80 (menos datos por internet: los zombis se ven desde algo menos lejos)
+      Copia de antes: Respaldos-eventos\2026-12-27_antes-de-50-jugadores\server.properties
+    QUÉ HACER SEGÚN EL RESULTADO DE LA PRUEBA:
+      1) Memoria llena -> ampliar la laptop a 32 GB (si el modelo lo permite) o mover el servidor al PC de torre.
+      2) TPS bajo con memoria libre -> es el procesador: mover el servidor al PC de torre.
+      3) Internet: con 50 jugadores hace falta buena SUBIDA (mirar en speedtest.net). Cable de red, no wifi.
+      Antes del evento, ensayo con gente real (15-20 personas como mínimo).
