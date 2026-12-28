@@ -4,6 +4,7 @@
  */
 import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
 import videoFondo from '../utils/videoBackground.js'
+import { subirSkinPendiente } from '../utils/skins.js'
 import { modoLigero, aplicarAjustesLigeros, asegurarPaquetes, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
 
 const { Launch, Microsoft } = require('minecraft-java-core')
@@ -531,6 +532,9 @@ class Home {
             });
             return;
         }
+
+        // Copixts Co.: si la skin (no premium) no llegó a subirse, se reintenta ahora; como mucho 5 s de espera
+        await Promise.race([subirSkinPendiente(this.db), new Promise(r => setTimeout(r, 5000))]);
 
         const { opt, ligero } = await this.opcionesJuego(configClient, options, authenticator);
 

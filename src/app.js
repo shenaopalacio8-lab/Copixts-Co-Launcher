@@ -3,7 +3,7 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 
-const { app, ipcMain, nativeTheme, net, shell } = require('electron');
+const { app, ipcMain, nativeTheme, net, session, shell } = require('electron');
 
 // Copixts Co.: menos memoria (sin funciones de Chromium que el launcher no usa)
 app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,MediaSessionService,SpareRendererForSitePerProcess');
@@ -11,13 +11,19 @@ app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,Media
 // Copixts Co. — SEGURIDAD: las ventanas del launcher tienen acceso a Node (diseño de Selvania), así que
 // NUNCA deben cargar páginas de internet dentro. Cualquier enlace se abre en el navegador del sistema
 // (solo https) y se bloquea navegar fuera de los archivos del propio launcher.
+// EXCEPCIÓN: la ventana de inicio de sesión de Microsoft (minecraft-java-core) SÍ tiene que navegar por internet.
+// Va sin Node y en su propia sesión temporal, y así se reconoce. En 1.1.9 y 1.1.10 se le aplicaba este bloqueo:
+// al enviar el correo/contraseña se abría en el navegador, sin sus cookies, y salía "The contextID supplied in
+// the request did not have a matching cookie", así que ningún premium podía entrar.
 app.on('web-contents-created', (_, contents) => {
+    const esLogin = contents.session !== session.defaultSession;
     contents.setWindowOpenHandler(({ url }) => {
         try { if (new URL(url).protocol === 'https:') shell.openExternal(url); } catch (e) { }
         return { action: 'deny' };
     });
     contents.on('will-navigate', (e, url) => {
-        if (!url.startsWith('file://')) {
+        if (esLogin && url.startsWith('https://')) return;
+        if (esLogin || !url.startsWith('file://')) {
             e.preventDefault();
             try { if (new URL(url).protocol === 'https:') shell.openExternal(url); } catch (err) { }
         }

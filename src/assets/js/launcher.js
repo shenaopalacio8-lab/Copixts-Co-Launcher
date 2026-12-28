@@ -9,7 +9,7 @@ import Settings from './panels/settings.js';
 
 // import modules
 import shaderBackground from './utils/videoBackground.js';
-import { setSkinConfig } from './utils/skins.js';
+import { setSkinConfig, subirSkinPendiente } from './utils/skins.js';
 import { logger, config, changePanel, database, popup, setBackground, accountSelect, addAccount, pkg } from './utils.js';
 const { AZauth, Microsoft, Mojang } = require('minecraft-java-core');
 
@@ -34,6 +34,7 @@ class Launcher {
         shaderBackground.init(configClient?.launcher_config?.shader || 'on');
         this.createPanels(Login, Home, Settings);
         this.startLauncher();
+        subirSkinPendiente(this.db); // skins que no llegaron al servidor la vez anterior
     }
 
     initLog() {

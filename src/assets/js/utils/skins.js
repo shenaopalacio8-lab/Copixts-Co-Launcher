@@ -166,4 +166,58 @@ export async function uploadSkin(name, token, dataURL, slim) {
     return json;
 }
 
+/** Clave de este launcher para un nombre no premium (se crea la primera vez). */
+async function tokenDe(db, name) {
+    const cfg = await db.readData('configClient');
+    cfg.skinTokens = cfg.skinTokens || {};
+    const key = name.toLowerCase();
+    if (!cfg.skinTokens[key]) {
+        cfg.skinTokens[key] = newToken();
+        await db.updateData('configClient', cfg);
+    }
+    return cfg.skinTokens[key];
+}
+
+/** Sube la skin guardada de la cuenta y apunta que ya está en el servidor. Lanza un error si no se pudo. */
+export async function publicarSkin(db, account) {
+    const skin = account.customSkin;
+    await uploadSkin(account.name, await tokenDe(db, account.name), skin.data, skin.slim);
+    const actual = await db.readData('accounts', account.ID);
+    if (actual?.customSkin?.data === skin.data) {
+        actual.customSkin.subida = true;
+        await db.updateData('accounts', actual, actual.ID);
+    }
+}
+
+/** Reintenta las skins que se guardaron en el launcher pero no llegaron al servidor (sin molestar al jugador). */
+let pendiente = null;
+export function subirSkinPendiente(db) {
+    if (pendiente) return pendiente;
+    pendiente = (async () => {
+        try {
+            const cfg = await db.readData('configClient');
+            const account = cfg?.account_selected ? await db.readData('accounts', cfg.account_selected) : null;
+            if (!skinServer || !account || isPremium(account)) return;
+            if (!validData(account.customSkin?.data) || account.customSkin.subida) return;
+            await publicarSkin(db, account);
+            console.log('[Skins] skin pendiente subida:', account.name);
+        } catch (e) {
+            console.warn('[Skins] sigue pendiente de subir:', e?.message || e);
+        }
+    })().finally(() => { pendiente = null; });
+    return pendiente;
+}
+
+/** Quita del servidor la skin de un no premium (solo si se subió desde este launcher). */
+export async function quitarSkinServidor(db, name) {
+    if (!skinServer) return;
+    const cfg = await db.readData('configClient');
+    const token = cfg?.skinTokens?.[name.toLowerCase()];
+    if (!token) return;
+    const res = await nodeFetch(`${skinServer}/skins/${encodeURIComponent(name)}`, {
+        method: 'DELETE', headers: { Authorization: `Token ${token}` }, timeout: 15000
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Error ${res.status}`);
+}
+
 export function newToken() { return crypto.randomBytes(24).toString('hex'); }

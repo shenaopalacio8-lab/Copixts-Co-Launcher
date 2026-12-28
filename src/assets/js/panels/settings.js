@@ -4,7 +4,7 @@
  */
 
 import shaderBackground from '../utils/videoBackground.js';
-import { resolveSkin, isPremium, validateSkin, guessSlim, bodyDataURL, uploadSkin, newToken, hasSkinServer } from '../utils/skins.js';
+import { resolveSkin, isPremium, validateSkin, guessSlim, bodyDataURL, publicarSkin, quitarSkinServidor, hasSkinServer } from '../utils/skins.js';
 import { changePanel, accountSelect, headplayer, database, Slider, config, setStatus, popup, appdata, setBackground } from '../utils.js'
 import { modoLigero, repararInstalacion, carpetaDatos, carpetaJuego, RAM_TOTAL_GB } from '../utils/copixts.js';
 const { ipcRenderer } = require('electron');
@@ -487,15 +487,11 @@ class Settings {
         await this.db.updateData('accounts', account, account.ID);
         let msg = 'Skin guardada en el launcher.';
         if (hasSkinServer()) {
-            const cfg = await this.db.readData('configClient');
-            cfg.skinTokens = cfg.skinTokens || {};
-            const key = account.name.toLowerCase();
-            if (!cfg.skinTokens[key]) { cfg.skinTokens[key] = newToken(); await this.db.updateData('configClient', cfg); }
             try {
-                await uploadSkin(account.name, cfg.skinTokens[key], this.pendingSkin.data, this.pendingSkin.slim);
+                await publicarSkin(this.db, account);
                 msg = '¡Listo! Los demás jugadores verán tu skin en el evento.';
             } catch (err) {
-                msg = `Se guardó en el launcher, pero no se pudo subir: ${String(err?.message || err).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}`;
+                msg = `Se guardó en el launcher, pero aún no se pudo subir (se reintentará solo al abrir el launcher y al pulsar JUGAR): ${String(err?.message || err).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}`;
             }
         }
         this.pendingSkin = null;
@@ -509,6 +505,7 @@ class Settings {
         if (!account) return;
         delete account.customSkin;
         await this.db.updateData('accounts', account, account.ID);
+        if (!isPremium(account)) await quitarSkinServidor(this.db, account.name).catch(e => console.warn('[Skins] no se pudo quitar del servidor:', e?.message || e));
         await headplayer(account);
         await this.loadSkinTab();
     }

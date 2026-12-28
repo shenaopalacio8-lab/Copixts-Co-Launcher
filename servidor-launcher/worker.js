@@ -109,7 +109,7 @@ async function skins(request, env, url) {
     if (request.method === 'GET') {
         if (m[2] === '.png') {
             const png = await env.DATOS.get(`png:${key}`, 'arrayBuffer');
-            if (!png) return new Response('No hay skin', { status: 404 });
+            if (!png) return new Response('No hay skin', { status: 404, headers: { 'Cache-Control': 'no-store' } });
             return new Response(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=60' } });
         }
         const meta = await env.DATOS.get(`meta:${key}`, 'json');
@@ -120,10 +120,7 @@ async function skins(request, env, url) {
         let body;
         try { body = await request.json(); } catch { return json({ error: 'Datos no válidos' }, 400); }
         if (typeof body.token !== 'string' || body.token.length < 32 || body.token.length > 200) return json({ error: 'Falta el token' }, 400);
-        const ip = request.headers.get('CF-Connecting-IP') || 'desconocida';
-        const rlKey = `rl:skin:${ip}`;
-        const subidas = parseInt(await env.DATOS.get(rlKey) || '0', 10);
-        if (subidas >= 15) return json({ error: 'Demasiadas skins subidas seguidas; espera un rato.' }, 429);
+        // SIN límite por conexión (IP): varios amigos en la misma casa/red se bloqueaban entre ellos (27/12/2026).
         let bytes;
         try { bytes = Uint8Array.from(atob(String(body.png || '')), c => c.charCodeAt(0)); } catch { return json({ error: 'El archivo no es un PNG.' }, 400); }
         const bad = checkPng(bytes);
@@ -135,10 +132,9 @@ async function skins(request, env, url) {
         if (reservadas.includes(key)) return json({ error: 'Ese nombre está reservado (cuenta premium del staff).' }, 403);
         const meta = await env.DATOS.get(`meta:${key}`, 'json');
         const hash = await sha256(body.token);
-        if (meta && meta.tokenHash !== hash) return json({ error: 'Ese nombre ya tiene una skin guardada desde otro launcher.' }, 403);
+        if (meta && meta.tokenHash !== hash) return json({ error: 'Ese nombre ya tiene una skin guardada desde otro launcher (otra PC o una reinstalación). Pide al staff que la borre en el panel y vuelve a guardarla.' }, 403);
         await env.DATOS.put(`png:${key}`, bytes);
         await env.DATOS.put(`meta:${key}`, JSON.stringify({ tokenHash: hash, slim: !!body.slim, updated: Date.now() }));
-        await env.DATOS.put(rlKey, String(subidas + 1), { expirationTtl: 3600 });
         return json({ ok: true });
     }
     if (request.method === 'DELETE' && !m[2]) {
