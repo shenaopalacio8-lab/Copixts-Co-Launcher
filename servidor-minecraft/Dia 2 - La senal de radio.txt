@@ -503,3 +503,9 @@ DETALLE COMPLETO (del documento del servidor)
 --- 28/12/2026, 02:00 ---
 Sin cambios en el Día 2. Se mantienen los créditos a Biohazard: Project Genesis (YeraX7 / VoidCube) y siguen
 entrando los no premium. Detalles en "Cosas necesarias para el servidor.txt".
+
+--- 28/12/2026, 02:15: AYUDA Y REPASO ---
+ - Durante la señal y la luna, los jugadores piden ayuda con  /ayuda <mensaje> ; el staff los ve con
+   /evento tickets . Conviene que 1 persona del staff solo atienda eso.
+ - Antes del día 2: mapa generado, base puesta (/evento dia2 base) y  /evento revisar  sin cosas en rojo.
+ - No cambió nada de la señal, los jefes ni la luna.

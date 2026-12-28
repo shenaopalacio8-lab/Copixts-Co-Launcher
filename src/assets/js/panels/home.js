@@ -807,12 +807,14 @@ function mostrarCierreInesperado(code, logTail, gameDir, startedAt, extra = {}) 
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
               <button id="copiar-informe" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Copiar informe</button>
               <button id="abrir-carpeta" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Abrir carpeta</button>
+              <button id="pedir-ayuda" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Pedir ayuda en Discord</button>
             </div></div>`
     });
     document.getElementById('copiar-informe')?.addEventListener('click', e => {
         clipboard.writeText(informe); e.target.textContent = '¡Copiado!';
     });
     document.getElementById('abrir-carpeta')?.addEventListener('click', () => shell.openPath(gameDir));
+    document.getElementById('pedir-ayuda')?.addEventListener('click', () => shell.openExternal('https://discord.gg/kaXSKQ5ZnJ'));
 
     // Copixts Co.: el informe llega solo al panel de administración (pestaña Fallos)
     enviarInforme(extra.servidor, {

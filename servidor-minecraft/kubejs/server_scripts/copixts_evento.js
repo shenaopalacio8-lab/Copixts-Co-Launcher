@@ -1328,6 +1328,7 @@ function ayuda(ctx) {
     '/evento simular_dia <1-3>  - hace como si el evento fuera por ese día (pruebas)',
     '/evento intro  - muestra el video de intro a todos',
     '/evento revisar  - ANTES DE ABRIR: dice qué está listo y qué falta',
+    '/evento tickets  - problemas que mandan los jugadores con /ayuda | tickets listo <n> | tickets aviso',
     '/evento iniciar  - DÍA 1: cuenta regresiva y todos al mundo (vidas y suministros desde cero)',
     '/evento empezar_dia <2|3>  - DÍAS 2 Y 3: retoma el evento en ese día (vidas intactas) y da los suministros',
     '/evento continuar  - sigue después de /evento lobby, cada uno donde estaba | /evento reiniciar_todo  - borra el progreso (pide confirmar)',

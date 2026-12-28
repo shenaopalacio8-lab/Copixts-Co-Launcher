@@ -36,6 +36,7 @@ class Launcher {
         shaderBackground.init(configClient?.launcher_config?.shader || 'on');
         this.createPanels(Login, Home, Settings);
         document.querySelectorAll('.enlace-legal').forEach(a => a.addEventListener('click', () => require('electron').shell.openExternal('https://copixts-co.pages.dev/legal')));
+        document.querySelectorAll('.enlace-ayuda').forEach(a => a.addEventListener('click', () => require('electron').shell.openExternal('https://discord.gg/kaXSKQ5ZnJ')));
         this.startLauncher();
         subirSkinPendiente(this.db); // skins que no llegaron al servidor la vez anterior
     }

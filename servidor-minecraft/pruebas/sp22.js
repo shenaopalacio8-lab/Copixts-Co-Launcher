@@ -56,5 +56,13 @@ com(['evento','iniciar']); avr(400); t('empieza de cero otra vez con suministros
 com(['evento','lobby']);com(['evento','reiniciar_todo','confirmar']);com(['evento','iniciar']);avr(60);com(['evento','lobby']);avr(300);t('lobby durante la cuenta la cancela',estado(server)=='espera');
 // todos los comandos sin argumentos: ninguno da error
 var malos=[];(function rec(n,ruta){n.kids.forEach(function(k){var arg=k.name.charAt(0)=='<';var r2=ruta.concat([arg?'*':k.name]);if(k.exec&&k.name!='cerrar'){LOG=[];CMDS=[];try{k.exec({source:SRC,args:{numero:2,jugador:'ana',minutos:5,cantidad:5,dia:1,radio:30,noches:3,texto:'hola',url:'x',tamano:5000,rotacion:0,segundos_del_video:3,min_luna:3,duracion_luna:2,min_senal:1,horas:4}})}catch(e){malos.push(r2.join(' ')+': '+e)};var e1=dice().filter(function(x){return /^Error/.test(x)}).concat(LOG.filter(function(l){return l.charAt(0)=='E'}));if(e1.length)malos.push(r2.join(' ')+': '+e1[0]);NC++;avr(40)}rec(k,r2)})})(root,[]);
+NOW+=200000;var N0=ayudaLista(server).length;
+CMDS=[];ayudaEnviar(server,'ana','me quedé "atascada" en la pared');t('ticket al staff',ayudaLista(server).length==N0+1&&f(/tellraw @a\[tag=copixts_staff\].*TICKET.*ana/).length==1);
+f(/^tellraw/).forEach(function(c){JSON.parse(c.substring(c.indexOf(' [{')+1))});t('mensajes con comillas son JSON válido',true);
+CMDS=[];ayudaEnviar(server,'ana','otra');t('segundo ticket seguido se frena',ayudaLista(server).length==N0+1&&/Puedes mandar otro/.test(CMDS.join()));
+CMDS=[];ayudaEnviar(server,'ana','');t('/ayuda solo da el Discord',/discord\.gg/.test(CMDS.join()));
+var ult=ayudaLista(server).slice(-1)[0].n;CMDS=[];run(['evento','tickets','listo','*'],{numero:ult});t('cerrar ticket',ayudaLista(server).length==N0&&/resuelto/.test(CMDS.join()));
+CMDS=[];run(['evento','tickets','aviso']);t('aviso a todos',f(/tellraw @a .*discord/).length==1);
+for(var q=0;q<70;q++){NOW+=61000;ayudaEnviar(server,'ana','x'+q)}t('máximo 60 guardados',ayudaLista(server).length==60);guardar(server,'copixts_tickets','[]');
 t('todos los comandos ('+NC+') sin errores',malos.length==0,malos.join(' | '));
 out.concat(LOG.filter(function(l){return l.charAt(0)=='E'}).slice(0,5)).join('\n')
