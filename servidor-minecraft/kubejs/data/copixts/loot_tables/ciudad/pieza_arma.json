@@ -1,0 +1,55 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "biohazard_airdrops:ammo_types/tacz/9mm",
+     "weight": 30
+    },
+    {
+     "type": "minecraft:loot_table",
+     "name": "biohazard_airdrops:ammo_types/tacz/45acp",
+     "weight": 20
+    },
+    {
+     "type": "minecraft:loot_table",
+     "name": "biohazard_airdrops:ammo_types/tacz/12g",
+     "weight": 18
+    },
+    {
+     "type": "minecraft:loot_table",
+     "name": "biohazard_airdrops:ammo_types/tacz/556x45",
+     "weight": 9
+    },
+    {
+     "type": "minecraft:loot_table",
+     "name": "biohazard_airdrops:ammo_types/tacz/762x39",
+     "weight": 9
+    },
+    {
+     "type": "minecraft:loot_table",
+     "name": "biohazard_airdrops:ammo_types/tacz/50ae",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:loot_table",
+     "name": "biohazard_airdrops:ammo_types/tacz/357mag",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:loot_table",
+     "name": "biohazard_airdrops:ammo_types/tacz/308",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:loot_table",
+     "name": "biohazard_airdrops:ammo_types/tacz/58x42",
+     "weight": 3
+    }
+   ]
+  }
+ ]
+}

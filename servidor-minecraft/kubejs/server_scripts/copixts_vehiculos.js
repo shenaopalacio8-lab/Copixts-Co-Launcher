@@ -104,12 +104,13 @@ function vehEspera(server, id, t, veces) {
 // un sitio de los mods: se mira si ahí de verdad salió la gasolinera, el motel...
 function vehSitio(conf) {
   return (server, t) => {
-    if ((VEH.cuenta[conf[0]] || 0) >= conf[3] || Math.random() > conf[2]) return
     var it = server.overworld().getChunk(t[0] >> 4, t[1] >> 4).getAllStarts().values().iterator(), caja = null
     while (it.hasNext()) { var s = it.next(); if (s.isValid() && VEH.estructuras[conf[0]].contains(s.getStructure())) caja = s.getBoundingBox() }
     if (!caja) return
     var cx = Math.floor((Number(caja.minX()) + Number(caja.maxX())) / 2), cz = Math.floor((Number(caja.minZ()) + Number(caja.maxZ())) / 2)
     var r = Math.min(40, Math.floor(Math.max(Number(caja.maxX()) - Number(caja.minX()), Number(caja.maxZ()) - Number(caja.minZ())) / 2) + 8)
+    VEH.zonas.push([conf[0].split(':')[1], cx, cz, Math.min(120, Math.floor(Math.max(Number(caja.maxX()) - Number(caja.minX()), Number(caja.maxZ()) - Number(caja.minZ())) / 2) + 10)])   // para los zombis (copixts_ciudades.js)
+    if ((VEH.cuenta[conf[0]] || 0) >= conf[3] || Math.random() > conf[2]) return
     VEH.cuenta[conf[0]] = (VEH.cuenta[conf[0]] || 0) + 1
     VEH.sitios.push([conf[0], cx, cz])
     for (var i = 0; i < conf[1]; i++) vehPoner(server, [cx, cz, r, false, null, conf[4]])
@@ -118,7 +119,7 @@ function vehSitio(conf) {
 function vehEmpezar(server, por) {
   if (VEH) return false
   VEH_HM = Java.loadClass('net.minecraft.world.level.levelgen.Heightmap$Types'); VEH_BP = Java.loadClass('net.minecraft.core.BlockPos')
-  VEH = { id: Date.now(), quien: por, cola: [], sig: 0, enCurso: 0, lista: [], cuenta: {}, sitios: [], estructuras: {} }
+  VEH = { id: Date.now(), quien: por, cola: [], sig: 0, enCurso: 0, lista: [], cuenta: {}, sitios: [], zonas: [], estructuras: {} }
   guardar(server, 'copixts_vehiculos', 'a medias')
   var lim = Math.floor(num(server, 'copixts_borde', BORDE_TAMANO) / 2) - 60
   if (vehTerrenoEvento(server)) for (var c = 0; c < VEH_CIUDADES.length; c++) for (var k = 0; k < VEH_CIUDADES[c][4]; k++) {
@@ -154,6 +155,7 @@ function vehFin(server) {
   var n = VEH.lista.length, l = VEH.lista, s = VEH.sitios
   guardar(server, 'copixts_vehiculos', n)
   guardar(server, 'copixts_vehiculos_lista', JSON.stringify(l))
+  guardar(server, 'copixts_zonas', JSON.stringify(VEH.zonas)); ciuZonas = null
   console.info('[Copixts] Vehículos puestos: ' + JSON.stringify(l)); console.info('[Copixts] Sitios con vehículos: ' + JSON.stringify(s))
   vehDecir(server, 'Listo: ' + n + ' vehículos repartidos por ciudades, gasolineras, moteles, pueblos y cabañas.', 'green')
   VEH = null

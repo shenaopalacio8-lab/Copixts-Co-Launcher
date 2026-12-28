@@ -24,12 +24,12 @@
           "name": "tacz:ammo",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": 30
-            },
-            {
               "function": "minecraft:set_nbt",
               "tag": "{AmmoId:\"tacz:9mm\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 30
             }
           ]
         }
@@ -43,12 +43,12 @@
           "name": "tacz:ammo",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": 30
-            },
-            {
               "function": "minecraft:set_nbt",
               "tag": "{AmmoId:\"tacz:9mm\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 30
             }
           ]
         }
@@ -62,12 +62,12 @@
           "name": "tacz:ammo",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": 30
-            },
-            {
               "function": "minecraft:set_nbt",
               "tag": "{AmmoId:\"tacz:9mm\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 30
             }
           ]
         }
@@ -96,12 +96,12 @@
           "name": "tacz:ammo",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": 30
-            },
-            {
               "function": "minecraft:set_nbt",
               "tag": "{AmmoId:\"tacz:12g\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 30
             }
           ]
         }
@@ -115,12 +115,12 @@
           "name": "tacz:ammo",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": 30
-            },
-            {
               "function": "minecraft:set_nbt",
               "tag": "{AmmoId:\"tacz:12g\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 30
             }
           ]
         }
@@ -170,12 +170,12 @@
           "name": "lrtactical:throwable",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": 2
-            },
-            {
               "function": "minecraft:set_nbt",
               "tag": "{ThrowableId:\"lrtactical:m67\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 2
             }
           ]
         }

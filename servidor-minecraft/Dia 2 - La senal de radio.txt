@@ -537,3 +537,10 @@ entrando los no premium. Detalles en "Cosas necesarias para el servidor.txt".
  - Sitios llanos cerca de una ciudad:  pradera al noroeste de la Metrópolis (cerca de 1100 640).
  - Se aplica con NUEVO-MUNDO.bat (borra el mundo actual) y luego 2-INICIAR-SERVIDOR.bat.
  - No cambió nada de la señal, los jefes ni la luna.
+
+--- 28/12/2026, 15:45: KITS CON SU MUNICIÓN COMPLETA, CIUDADES CON ZOMBIS ---
+ - ARREGLADO: los suministros del día 2 daban 5 balas en vez de 150 (90 de 9mm y 60 de escopeta) y 1 granada en vez de 2. Los
+   premios de los jefes y los lanzamientos estaban bien. La munición de los cofres normales también salía de 1 en 1.
+ - En las ciudades ahora rondan zombis de día y de noche (copixts_ciudades.js). En luna de sangre no añade más.
+ - Si pones la base dentro de una ciudad, tendrá esos zombis además de los suyos. Mejor en terreno abierto.
+ - No cambió nada de la señal, los jefes ni la luna.

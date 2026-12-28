@@ -1,0 +1,88 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "cure:vaccine",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "cure:syringe",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "radioactive:radaway_basic",
+     "weight": 7,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "radioactive:radaway_advanced",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:potion",
+     "weight": 8,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Potion:\"minecraft:healing\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:potion",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Potion:\"minecraft:regeneration\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:splash_potion",
+     "weight": 4,
+     "functions": [
+      {
+       "function": "minecraft:set_nbt",
+       "tag": "{Potion:\"minecraft:healing\"}"
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:golden_apple",
+     "weight": 6
+    }
+   ]
+  }
+ ]
+}

@@ -662,7 +662,7 @@ function zombisDeDia(server, est) {
   if (c.tps < TPS_MINIMO || c.zombis >= MAX_ZOMBIS) return
   var dia = diaActual(server), max = DIA_ZOMBIS_MAX[dia - 1], traidos = 0
   jugadores(server).forEach(n => {
-    if (!elegible(server, n)) return
+    if (!elegible(server, n) || ciuDentro(server, n)) return      // en las ciudades los pone copixts_ciudades.js
     var cerca = cmd(server, 'execute as ' + n + ' at @s if entity @e[type=#copixts:zombis,distance=..48]')
     var faltan = Math.min(2, max - cerca)
     for (var i = 0; i < faltan; i++) if (traerZombiDia(server, n, elegirZombiDia(dia)) > 0) traidos++
@@ -1367,6 +1367,7 @@ function ayuda(ctx) {
     '/evento borde [tamaño]  - borde del mundo (5000 = zona pregenerada; se pone solo)',
     '/evento pregenerar [pausa|seguir|empezar]  - generar el terreno de antemano (Chunky)',
     '/evento vehiculos [borrar]  - reparte vehículos abandonados por el mapa (se ponen solos al acabar de generarlo) | quitarlos',
+    '/evento ciudades  - dónde están las ciudades y pueblos | ciudades zombis [n]  - prueba: zombis cerca de ti',
     '--- ÚTILES ---',
     '/evento jugadores  - dónde está cada uno, modo, staff y ping',
     '/evento zombis <cantidad>  - invoca zombis de mods alrededor (pruebas, máx. 30)',

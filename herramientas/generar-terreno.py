@@ -124,6 +124,39 @@ w('copixts/lostcities/worldstyles/evento',ws)
 AU=zipfile.ZipFile(glob.glob(glob.escape(MODS)+'/abandoned_urban-*.jar')[0]); au=lambda p:json.loads(AU.read('data/abandoned_urban/worldgen/'+p+'.json'))
 c=au('structure/city'); c.update(max_distance_from_center=112,size=7); w('abandoned_urban/worldgen/structure/city',c)
 for n,(sp,se) in {'city':(62,40),'gas_station':(40,26),'motel':(56,36)}.items(): k=au('structure_set/'+n); k['placement'].update(spacing=sp,separation=se); w('abandoned_urban/worldgen/structure_set/'+n,k)
+# ---- botín y zombis de las ciudades (28/12/2026). Tablas: kubejs/data/copixts/loot_tables/ciudad (generar-botin-ciudades.py) ----
+B='copixts:ciudad/'
+w('lostcities/lostcities/conditions/chestloot',{"values":[{"factor":f,"value":B+t} for t,f in (('casa',54),('comida',15),('municion',14),('armas',7),('medico',10))]})
+for Z,pre in ((KD,'data/keerdm_zombie_essentials/lostcities/parts/'),(KD,'data/lostcities/lostcities/parts/')):    # cabañas: sus barriles salían vacíos
+    for n in Z.namelist():
+        if n.startswith(pre) and ('zombie_cabin' in n or n.endswith('/cabin.json')):
+            j=json.loads(Z.read(n)); q=j['palette']; q=q if isinstance(q,list) else q['palette']
+            for x in q:
+                if 'barrel' in str(x.get('block')): x['loot']='chestloot'
+            w(n[5:-5],j)
+# edificios de Abandoned Urban: cada cofre o barril lleva botín del evento (muchos venían vacíos o con libros) y sus jaulas, zombis
+import nbtlib,io,gzip
+S=nbtlib.String
+COFRE={'military':['armas','municion'],'bigrig':['municion','taller'],'bus':['casa'],'gas_station_loot':['taller','comida','municion'],'gas_station':['taller'],'motel':['casa','casa','medico'],'ff_restaurant':['comida'],'fire_tower':['armas','medico','municion'],'observatory':['medico','casa'],'train':['municion','armas'],'plane_crash':['casa','medico']}
+BARRIL={'military':['municion','medico'],'bigrig':['taller','casa'],'ff_restaurant':['comida','comida','casa'],'gas_station_loot':['comida','taller'],'gas_station':['comida'],'observatory':['casa','municion','medico'],'train':['casa','municion','comida'],'plane_crash':['casa','comida','medico']}
+JAULA={'minecraft:skeleton':'spore:inf_human','minecraft:stray':'spore:inf_human','minecraft:cave_spider':'minecraft:zombie','minecraft:vindicator':'minecraft:zombie_villager','minecraft:witch':'spore:inf_villager'}
+tot={}
+for n in AU.namelist():
+    if not n.endswith('.nbt'): continue
+    f=nbtlib.File.parse(io.BytesIO(gzip.decompress(AU.read(n)))); k=n.split('/')[-1][:-4]; c1=c2=0; cambia=False
+    for b in f['blocks']:
+        q=str(f['palette'][int(b['state'])]['Name'])
+        if q in('minecraft:chest','minecraft:trapped_chest','minecraft:barrel'):
+            l=(BARRIL if q.endswith('barrel') else COFRE).get(k,['casa','comida','casa','municion','casa','medico','casa','comida','municion','casa','comida','casa','medico','armas'])
+            i_=c1 if q.endswith('barrel') else c2; t=l[i_%len(l)]
+            if q.endswith('barrel'): c1+=1
+            else: c2+=1
+            d=b.get('nbt') or nbtlib.Compound(); d.pop('Items',None); d.pop('LootTableSeed',None); d['id']=S(q); d['LootTable']=S(B+t); b['nbt']=d; cambia=True; tot[t]=tot.get(t,0)+1
+        elif q=='minecraft:spawner' and 'nbt' in b and 'SpawnData' in b['nbt']:
+            e=b['nbt']['SpawnData']['entity']; e['id']=S(JAULA.get(str(e['id']),str(e['id']))); b['nbt'].pop('SpawnPotentials',None); cambia=True
+    if cambia:
+        o=io.BytesIO(); f.write(o); r=os.path.join(OUT,n); os.makedirs(os.path.dirname(r),exist_ok=True); open(r,'wb').write(gzip.compress(o.getvalue(),mtime=0))
+print('contenedores de Abandoned Urban con botín:',tot)
 json.dump([c for c in CIUDADES],open(OUT+'/ciudades.json','w'))
 # marca para que los scripts sepan que este mundo lleva el terreno del evento (copixts_vehiculos.js)
 w('copixts/predicates/terreno_evento',{"condition":"minecraft:random_chance","chance":1.0})

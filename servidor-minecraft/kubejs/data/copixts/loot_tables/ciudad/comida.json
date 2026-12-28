@@ -1,0 +1,33 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 4,
+    "max": 6
+   },
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_comida",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_municion",
+     "weight": 25
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 75
+    }
+   ]
+  }
+ ]
+}

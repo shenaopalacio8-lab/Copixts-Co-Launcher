@@ -1,0 +1,89 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 2,
+    "max": 3
+   },
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_comida",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_municion",
+     "weight": 55
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 45
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_arma",
+     "weight": 9
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 91
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_medicina",
+     "weight": 18
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 82
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 1,
+    "max": 2
+   },
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_cosas",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_equipo",
+     "weight": 7
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 93
+    }
+   ]
+  }
+ ]
+}

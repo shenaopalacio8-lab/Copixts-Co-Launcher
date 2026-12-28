@@ -1,0 +1,130 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "vehicle:iron_small_engine",
+     "weight": 22
+    },
+    {
+     "type": "minecraft:item",
+     "name": "vehicle:iron_large_engine",
+     "weight": 14
+    },
+    {
+     "type": "minecraft:item",
+     "name": "vehicle:iron_electric_engine",
+     "weight": 14
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 50
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 1,
+    "max": 2
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "vehicle:standard_wheel",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "vehicle:wrench",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "vehicle:hammer",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "vehicle:spray_can",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "vehicle:jerry_can",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "vehicle:panel",
+     "weight": 5,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": {
+    "type": "minecraft:uniform",
+    "min": 1,
+    "max": 2
+   },
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_comida",
+     "weight": 1
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_municion",
+     "weight": 40
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 60
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "name": "copixts:ciudad/pieza_arma",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:empty",
+     "weight": 90
+    }
+   ]
+  }
+ ]
+}

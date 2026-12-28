@@ -24,12 +24,12 @@
           "name": "tacz:ammo",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": 30
-            },
-            {
               "function": "minecraft:set_nbt",
               "tag": "{AmmoId:\"tacz:9mm\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 30
             }
           ]
         }
@@ -43,12 +43,12 @@
           "name": "tacz:ammo",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": 30
-            },
-            {
               "function": "minecraft:set_nbt",
               "tag": "{AmmoId:\"tacz:9mm\"}"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 30
             }
           ]
         }
