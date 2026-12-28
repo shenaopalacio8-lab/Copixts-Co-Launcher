@@ -158,6 +158,7 @@ function vehFin(server) {
   guardar(server, 'copixts_zonas', JSON.stringify(VEH.zonas)); ciuZonas = null
   console.info('[Copixts] Vehículos puestos: ' + JSON.stringify(l)); console.info('[Copixts] Sitios con vehículos: ' + JSON.stringify(s))
   vehDecir(server, 'Listo: ' + n + ' vehículos repartidos por ciudades, gasolineras, moteles, pueblos y cabañas.', 'green')
+  if (leer(server, 'copixts_vehiculos_aviso', '') == '') { guardar(server, 'copixts_vehiculos_aviso', 'si'); vehDecir(server, 'EL MAPA ESTÁ COMPLETO. Escribe stop y vuelve a abrir el servidor una vez, para que vuelva el mod Harder Spawners.', 'gold') }
   VEH = null
 }
 function vehBorrar(server) {                           // recorre los sitios y quita los que siguen donde se pusieron
@@ -193,10 +194,13 @@ function vehBorrarUno(server, v, veces) {
 // se reparten solos al acabar la pregeneración (una vez por mundo). Chunky arranca DESPUÉS que KubeJS: se le pide el
 // aviso a los 5 s de encender (y también tras /reload)
 var vehPregenLista = false, vehAviso = 0
+// marca para iniciar.ps1: con ella vuelve a poner Harder Spawners, que se aparta mientras se genera el mapa
+function vehMarcaMapa() { try { JsonIO.write((MODO_PRUEBAS ? 'mundo-pruebas' : 'world') + '/copixts-mapa.json', { listo: true }) } catch (e) { console.error('[Copixts] No pude marcar el mapa como listo: ' + e) } }
 function vehPedirAviso(server) {
   vehAviso++
   var v = leer(server, 'copixts_vehiculos', '')
   if (v == 'a medias' && !VEH) console.info('[Copixts] Vehículos: el reparto quedó a medias (se apagó el servidor). Quita los puestos con: evento vehiculos borrar  y repite: evento vehiculos')
+  if (leer(server, 'copixts_pregen_fin', '') == 'si') vehMarcaMapa()
   if (v != '') { vehAviso = 99; return }
   if (leer(server, 'copixts_pregen_fin', '') == 'si') { vehPregenLista = true; vehAviso = 99; return }
   try {
@@ -210,6 +214,7 @@ ServerEvents.tick(event => {
   if (vehAviso < 5) vehPedirAviso(s)
   if (!vehPregenLista) return
   vehPregenLista = false; guardar(s, 'copixts_pregen_fin', 'si')
+  vehMarcaMapa()
   console.info('[Copixts] EL MAPA YA ESTÁ GENERADO. Ahora se reparten los vehículos: espera al "Listo" antes de apagar.')
   if (leer(s, 'copixts_vehiculos', '') == '') vehEmpezar(s, '')
 })

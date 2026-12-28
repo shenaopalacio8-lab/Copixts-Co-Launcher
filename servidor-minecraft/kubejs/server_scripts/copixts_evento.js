@@ -866,6 +866,8 @@ ServerEvents.loaded(event => {
   if (leer(server, 'copixts_pregen', '') == '') {
     server.scheduleInTicks(200, () => empezarPregen(server))
   }
+  // el mapa se quedó a medias (el servidor se cayó o se cerró): Chunky pierde la tarea, así que se vuelve a lanzar. Lo hecho se salta
+  else if (leer(server, 'copixts_pregen_fin', '') != 'si' && vehTerrenoEvento(server)) server.scheduleInTicks(400, () => seguirPregen(server))
   // mundo de pruebas creado antes de que se pregenerara: generar terreno jugando es lo que más lag da
   if (MODO_PRUEBAS && leer(server, 'copixts_pregen', '').indexOf('sin pregenerar') >= 0) server.scheduleInTicks(200, () => empezarPregen(server))
   if (MODO_PRUEBAS) console.info('[Copixts] *** MODO PRUEBAS: mundo-pruebas, solo entran los OP ***')
@@ -877,6 +879,13 @@ ServerEvents.loaded(event => {
 // (es lo que más lag da). 5000 x 5000 = ~98.000 chunks: ~1-2 h en el portátil. Chunky sigue solo
 // donde iba si se reinicia el servidor (config\chunky\config.json: continueOnRestart = true).
 // En el MUNDO DE PRUEBAS solo de -600 a 600 (~5.600 chunks, ~5 minutos).
+function seguirPregen(server) {
+  var va = false
+  try { va = Java.loadClass('org.popcraft.chunky.ChunkyProvider').get().getApi().isRunning('minecraft:overworld') } catch (e) { }
+  if (va) return
+  console.info('[Copixts] EL MAPA ESTABA A MEDIAS: se sigue generando (lo que ya estaba hecho se salta).')
+  empezarPregen(server)
+}
 function empezarPregen(server) {
   ponerBorde(server, tamBorde())
   var r = tamBorde() / 2

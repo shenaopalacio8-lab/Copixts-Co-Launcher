@@ -171,6 +171,31 @@ function Mundo-SinPausa {
     } catch { Write-Host "  (no pude revisar hordes-common.toml: $($_.Exception.Message))" -ForegroundColor Yellow }
 }
 
+# HARDER SPAWNERS tumba el servidor mientras se genera terreno deprisa (28/12/2026, 16:10: ConcurrentModificationException).
+# Con permiso de Copixts se aparta SOLO mientras al mapa del evento le falta generarse, y vuelve solo al terminar.
+# El mapa está listo cuando existe <mundo>\copixts-mapa.json (lo escribe copixts_vehiculos.js al acabar Chunky).
+$ModsAlGenerar = @('harderspawners*.jar')
+function Mods-AlGenerar {
+    try {
+        $nivel = 'world'; $props = Join-Path $dir 'server.properties'
+        if (Test-Path $props) { foreach ($l in Get-Content $props) { if ($l -match '^\s*level-name\s*=\s*(.+?)\s*$') { $nivel = $Matches[1] } } }
+        $mundo = Join-Path $dir $nivel
+        $falta = (Test-Path (Join-Path $mundo 'datapacks\copixts-terreno')) -and -not (Test-Path (Join-Path $mundo 'copixts-mapa.json'))
+        $mods = Join-Path $dir 'mods'; $aparte = Join-Path $dir 'mods-desactivados\mientras-se-genera-el-mapa'
+        $de = if ($falta) { $mods } else { $aparte }
+        $a = if ($falta) { $aparte } else { $mods }
+        if (-not (Test-Path $de)) { return }
+        foreach ($patron in $ModsAlGenerar) {
+            foreach ($j in @(Get-ChildItem $de -Filter $patron -File)) {
+                New-Item -ItemType Directory $a -Force | Out-Null
+                Move-Item -LiteralPath $j.FullName (Join-Path $a $j.Name) -Force
+                if ($falta) { Write-Host "  - $($j.Name) apartado mientras se genera el mapa (vuelve solo al terminar)" -ForegroundColor Yellow }
+                else { Write-Host "  + $($j.Name) puesto otra vez: el mapa ya está generado" -ForegroundColor Green }
+            }
+        }
+    } catch { Write-Host "  OJO: no pude apartar o devolver Harder Spawners: $($_.Exception.Message)" -ForegroundColor Red }
+}
+
 function Respaldo-AlIniciar {
     $mundo = Join-Path $dir 'world'
     if (-not (Test-Path (Join-Path $mundo 'level.dat'))) { return }
@@ -269,6 +294,7 @@ while ($true) {
     if (-not $Pruebas) { Respaldo-AlIniciar }      # el mundo de pruebas no se respalda
     Mundo-SinPausa
     Copiar-DatapacksEvento
+    Mods-AlGenerar
     Write-Host "Iniciando servidor $($V.evento) (Minecraft $mc, Forge $forge)..." -ForegroundColor Cyan
     $inicio = Get-Date
     # Vigía del apagado: cuando escribes "stop", Minecraft guarda todo ("All dimensions are saved")
