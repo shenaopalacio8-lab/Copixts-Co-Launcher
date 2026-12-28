@@ -1,0 +1,14 @@
+Teaser del evento Biohazard (57 s, 1920x1080, 24 fps). Todos los cuadros se dibujan con Blender 5.1 (pip bpy, Cycles por CPU).
+Necesita además ../animacion-avion (rig.py, anim.py, skins1.py, mundo.py, escena.py, audio.py, mezcla.py) enlazados en esta carpeta.
+Orden:
+  lee_mundo.py    saca un trozo de ciudad del mapa del servidor -> centro.pkl
+  ciudad.py       lo convierte en malla con texturas propias -> centro.npz
+  skins2.py       personajes originales pintados por código    todo.py  atlas con todas las skins
+  props.py        armas, cascos, mochilas, todoterreno         pasillo.py  decorado del almacén
+  bl.py           escena, luces, niebla y materiales de Blender   toma.py  una toma = actores + cámara + luces
+  guion.py        las tomas t01..t13                            ver.py  cuadros sueltos: ver.py 768 4 t05@1.0,2.0
+  titulos.py      letreros, logo 3D y título final
+  rueda.py        render por tomas (se puede cortar y seguir)   rueda_tit.py  letreros y final
+  montaje.py      orden y duración de los cortes                mezcla_teaser.py  sonido
+  creditos_teaser.py  lista de autores para la descripción
+No van aquí: el mapa, las skins de otras personas ni los sonidos.
