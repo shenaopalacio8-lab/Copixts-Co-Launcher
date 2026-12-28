@@ -5,7 +5,7 @@
 import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
 import videoFondo from '../utils/videoBackground.js'
 import { subirSkinPendiente } from '../utils/skins.js'
-import { modoLigero, aplicarAjustesLigeros, aplicarRendimiento, asegurarPaquetes, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
+import { modoLigero, aplicarAjustesLigeros, aplicarRendimiento, arreglarHojasNegras, asegurarPaquetes, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
 
 const { Launch, Microsoft } = require('minecraft-java-core')
 
@@ -573,6 +573,7 @@ class Home {
         if (ligero && !configClient.rendimiento_v1) {
             if (aplicarRendimiento(gameDir)) { configClient.rendimiento_v1 = true; await this.db.updateData('configClient', configClient); }
         }
+        if (!configClient.hojas_v1 && arreglarHojasNegras(gameDir)) { configClient.hojas_v1 = true; await this.db.updateData('configClient', configClient); }
 
         // Copixts Co.: paquetes de texturas del modpack (zombis de TZP) activados aunque el options.txt
         // se haya creado sin ellos. La primera vez se activan todos los del modpack; luego solo TZP.

@@ -34,7 +34,7 @@ export function modoLigero(configClient) {
 export const AJUSTES_LIGEROS = {
     renderDistance: '6',
     simulationDistance: '5',
-    graphicsMode: '0',            // rápido
+    graphicsMode: '1',            // detallado. NO poner 0 (rápido): pinta las hojas sin transparencia y con el paquete Stay True salen NEGRAS
     particles: '1',               // reducidas
     mipmapLevels: '0',
     entityDistanceScaling: '0.5',
@@ -86,8 +86,8 @@ export function aplicarRendimiento(gameDir) {
             fs.writeFileSync(c(n), JSON.stringify(d, null, 2), 'utf8'); hecho = true;
         } catch (e) { console.warn('Modo rendimiento:', n, e); }
     };
-    // hojas y clima rápidos (Embeddium)
-    json('embeddium-options.json', d => { if (d.quality) { d.quality.leaves_quality = 'FAST'; d.quality.weather_quality = 'FAST'; } });
+    // clima rápido (Embeddium). Las hojas siguen el ajuste de gráficos del jugador
+    json('embeddium-options.json', d => { if (d.quality) { d.quality.leaves_quality = 'DEFAULT'; d.quality.weather_quality = 'FAST'; } });
     // los zombis lejanos se animan con menos detalle; de cerca se ven igual (Entity Model Features)
     json('entity_model_features.json', d => { d.animationLODDistance = 12; });
     // cofres, carteles y similares a más de 64 bloques no se dibujan (Sodium Extras). Los zombis y jugadores NO se tocan
@@ -101,6 +101,27 @@ export function aplicarRendimiento(gameDir) {
         }
     } catch (e) { console.warn('Modo rendimiento: sodiumextras', e); }
     return hecho;
+}
+
+// Hasta la 1.1.15 el modo rendimiento ponía "gráficos rápidos" y los árboles salían negros (28/12/2026).
+// Lo corrige UNA vez a quien ya lo tenía así. Devuelve true cuando ya no hace falta repetirlo.
+export function arreglarHojasNegras(gameDir) {
+    let visto = false;
+    for (const f of [path.join(gameDir, 'options.txt'), path.join(gameDir, 'config', 'defaultoptions', 'options.txt')]) {
+        try {
+            if (!fs.existsSync(f)) continue;
+            visto = true;
+            if (/^graphicsMode:0\s*$/m.test(fs.readFileSync(f, 'utf8'))) parchearOpciones(f, { graphicsMode: '1' });
+        } catch (e) { console.warn('Hojas negras:', e); return false; }
+    }
+    try {
+        const e = path.join(gameDir, 'config', 'embeddium-options.json');
+        if (fs.existsSync(e)) {
+            const d = JSON.parse(fs.readFileSync(e, 'utf8'));
+            if (d.quality?.leaves_quality === 'FAST') { d.quality.leaves_quality = 'DEFAULT'; fs.writeFileSync(e, JSON.stringify(d, null, 2), 'utf8'); }
+        }
+    } catch (e) { console.warn('Hojas negras (embeddium):', e); }
+    return visto;
 }
 
 // ---------- Paquetes de texturas del evento ----------
