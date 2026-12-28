@@ -415,6 +415,11 @@ DETALLE COMPLETO (del documento del servidor)
       - Arreglo (src/app.js): la ventana de Microsoft puede navegar (solo https). Las ventanas del
         launcher siguen bloqueadas igual que antes. Reproducido y comprobado con una página de prueba;
         falta confirmarlo con una cuenta premium real.
+      - 27/12/2026 22:40: la 1.1.11 NO lo arregló. El arreglo se probó con otra versión de la librería de login
+        (4.2.9) y el launcher lleva la 4.2.5 (la fija package-lock.json), que abre la ventana de otra forma.
+        ARREGLADO EN LA 1.1.12: el launcher abre su propia ventana de Microsoft (ventanaMicrosoft en src/app.js)
+        y ya no depende de la librería. Comprobado con el launcher instalado de verdad, imitando la página de
+        Microsoft: la 1.1.11 falla igual que en la captura y la 1.1.12 termina bien.
     SKINS NO PREMIUM:
       - Se quitaron TODOS los límites por conexión (IP): 3 nombres al día y 15 subidas por hora. También
         el rechazo de nombres que existen como cuenta premium.
@@ -428,5 +433,5 @@ DETALLE COMPLETO (del documento del servidor)
       - Sin límite por IP, alguien podría llenar el servidor de skins a propósito (Cloudflare gratis tiene
         un tope diario de escrituras). Si pasa, se ve en la pestaña Skins del panel.
     QUÉ ABRIR: Servidor Launcher Copixts\ACTUALIZAR-WORKER.bat (una vez). El servidor de Minecraft no se
-      reinicia. Los jugadores: cerrar y abrir el launcher hasta que diga 1.1.11.
+      reinicia. Los jugadores: cerrar y abrir el launcher hasta que diga 1.1.12.
     Copia de antes: Respaldos-eventos\2026-12-27_antes-de-skins-login\worker.js

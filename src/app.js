@@ -3,7 +3,7 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 
-const { app, ipcMain, nativeTheme, net, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeTheme, net, session, shell } = require('electron');
 
 // Copixts Co.: menos memoria (sin funciones de Chromium que el launcher no usa)
 app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,MediaSessionService,SpareRendererForSitePerProcess');
@@ -11,8 +11,8 @@ app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,Media
 // Copixts Co. — SEGURIDAD: las ventanas del launcher tienen acceso a Node (diseño de Selvania), así que
 // NUNCA deben cargar páginas de internet dentro. Cualquier enlace se abre en el navegador del sistema
 // (solo https) y se bloquea navegar fuera de los archivos del propio launcher.
-// EXCEPCIÓN: la ventana de inicio de sesión de Microsoft (minecraft-java-core) SÍ tiene que navegar por internet.
-// Va sin Node y en su propia sesión temporal, y así se reconoce. En 1.1.9 y 1.1.10 se le aplicaba este bloqueo:
+// EXCEPCIÓN: la ventana de inicio de sesión de Microsoft (ventanaMicrosoft, más abajo) SÍ tiene que navegar por
+// internet. Va sin Node y en su propia sesión temporal, y así se reconoce. De la 1.1.9 a la 1.1.11 se le aplicaba este bloqueo:
 // al enviar el correo/contraseña se abría en el navegador, sin sus cookies, y salía "The contextID supplied in
 // the request did not have a matching cookie", así que ningún premium podía entrar.
 app.on('web-contents-created', (_, contents) => {
@@ -97,9 +97,55 @@ ipcMain.on('main-window-maximize', () => {
 ipcMain.on('main-window-hide', () => MainWindow.getWindow().hide())
 ipcMain.on('main-window-show', () => MainWindow.getWindow().show())
 
+// Copixts Co.: ventana propia para iniciar sesión con Microsoft. No se usa la de minecraft-java-core porque la 4.2.5
+// (la que fija package-lock.json) la abre en la sesión del launcher y el bloqueo de navegación de arriba la cortaba.
+// Devuelve el código de Microsoft, o null si el jugador la cierra.
+function ventanaMicrosoft(url, destino) {
+    return new Promise((resolve, reject) => {
+        const sesion = session.fromPartition(`login-microsoft-${Date.now()}`); // en memoria: empieza sin cookies
+        const win = new BrowserWindow({
+            width: 1000, height: 650, center: true, title: 'Iniciar sesión con Microsoft',
+            icon: path.join(__dirname, 'assets/images/icon', `icon.${process.platform === 'win32' ? 'ico' : 'png'}`),
+            webPreferences: { session: sesion, nodeIntegration: false, contextIsolation: true, sandbox: true, spellcheck: false }
+        });
+        win.setMenu(null);
+        let listo = false;
+        const terminar = (fn, valor) => {
+            if (listo) return;
+            listo = true;
+            fn(valor);
+            if (!win.isDestroyed()) win.close();
+        };
+        const revisar = u => {
+            if (!u || !u.startsWith(destino)) return;
+            const q = new URL(u).searchParams;
+            const error = q.get('error');
+            if (q.get('code')) terminar(resolve, q.get('code'));
+            else if (!error || error === 'access_denied') terminar(resolve, null);
+            else terminar(reject, new Error(q.get('error_description') || error));
+        };
+        win.webContents.on('will-redirect', (_, u) => revisar(u));
+        win.webContents.on('did-navigate', (_, u) => revisar(u));
+        win.webContents.on('did-fail-load', (_, codigo, texto, u, principal) => {
+            if (principal && codigo !== -3) terminar(reject, new Error(texto || `error ${codigo}`)); // -3 = navegación cancelada, normal
+        });
+        win.on('closed', () => {
+            terminar(resolve, null);
+            sesion.clearStorageData().catch(() => { });
+        });
+        win.loadURL(url).catch(() => { });
+    });
+}
+
 ipcMain.handle('Microsoft-window', async (_, client_id) => {
     try {
-        return await new Microsoft(client_id).getAuth();
+        const ms = new Microsoft(client_id);
+        const codigo = await ventanaMicrosoft('https://login.live.com/oauth20_authorize.srf?' + new URLSearchParams({
+            client_id: ms.client_id, response_type: 'code', redirect_uri: ms.redirect_uri,
+            scope: 'XboxLive.signin offline_access', cobrandid: '8058f65d-ce06-4c30-9559-473c9275a65d', prompt: 'select_account'
+        }).toString().replace(/\+/g, '%20'), ms.redirect_uri);
+        if (!codigo) return 'cancel';
+        return await ms.exchangeCodeForToken(codigo);
     } catch (e) {
         const causa = e?.cause?.code || e?.cause?.message || e?.message || String(e);
         console.error('[Microsoft] error iniciando sesión:', e, e?.cause);
