@@ -34,7 +34,7 @@
 	#How much should the size of each horde scale down by when multiple players are near each other?
 	hordeMultiplayerScaling = 0.6
 	#Do the daylight cycle (and active horde events get paused while there are no players online.).
-	pauseEventServer = true
+	pauseEventServer = false
 	#Are horde events tracked by player play time instead of world time.
 	hordeEventByPlayerTime = true
 	#How many ticks after a hordes scheduled time can it start?

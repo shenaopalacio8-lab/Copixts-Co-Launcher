@@ -6,6 +6,8 @@
 //  con simulation-distance 5) con 8 zombis. Están todos SEPARADOS, que es lo peor para la memoria.
 //  ANTES: el mapa tiene que estar pregenerado (/evento pregenerar empezar). Si falta terreno, el ensayo lo
 //  tiene que CREAR y el servidor se congela (27/12/2026: 28 segundos): eso no mide a los jugadores.
+//  28/12/2026: sin nadie conectado, The Hordes paraba el mundo (config/hordes-common.toml, pauseEventServer) y el ensayo
+//  se quedaba esperando para siempre sin decir nada. Ahora está en false y, si algo lo vuelve a parar, el ensayo lo avisa.
 //  Mide memoria y TPS. NO mide internet, disparos, vehículos ni voz: un resultado justo aquí = mal en
 //  el evento de verdad. Hacerlo sin gente. Al acabar suelta el terreno y quita los zombis solo.
 // =====================================================================================
@@ -47,6 +49,7 @@ function cargaPaso(server, id) {
   var desde = CARGA.hechos, hasta = Math.min(CARGA.total, desde + CARGA_PASO)
   for (var i = desde; i < hasta; i++) cargaPonerEn(server, (i - desde) * CARGA_ENTRE + 1, CARGA.puntos[i], id)
   CARGA.hechos = hasta; CARGA.muestras = []
+  cargaDecir(server, 'Cargando el terreno de ' + hasta + ' jugadores (de ' + CARGA.total + ') y midiendo. El resultado sale en unos 2 minutos.', 'gray')
   var carga_ = (hasta - desde) * CARGA_ENTRE + 320                         // cargar todo antes de medir
   server.scheduleInTicks(carga_, () => { if (CARGA && CARGA.id == id) CARGA.midiendo = true })
   server.scheduleInTicks(carga_ + CARGA_SEG * 20, () => cargaResultado(server, id))
@@ -82,12 +85,42 @@ function cargaLimpiar(server) {
 }
 function cargaSoltarEn(server, ticks, p) { server.scheduleInTicks(ticks, () => cmd(server, 'forceload remove ' + cargaZona(p))) }
 
+// "time query gametime" = reloj interno del mundo: si no avanza, el mundo está parado y no se cumple nada programado
+function cargaReloj(server) { return cmd(server, 'time query gametime') }
+var cargaVigila = null, cargaAvisado = false
 ServerEvents.tick(event => {
+  var tk = Number(event.server.getTickCount())
+  if (CARGA && !CARGA.vivo && CARGA.id > 0) {
+    if (CARGA.t0 == null) { CARGA.t0 = tk; CARGA.g0 = cargaReloj(event.server) }
+    else if (tk - CARGA.t0 >= 60) {
+      if (cargaReloj(event.server) == CARGA.g0) {
+        cargaDecir(event.server, 'NO SE PUEDE MEDIR: el mundo está PARADO porque no hay nadie conectado. Revisa config/hordes-common.toml (pauseEventServer = false) y reinicia el servidor. Ensayo cancelado.', 'red')
+        CARGA.id = -1; CARGA = null; return
+      }
+      CARGA.vivo = true
+    }
+  }
+  if (tk % 1200 == 0 && !cargaAvisado) {                           // vigilante: avisa una vez en la consola si el mundo se para
+    var g = cargaReloj(event.server)
+    if (cargaVigila != null && g == cargaVigila) { cargaAvisado = true; console.warn('[Copixts] OJO: el mundo está PARADO (sin jugadores). La pregeneración no se guarda y nada programado se cumple. Revisa config/hordes-common.toml: pauseEventServer = false') }
+    cargaVigila = g
+  }
   if (!CARGA || !CARGA.midiendo) return
   if (Number(event.server.getTickCount()) % 20 == 0) CARGA.muestras.push(tpsDe(event.server))
 })
 // si el servidor se apagó a mitad del ensayo: se suelta el terreno al volver a arrancar
 ServerEvents.loaded(event => { if (cargaPuestos(event.server).length) { console.info('[Copixts] Ensayo de carga a medias: limpiando.'); cargaLimpiar(event.server) } })
+// una sola vez: el ensayo cortado del 27/12 dejó 5 zonas (605 chunks) cargadas para siempre en el mundo; se sueltan
+ServerEvents.loaded(event => {
+  var s = event.server
+  if (leer(s, 'copixts_carga_restos', '') == 'si') return
+  s.scheduleInTicks(1, () => {
+    var l = cargaPuntos(s, 100)
+    for (var i = 0; i < l.length; i++) cmd(s, 'forceload remove ' + cargaZona(l[i]))
+    guardar(s, 'copixts_carga_restos', 'si')
+    console.info('[Copixts] Terreno que quedó cargado de ensayos viejos: soltado.')
+  })
+})
 EntityEvents.spawned(event => { if (CARGA) return; try { if (event.entity.getTags().contains('copixts_carga')) event.cancel() } catch (e) { } })
 
 ServerEvents.commandRegistry(event => {

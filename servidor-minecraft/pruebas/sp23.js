@@ -3,7 +3,7 @@ function avr(t0){for(var i=0;i<t0/20;i++){NOW+=1000;adv(20)}}
 function dic(){return CMDS.filter(function(c){return c.indexOf('tellraw')==0&&/jugadores simulados|RESULTADO|Ensayo|ensayo/.test(c)}).map(function(c){return c.replace(/.*"text":"([^"]*)","color".*/,'$1')})}
 PD['copixts_lobby']='2';PD['copixts_pregen']='iniciado';PD['copixts_borde']='5000'; jug('Copixts_By',{gm:'creative'}); H.loaded({server:server});
 var FL={}; var rc=server.runCommandSilent; server.runCommandSilent=function(c){var m=c.match(/^forceload (add|remove) (\S+ \S+ \S+ \S+)$/); if(m){if(m[1]=='add')FL[m[2]]=1;else delete FL[m[2]]} return rc(c)};
-CMDS=[]; run(['evento','ensayo_carga']); var maxF=0,maxZ=0; for(var i=0;i<460;i++){avr(20);maxF=Math.max(maxF,Object.keys(FL).length);maxZ=Math.max(maxZ,ENT.length)}
+adv(5); CMDS=[]; run(['evento','ensayo_carga']); var maxF=0,maxZ=0; for(var i=0;i<620;i++){avr(20);maxF=Math.max(maxF,Object.keys(FL).length);maxZ=Math.max(maxZ,ENT.length)}
 var d=dic(); out=out.concat(d); t('50 zonas y 400 zombis en el pico',maxF==50&&maxZ==400,maxF+' '+maxZ); t('todo limpio al final',Object.keys(FL).length==0&&ENT.length==0&&!CARGA&&PD['copixts_carga']=='',Object.keys(FL).length+' '+ENT.length);
 var z=Object.keys(cargaPuntos(server,50)); t('dentro del borde',cargaPuntos(server,100).every(function(p){return Math.abs(p[0])+80<=2500&&Math.abs(p[1])+80<=2500})&&cargaPuntos(server,100).length==100);
 // lento: se corta

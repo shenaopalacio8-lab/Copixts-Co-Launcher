@@ -525,3 +525,8 @@ entrando los no premium. Detalles en "Cosas necesarias para el servidor.txt".
    Sala de espera: stop + 2-INICIAR-SERVIDOR.bat. Lo demás: PUBLICAR-ARCHIVOS.bat y PUBLICAR-WEB.bat.
  - La intro dura lo mismo:  /evento iniciar_con_intro 198
  - No cambió nada de la señal, los jefes ni la luna. Detalles en "Cosas necesarias para el servidor.txt".
+
+--- 28/12/2026, 12:00: EL MUNDO YA NO SE PARA SIN JUGADORES ---
+ - The Hordes paraba el mundo cuando no había nadie conectado. Los comandos del día 2 lanzados desde la consola sin
+   jugadores (colocar la base, por ejemplo) se quedaban a medias. Se aplica con stop + 2-INICIAR-SERVIDOR.bat.
+ - No cambió nada de la señal, los jefes ni la luna.

@@ -126,6 +126,22 @@ function Copiar-DatapacksEvento {
     } catch { Write-Host "  (no pude leer el punto de aparición del mundo: $($_.Exception.Message))" -ForegroundColor DarkGray }
 }
 
+# The Hordes trae pauseEventServer = true: sin nadie conectado PARA el mundo entero (28/12/2026: el ensayo de carga no
+# avanzaba y el terreno pregenerado de noche no se guardaba y llenaba la memoria). Aquí se deja siempre en false.
+# Igual con infectPlayers (la infección que mataba por suerte, quitada el 19/12): si algo restaura la config, se corrige sola.
+function Mundo-SinPausa {
+    $f = Join-Path $dir 'config\hordes-common.toml'
+    if (-not (Test-Path $f)) { return }
+    try {
+        $t = [IO.File]::ReadAllText($f)
+        $n = $t -replace 'pauseEventServer\s*=\s*true', 'pauseEventServer = false' -replace 'infectPlayers\s*=\s*true', 'infectPlayers = false'
+        if ($n -ne $t) {
+            [IO.File]::WriteAllText($f, $n, (New-Object Text.UTF8Encoding $false))
+            Write-Host "  + The Hordes ajustado: el mundo no se para sin jugadores y no hay infección" -ForegroundColor DarkGray
+        }
+    } catch { Write-Host "  (no pude revisar hordes-common.toml: $($_.Exception.Message))" -ForegroundColor Yellow }
+}
+
 function Respaldo-AlIniciar {
     $mundo = Join-Path $dir 'world'
     if (-not (Test-Path (Join-Path $mundo 'level.dat'))) { return }
@@ -222,6 +238,7 @@ try {
 $host.UI.RawUI.WindowTitle = if ($Pruebas) { "PRUEBAS (solo staff) - Servidor $($V.evento) - Copixts Co." } else { "Servidor $($V.evento) - Copixts Co." }
 while ($true) {
     if (-not $Pruebas) { Respaldo-AlIniciar }      # el mundo de pruebas no se respalda
+    Mundo-SinPausa
     Copiar-DatapacksEvento
     Write-Host "Iniciando servidor $($V.evento) (Minecraft $mc, Forge $forge)..." -ForegroundColor Cyan
     $inicio = Get-Date
