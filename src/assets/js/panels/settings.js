@@ -286,7 +286,7 @@ class Settings {
             const antes = modoLigero(cfg);
             cfg.launcher_config.modo_ligero = m;
             // si se acaba de encender, se vuelven a aplicar los ajustes ligeros en el próximo JUGAR
-            if (!antes && modoLigero(cfg)) cfg.ligero_aplicado_v1 = false;
+            if (!antes && modoLigero(cfg)) cfg.ligero_aplicado_v1 = false, cfg.rendimiento_v1 = false;
             await this.db.updateData('configClient', cfg);
             pintarLigero(cfg);
         });
@@ -390,7 +390,7 @@ class Settings {
             await new Promise(res => setTimeout(res, 50));
             try {
                 const n = repararInstalacion(dataDir, gameDir);
-                cfg.ligero_aplicado_v1 = false;
+                cfg.ligero_aplicado_v1 = false, cfg.rendimiento_v1 = false;
                 await this.db.updateData('configClient', cfg);
                 r.closePopup();
                 new popup().openPopup({

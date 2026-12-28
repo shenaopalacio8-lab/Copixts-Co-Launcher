@@ -4,11 +4,13 @@
 //    /evento ensayo_carga parar         lo corta y lo limpia todo
 //  Cada "jugador" simulado mantiene cargada y activa su zona de mundo (11 x 11 chunks, como uno real
 //  con simulation-distance 5) con 8 zombis. Están todos SEPARADOS, que es lo peor para la memoria.
+//  ANTES: el mapa tiene que estar pregenerado (/evento pregenerar empezar). Si falta terreno, el ensayo lo
+//  tiene que CREAR y el servidor se congela (27/12/2026: 28 segundos): eso no mide a los jugadores.
 //  Mide memoria y TPS. NO mide internet, disparos, vehículos ni voz: un resultado justo aquí = mal en
 //  el evento de verdad. Hacerlo sin gente. Al acabar suelta el terreno y quita los zombis solo.
 // =====================================================================================
 var CARGA = null
-var CARGA_PASO = 10, CARGA_SEG = 60, CARGA_RADIO = 80, CARGA_SEPARACION = 192, CARGA_ZOMBIS = 8, CARGA_TPS_MIN = 12
+var CARGA_PASO = 10, CARGA_SEG = 60, CARGA_RADIO = 80, CARGA_SEPARACION = 192, CARGA_ZOMBIS = 8, CARGA_TPS_MIN = 12, CARGA_ENTRE = 60   // CARGA_ENTRE: 3 s entre zona y zona
 
 function cargaDecir(server, texto, color) {
   msg(server, '@a[tag=copixts_staff]', texto, color || 'yellow')
@@ -43,9 +45,9 @@ function cargaPonerEn(server, ticks, p, id) {
 function cargaPaso(server, id) {
   if (!CARGA || CARGA.id != id) return
   var desde = CARGA.hechos, hasta = Math.min(CARGA.total, desde + CARGA_PASO)
-  for (var i = desde; i < hasta; i++) cargaPonerEn(server, (i - desde) * 20 + 1, CARGA.puntos[i], id)
+  for (var i = desde; i < hasta; i++) cargaPonerEn(server, (i - desde) * CARGA_ENTRE + 1, CARGA.puntos[i], id)
   CARGA.hechos = hasta; CARGA.muestras = []
-  var carga_ = (hasta - desde) * 20 + 320                         // cargar todo antes de medir
+  var carga_ = (hasta - desde) * CARGA_ENTRE + 320                         // cargar todo antes de medir
   server.scheduleInTicks(carga_, () => { if (CARGA && CARGA.id == id) CARGA.midiendo = true })
   server.scheduleInTicks(carga_ + CARGA_SEG * 20, () => cargaResultado(server, id))
 }
@@ -97,8 +99,8 @@ ServerEvents.commandRegistry(event => {
     if (estado(server) == 'iniciado') { responder(ctx, 'El evento está en marcha. Haz el ensayo con el evento en espera (/evento lobby).'); return }
     var pts = cargaPuntos(server, Math.max(CARGA_PASO, Math.min(100, n)))
     CARGA = { id: Date.now(), quien: quien(ctx), src: ctx.source, total: pts.length, puntos: pts, hechos: 0, res: [], muestras: [], midiendo: false }
-    var min = Math.ceil(Math.ceil(pts.length / CARGA_PASO) * (CARGA_PASO + 16 + CARGA_SEG) / 60)
-    cargaDecir(server, 'Ensayo de ' + pts.length + ' jugadores simulados, de ' + CARGA_PASO + ' en ' + CARGA_PASO + ': unos ' + min + ' minutos. Mira también la memoria en el Administrador de tareas. Para cortarlo: /evento ensayo_carga parar', 'aqua')
+    var min = Math.ceil(Math.ceil(pts.length / CARGA_PASO) * (CARGA_PASO * CARGA_ENTRE / 20 + 16 + CARGA_SEG) / 60)
+    cargaDecir(server, 'Ensayo de ' + pts.length + ' jugadores simulados, de ' + CARGA_PASO + ' en ' + CARGA_PASO + ': unos ' + min + ' minutos. El mapa debe estar pregenerado (/evento pregenerar). Mira también la memoria en el Administrador de tareas. Para cortarlo: /evento ensayo_carga parar', 'aqua')
     cargaPaso(server, CARGA.id)
   }
   event.register(Commands.literal('evento')
@@ -106,6 +108,7 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('ensayo_carga').executes(ctx => ok3(ctx, s => empezar(ctx, s, 50)))
       .then(Commands.literal('parar').executes(ctx => ok3(ctx, s => {
         if (!CARGA && !cargaPuestos(s).length) { responder(ctx, 'No hay ningún ensayo en marcha.'); return }
+        console.info('[Copixts] Ensayo de carga: cortado a mano con /evento ensayo_carga parar')
         if (CARGA) { CARGA.id = -1; CARGA.midiendo = false }
         cargaLimpiar(s); responder(ctx, 'Ensayo cortado: en unos segundos queda todo limpio.')
       })))

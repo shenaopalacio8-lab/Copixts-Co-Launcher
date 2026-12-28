@@ -489,3 +489,13 @@ DETALLE COMPLETO (del documento del servidor)
       2) TPS bajo con memoria libre -> es el procesador: mover el servidor al PC de torre.
       3) Internet: con 50 jugadores hace falta buena SUBIDA (mirar en speedtest.net). Cable de red, no wifi.
       Antes del evento, ensayo con gente real (15-20 personas como mínimo).
+
+=====================================================================
+ ANTES DEL DÍA 2 (28/12/2026)
+=====================================================================
+ - El mapa principal NO está pregenerado del todo (falta casi la mitad cerca del centro). Hay que hacer
+   "evento pregenerar empezar" en la consola ANTES de colocar la base militar y de ensayar la luna: si el
+   terreno se crea con gente jugando, el servidor se congela (27/12: 28 segundos).
+ - El launcher 1.1.13 simplifica la animación de los zombis LEJANOS en PCs flojas; hordas y jefes se siguen
+   viendo a la misma distancia. Detalles en "Cosas necesarias para el servidor.txt", sección del 28/12/2026.
+ - Este día no cambió ningún comando de la señal ni de la luna.

@@ -5,7 +5,7 @@
 import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
 import videoFondo from '../utils/videoBackground.js'
 import { subirSkinPendiente } from '../utils/skins.js'
-import { modoLigero, aplicarAjustesLigeros, asegurarPaquetes, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
+import { modoLigero, aplicarAjustesLigeros, aplicarRendimiento, asegurarPaquetes, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
 
 const { Launch, Microsoft } = require('minecraft-java-core')
 
@@ -570,6 +570,9 @@ class Home {
             const f = aplicarAjustesLigeros(gameDir);
             if (f) { configClient.ligero_aplicado_v1 = true; await this.db.updateData('configClient', configClient); }
         }
+        if (ligero && !configClient.rendimiento_v1) {
+            if (aplicarRendimiento(gameDir)) { configClient.rendimiento_v1 = true; await this.db.updateData('configClient', configClient); }
+        }
 
         // Copixts Co.: paquetes de texturas del modpack (zombis de TZP) activados aunque el options.txt
         // se haya creado sin ellos. La primera vez se activan todos los del modpack; luego solo TZP.
@@ -668,7 +671,7 @@ class Home {
             if (typeof code === 'number' ? code !== 0 : hayCrashReciente(gameDir, startedAt)) mostrarCierreInesperado(code, logTail, gameDir, startedAt, {
                 servidor: this.config.skinServer,
                 jugador: authenticator?.name,
-                ram: `${opt.memory.min}-${opt.memory.max}${ligero ? ' (modo 8 GB)' : ''}`
+                ram: `${opt.memory.min}-${opt.memory.max}${ligero ? ' (modo rendimiento)' : ''}`
             });
         });
 

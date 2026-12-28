@@ -85,6 +85,14 @@ ipcMain.on('update-window-progress-load', () => UpdateWindow.getWindow().setProg
 
 ipcMain.handle('path-user-data', () => app.getPath('userData'))
 ipcMain.handle('appData', e => app.getPath('appData'))
+// Copixts Co.: ¿el PC solo tiene gráfica integrada Intel? (para el Modo rendimiento automático). Ante la duda, no.
+ipcMain.handle('grafica-integrada', async () => {
+    try {
+        const gpus = ((await app.getGPUInfo('basic')).gpuDevice || []).filter(g => [0x8086, 0x10de, 0x1002].includes(g.vendorId));
+        const arc = d => (d >= 0x5690 && d <= 0x56bf) || (d >= 0xe200 && d <= 0xe2ff);      // Intel Arc sí es dedicada
+        return gpus.length > 0 && gpus.every(g => g.vendorId === 0x8086 && !arc(g.deviceId));
+    } catch (e) { return false; }
+})
 
 ipcMain.on('main-window-maximize', () => {
     if (MainWindow.getWindow().isMaximized()) {

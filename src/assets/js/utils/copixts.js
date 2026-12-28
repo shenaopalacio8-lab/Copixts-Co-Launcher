@@ -1,6 +1,6 @@
 /**
  * Copixts Co.: utilidades propias del launcher
- *  - Modo PC de 8 GB (ajustes ligeros para PCs con poca RAM)
+ *  - Modo rendimiento (ajustes ligeros para PCs con poca RAM)
  *  - Reparar instalación (borra los archivos del evento y fuerza una revisión completa)
  *  - Cuenta regresiva / bloqueo de JUGAR hasta que empiece el evento
  *  - Envío automático de informes de fallos al panel de administración
@@ -19,13 +19,15 @@ export function carpetaJuego(appdataDir, dataDirectory, instancia) {
     return path.join(carpetaDatos(appdataDir, dataDirectory), 'instances', instancia);
 }
 
-// ---------- Modo PC de 8 GB ----------
-// 'auto' (por defecto): se activa solo en PCs con 10 GB de RAM o menos.
+// ---------- Modo rendimiento (antes "Modo PC de 8 GB") ----------
+// 'auto' (por defecto): se activa solo en PCs con 10 GB de RAM o menos, o con gráfica integrada Intel.
+let graficaIntegrada = false;
+export function setGraficaIntegrada(v) { graficaIntegrada = !!v; }
 export function modoLigero(configClient) {
     const m = configClient?.launcher_config?.modo_ligero || 'auto';
     if (m === 'on') return true;
     if (m === 'off') return false;
-    return RAM_TOTAL_GB <= 10.5;
+    return RAM_TOTAL_GB <= 10.5 || graficaIntegrada;
 }
 
 // Ajustes de video ligeros (options.txt de Minecraft 1.20.1)
@@ -70,6 +72,35 @@ export function aplicarAjustesLigeros(gameDir) {
         if (fs.existsSync(oculus)) fs.writeFileSync(oculus, fs.readFileSync(oculus, 'utf8').replace(/^enableShaders=true/m, 'enableShaders=false'));
     } catch (e) { }
     return tocado;
+}
+
+// Ajustes de los mods de rendimiento que YA trae el modpack (no se añade ni se quita ningún mod).
+// Devuelve true si encontró alguno de los archivos (la primera vez, antes de descargar, no existen).
+export function aplicarRendimiento(gameDir) {
+    const c = n => path.join(gameDir, 'config', n);
+    let hecho = false;
+    const json = (n, f) => {
+        try {
+            if (!fs.existsSync(c(n))) return;
+            const d = JSON.parse(fs.readFileSync(c(n), 'utf8')); f(d);
+            fs.writeFileSync(c(n), JSON.stringify(d, null, 2), 'utf8'); hecho = true;
+        } catch (e) { console.warn('Modo rendimiento:', n, e); }
+    };
+    // hojas y clima rápidos (Embeddium)
+    json('embeddium-options.json', d => { if (d.quality) { d.quality.leaves_quality = 'FAST'; d.quality.weather_quality = 'FAST'; } });
+    // los zombis lejanos se animan con menos detalle; de cerca se ven igual (Entity Model Features)
+    json('entity_model_features.json', d => { d.animationLODDistance = 12; });
+    // cofres, carteles y similares a más de 64 bloques no se dibujan (Sodium Extras). Los zombis y jugadores NO se tocan
+    try {
+        const f = c('sodiumextras-client.toml');
+        if (fs.existsSync(f)) {
+            const s = fs.readFileSync(f, 'utf8');
+            const n = s.replace(/(\[embeddiumextras\.performance\.distanceCulling\.tileEntities\][^\[]*?\benable\s*=\s*)false/, '$1true');
+            if (n !== s) fs.writeFileSync(f, n, 'utf8');
+            hecho = true;
+        }
+    } catch (e) { console.warn('Modo rendimiento: sodiumextras', e); }
+    return hecho;
 }
 
 // ---------- Paquetes de texturas del evento ----------
@@ -178,7 +209,15 @@ export function fechaBonita(ms) {
 // ---------- Informes de fallos ----------
 // Se envía solo cuando el juego se cierra inesperadamente. No incluye contraseñas ni tokens:
 // es el mismo texto que el jugador puede ver con "Copiar informe".
+// El nombre de usuario de Windows/Mac sale en las rutas (C:\\Users\\Nombre): se quita antes de enviar.
+export function sinDatosPersonales(texto) {
+    let t = String(texto || '');
+    const casa = os.homedir();
+    if (casa && casa.length > 3) for (const v of new Set([casa, casa.replace(/\\/g, '/'), casa.replace(/\\/g, '\\\\')])) t = t.split(v).join('~');
+    return t.replace(/([\\/]+Users[\\/]+)[^\\/\r\n"']+/gi, '$1usuario').replace(/(\/home\/)[^\/\s"']+/g, '$1usuario');
+}
 export async function enviarInforme(servidor, datos) {
+    datos = { ...datos, informe: sinDatosPersonales(datos.informe) };
     if (!servidor || !/^https:\/\//.test(servidor)) throw new Error('sin servidor');
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 15000);

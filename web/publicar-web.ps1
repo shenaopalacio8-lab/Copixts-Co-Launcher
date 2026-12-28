@@ -13,6 +13,20 @@ Copy-Item (Join-Path $dir 'index.html') $sitio
 foreach ($pat in '_headers', 'ads.txt', 'robots.txt', 'sitemap.xml', 'portada.jpg', 'google*.html', 'BingSiteAuth.xml') {
     Get-ChildItem $dir -Filter $pat -File -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName $sitio }
 }
+# Página legal: Mojang y la ley de datos piden un correo de contacto. Se pregunta una sola vez y queda en contacto.txt
+$contacto = Join-Path $dir 'contacto.txt'
+if (-not (Test-Path $contacto)) {
+    Write-Host "La pagina legal necesita quien responde por el evento y un correo (SE VERAN EN PUBLICO)." -ForegroundColor Yellow
+    Write-Host "Mejor un correo creado solo para esto, no el personal." -ForegroundColor Yellow
+    do { $correo = (Read-Host "Correo de contacto").Trim() } until ($correo -match '^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$')
+    $nombre = (Read-Host "Nombre del responsable (Enter = Copixts)").Trim() -replace '[<>&"]', ''
+    if (-not $nombre) { $nombre = 'Copixts' }
+    [IO.File]::WriteAllLines($contacto, [string[]]@($correo, $nombre), (New-Object Text.UTF8Encoding $false))
+}
+$datos = [IO.File]::ReadAllLines($contacto)
+$legal = [IO.File]::ReadAllText((Join-Path $dir 'legal.html'))
+$legal = $legal.Replace('__CORREO__', $datos[0].Trim()).Replace('__RESPONSABLE__', $datos[1].Trim())
+[IO.File]::WriteAllText((Join-Path $sitio 'legal.html'), $legal, (New-Object Text.UTF8Encoding $false))
 cmd /c "npx --yes wrangler pages project create $Proyecto --production-branch main >nul 2>&1"
 npx --yes wrangler pages deploy $sitio --project-name $Proyecto --branch main --commit-dirty=true
 $lista = (cmd /c "npx --yes wrangler pages project list 2>&1" | Out-String)

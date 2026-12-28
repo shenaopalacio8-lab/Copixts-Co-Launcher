@@ -9,6 +9,7 @@ import Settings from './panels/settings.js';
 
 // import modules
 import shaderBackground from './utils/videoBackground.js';
+import { setGraficaIntegrada } from './utils/copixts.js';
 import { setSkinConfig, subirSkinPendiente } from './utils/skins.js';
 import { logger, config, changePanel, database, popup, setBackground, accountSelect, addAccount, pkg } from './utils.js';
 const { AZauth, Microsoft, Mojang } = require('minecraft-java-core');
@@ -29,10 +30,12 @@ class Launcher {
         if (await this.config.error) return this.errorConnect()
         setSkinConfig(this.config);
         this.db = new database();
+        try { setGraficaIntegrada(await ipcRenderer.invoke('grafica-integrada')); } catch (e) { console.warn('No se pudo detectar la gráfica', e); }
         await this.initConfigClient();
         let configClient = await this.db.readData('configClient');
         shaderBackground.init(configClient?.launcher_config?.shader || 'on');
         this.createPanels(Login, Home, Settings);
+        document.querySelectorAll('.enlace-legal').forEach(a => a.addEventListener('click', () => require('electron').shell.openExternal('https://copixts-co.pages.dev/legal')));
         this.startLauncher();
         subirSkinPendiente(this.db); // skins que no llegaron al servidor la vez anterior
     }
@@ -98,12 +101,13 @@ class Launcher {
         if (!configClient) {
             await this.db.createData('configClient', {
                 account_selected: null,
+                ram_6gb_v1: true,
                 instance_select: null,
                 java_config: {
                     java_path: null,
                     java_memory: {
                         min: 2,
-                        max: os.totalmem() >= 12 * 1024 ** 3 ? 8 : 5
+                        max: os.totalmem() >= 12 * 1024 ** 3 ? 6 : 5
                     }
                 },
                 game_config: {
@@ -121,8 +125,8 @@ class Launcher {
                 }
             })
         } else if (!configClient.ram_biohazard && configClient.java_config?.java_memory) {
-            // Biohazard pide 8 GB: sube la RAM una sola vez a quien tenga 6 GB o menos (si su PC lo aguanta)
-            if (configClient.java_config.java_memory.max < 8 && os.totalmem() >= 12 * 1024 ** 3) configClient.java_config.java_memory.max = 8;
+            // con el modpack aligerado bastan 6 GB (antes se subía a 8)
+            if (configClient.java_config.java_memory.max < 6 && os.totalmem() >= 12 * 1024 ** 3) configClient.java_config.java_memory.max = 6;
             configClient.ram_biohazard = true;
             await this.db.updateData('configClient', configClient);
         }
@@ -140,6 +144,12 @@ class Launcher {
             const tope = Math.max(4, totalGB - 3);
             const mem = configClient.java_config.java_memory;
             let cambio = false;
+            // Una vez (28/12/2026): los 8 GB que ponía el launcher bajan a 6 en PCs de hasta 16 GB, para que
+            // queden libres para Windows, Discord u OBS. Quien quiera más lo sube en Ajustes → Java.
+            if (!configClient.ram_6gb_v1) {
+                if (mem.max === 8 && totalGB <= 16 && totalGB >= 12) mem.max = 6;
+                configClient.ram_6gb_v1 = true; cambio = true;
+            }
             // Una vez: los PCs de 8 GB que quedaron en 4 GB por el error anterior suben a 5 GB
             if (!configClient.ram_8gb_v1) {
                 if (mem.max < 5 && tope >= 5) { mem.max = 5; cambio = true; }
