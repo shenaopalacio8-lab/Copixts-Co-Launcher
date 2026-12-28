@@ -435,3 +435,37 @@ DETALLE COMPLETO (del documento del servidor)
     QUÉ ABRIR: Servidor Launcher Copixts\ACTUALIZAR-WORKER.bat (una vez). El servidor de Minecraft no se
       reinicia. Los jugadores: cerrar y abrir el launcher hasta que diga 1.1.12.
     Copia de antes: Respaldos-eventos\2026-12-27_antes-de-skins-login\worker.js
+
+  REVISIÓN DE TODOS LOS COMANDOS 27/12/2026 (evento y día 2)
+    Revisado con los registros de la prueba del 20/12 (4 jugadores) y con un simulador que ejecuta los 143
+    comandos. Falta probar lo nuevo en el juego.
+    ORDEN PARA LOS TRES DÍAS (NUEVO):
+      Antes de abrir cada día:  /evento revisar      dice qué está listo y qué falta (no cambia nada)
+      DÍA 1:  /evento iniciar   (o /evento iniciar_con_intro <seg>)     al acabar:  /evento cerrar 10
+      DÍA 2:  /evento empezar_dia 2   (vidas intactas, suministros del día 2) -> /senal iniciar 15
+      DÍA 3:  /evento empezar_dia 3
+      Pausa a mitad:  /evento lobby   -> seguir:  /evento continuar   (cada uno vuelve donde estaba)
+      Borrar todo y empezar de cero (p. ej. después de ensayar):  /evento reiniciar_todo confirmar
+    FALLOS CORREGIDOS:
+      - /evento lobby y luego /evento iniciar BORRABA las vidas, devolvía a los eliminados y volvía al día 1.
+        Ahora iniciar se niega si hay un evento en pausa y dice qué usar.
+      - El TIEMPO del mundo del evento estaba congelado (doDaylightCycle=false): no anochecía ni salían las
+        lunas automáticas. Se arregla solo al iniciar/continuar; y ya no se queda congelado al reiniciar el día 2.
+      - /evento staff <tú> estando en creativo siempre decía "ya no es staff" y nunca lo ponía.
+      - Al ensayar y volver a empezar, los suministros del día 1 no se entregaban otra vez.
+      - El día 2 y 3 dependían de que pasaran 24 h justas; con empezar_dia queda fijo.
+      - /evento fin no apagaba el día 2: la luna final programada salía igual.
+      - Jefes de una partida anterior volvían en la siguiente ("Caballero Infectado resucitó", 20/12). Cada
+        partida lleva su número y lo viejo se borra solo.
+      - /evento limpiar_zombis quitaba también a los jefes; /evento dia2 limpiar dejaba la misión atascada.
+      - La señal podía salir con la base a medio colocar; ahora avisa y espera.
+      - /senal reiniciar dejaba cajas si había muchos jugadores (limpiaba 5x5; ahora 17x17).
+      - La limpieza del suelo borraba lo que soltaba un jugador al morir. Ya no.
+      - Una horda aplazada por lag se perdía; doble /evento iniciar hacía dos cuentas atrás.
+    EL LAG DEL 20/12 (congelones de 5 a 20 s): fue falta de MEMORIA. El informe de spark (antes de que
+      empezara la señal) decía 14 de 15,6 GB de RAM usados y 30 de 31 GB del archivo de paginación. En esa
+      laptop estaban a la vez el servidor (9 GB) y tu Minecraft (ping 0 ms). El día del evento: en la laptop
+      SOLO el servidor y playit; juega y transmite desde el otro PC. 2-INICIAR-SERVIDOR.bat ahora avisa si
+      hay menos de 11 GB libres y enseña qué programas gastan más.
+    Archivos: kubejs\server_scripts\copixts_evento.js, copixts_dia2.js, copixts_senal.js, iniciar.ps1.
+    Aplicar: /reload (scripts). Copia de antes: Respaldos-eventos\2026-12-27_antes-de-revision-comandos\

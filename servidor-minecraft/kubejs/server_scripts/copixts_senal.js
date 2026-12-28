@@ -194,8 +194,7 @@ function senalCerrar(server, como) {
   d2guardar(server, s)
   SENAL_LIMPIAR = true
   var n = senalVivosBase(server)
-  limQuitar(server, 'execute in minecraft:overworld', '@e[tag=copixts_base]')
-  D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
+  d2quitarTodo(server)
   cmd(server, 'bossbar remove copixts:senal'); cmd(server, 'bossbar remove copixts:senal_cuenta'); SENAL_BARRA_TXT = ''
   var l = senalLineas(server, s, true)
   cmd(server, 'tellraw @a ' + JSON.stringify({ text: '\uD83D\uDCFB ===== RESUMEN: LA SEÑAL DE RADIO =====', color: 'dark_green', bold: true }))
@@ -248,7 +247,7 @@ ServerEvents.loaded(event => {
   var server = event.server
   senalLeerCfg()
   var s = d2(server), ahora = Date.now(), cambio = false
-  SENAL_LIMPIAR = !!s.limpiar
+  SENAL_LIMPIAR = !!s.limpiar; D2_RUN = s.run ? d2run(s) : ''
   // el servidor estuvo apagado cuando tocaba la señal: se da un margen de 2 minutos con aviso (no arranca de golpe)
   if (s.fase == 'programado' && s.tSenalProg && ahora > s.tSenalProg + 30000) {
     var corrimiento = ahora + 120000 - s.tSenalProg
@@ -268,7 +267,7 @@ ServerEvents.tick(event => {
   if (tk % 20 != 10) return                       // cada segundo, desfasado del reloj del día 2 (que va cada 2 s)
   try {
     var s = d2(server)
-    SENAL_LIMPIAR = !!s.limpiar
+    SENAL_LIMPIAR = !!s.limpiar; D2_RUN = s.run ? d2run(s) : ''
     if (s.fase == 'programado' && s.tSenalProg) {
       var rest = s.tSenalProg - Date.now()
       if (rest > 0) { senalAvisar(server, s, rest); senalBarraCuenta(server, d2(server), rest) }
@@ -298,8 +297,11 @@ EntityEvents.death(event => {
 
 // tras finalizar: los zombis de la base que estaban en zonas sin cargar se borran al cargarse (no se acumulan)
 EntityEvents.spawned(event => {
-  if (!SENAL_LIMPIAR) return
-  try { if (event.entity.getTags().contains('copixts_base')) event.cancel() } catch (e) { }
+  try {
+    var tg = event.entity.getTags()
+    if (!tg.contains('copixts_base')) return
+    if (SENAL_LIMPIAR || (D2_RUN && !tg.contains(D2_RUN))) event.cancel()        // de una partida ya terminada
+  } catch (e) { }
 })
 
 // ---------------- comandos ----------------
@@ -331,7 +333,10 @@ ServerEvents.commandRegistry(event => {
     if (s.fase == 'programado' && s.tSenalProg) { responder(ctx, 'Ya está programada: empieza en ' + senalMMSS(s.tSenalProg - Date.now()) + '. Para cambiarla: /senal cancelar y vuelve a iniciar.'); return }
     if (senalEnCurso(s) || s.lunaFinal) { responder(ctx, 'El evento ya está en curso (fase ' + senalFase(s) + '). Usa /senal finalizar o /senal reiniciar antes de empezar otro.'); return }
     if (estado(server) != 'iniciado') responder(ctx, 'OJO: el evento principal está en "' + estado(server) + '" (sala de espera). Los que no son staff seguirán en la sala hasta /evento iniciar.')
-    limQuitar(server, 'execute in minecraft:overworld', '@e[tag=copixts_base]')     // restos de una partida anterior (sin botín)
+    var tb = d2tipo(s)
+    if (tb.piezas && (s.colocando || 0) < tb.n * tb.n) { responder(ctx, 'La base aún se está colocando (' + (s.colocando || 0) + '/' + tb.n * tb.n + ' piezas). Espera a "Base lista". Si se quedó a medias (se apagó el servidor): /evento dia2 borrar y ponla otra vez.'); return }
+    d2quitarTodo(server)                                        // restos de una partida anterior (sin botín)
+    if (s.drop || s.juegos) d2vaciarHelipuerto(server, s)       // jaula y cajas que quedaran de la vez anterior
     if (minutos <= 0) {
       var n = d2baseDe(s); n.fase = 'off'
       var luna = senalCfg('luna_tras_minutos')
@@ -374,19 +379,7 @@ ServerEvents.commandRegistry(event => {
     })))
     .then(Commands.literal('reiniciar').requires(OP).executes(ctx => ok(ctx, server => {
       var s = d2(server)
-      if (s.lunaFinal || lunaActiva(server)) { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
-      limQuitar(server, 'execute in minecraft:overworld', '@e[tag=copixts_base]')
-      D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
-      cmd(server, 'bossbar remove copixts:senal'); cmd(server, 'bossbar remove copixts:senal_cuenta'); SENAL_BARRA_TXT = ''
-      cmd(server, 'tag @a remove copixts_dia2')
-      d2guardar(server, d2baseDe(s)); SENAL_LIMPIAR = false
-      if (s.base) {                                                 // jaula y cajas del helipuerto fuera (no se duplican)
-        cmd(server, 'forceload add ' + s.x + ' ' + s.z)
-        server.scheduleInTicks(30, () => {
-          cmd(server, d2ow('fill ' + (s.x - 2) + ' ' + s.y + ' ' + (s.z - 2) + ' ' + (s.x + 2) + ' ' + (s.y + 3) + ' ' + (s.z + 2) + ' minecraft:air'))
-          cmd(server, 'forceload remove ' + s.x + ' ' + s.z)
-        })
-      }
+      senalReiniciar(server)
       responder(ctx, 'Día 2 reiniciado: sin zombis, jefes, jaula ni cajas; la base y su respaldo del terreno se conservan. Para empezar: /senal iniciar [minutos]')
     })))
     .then(Commands.literal('saltar').requires(OP)
@@ -437,6 +430,16 @@ ServerEvents.commandRegistry(event => {
   )
 })
 
+// el día 2 como nuevo (lo usan /senal reiniciar y /evento dia2 reiniciar). La base y su respaldo se conservan
+function senalReiniciar(server) {
+  var s = d2(server)
+  if (s.lunaFinal || lunaActiva(server)) finLuna(server, true)
+  cmd(server, 'gamerule doDaylightCycle true')
+  d2quitarTodo(server); d2barrasFuera(server)
+  cmd(server, 'tag @a remove copixts_dia2')
+  d2guardar(server, d2baseDe(s)); SENAL_LIMPIAR = false
+  d2vaciarHelipuerto(server, s)                                  // jaula y cajas del helipuerto fuera (no se duplican)
+}
 function senalLunaYa(ctx, server, minutos) {
   var s = d2(server)
   if (s.lunaFinal) { responder(ctx, 'La luna de sangre final ya está en marcha (termina en ' + senalMMSS((s.tLunaFin || 0) - Date.now()) + ').'); return }

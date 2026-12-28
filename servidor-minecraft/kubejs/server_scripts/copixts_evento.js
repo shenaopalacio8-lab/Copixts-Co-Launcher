@@ -199,16 +199,96 @@ function programarCuenta(server, s) {
   })
 }
 
+// ¿hay un evento empezado que se dejó en pausa con /evento lobby? (27/12/2026: antes /evento iniciar lo empezaba
+// de cero: borraba las muertes, devolvía a los eliminados y el contador volvía al día 1)
+function enPausa(server) { return estado(server) == 'espera' && num(server, 'copixts_inicio_ms', 0) > 0 }
+// el tiempo corre (la luna final lo congela; si algo la cortó a medias se quedaba congelado para siempre)
+function soltarTiempo(server) { cmd(server, 'gamerule doDaylightCycle true') }
+// deja el evento como nuevo: vidas, eliminados, días, suministros, lunas y día 2 (la base colocada se conserva)
+function reiniciarTodo(server) {
+  try { if (senalEnCurso(d2(server)) || d2(server).lunaFinal) d2quitarTodo(server) } catch (e) { console.warn('[Copixts] reiniciar (día 2): ' + e) }
+  if (lunaActiva(server)) finLuna(server, true)
+  soltarTiempo(server)
+  try { d2guardar(server, d2baseDe(d2(server))); d2barrasFuera(server) } catch (e) { console.warn('[Copixts] reiniciar (día 2): ' + e) }
+  guardarMuertes(server, {})
+  ;['copixts_inicio_ms', 'copixts_dia_entregado', 'copixts_noches', 'copixts_oleada_ms'].forEach(k => guardar(server, k, 0))
+  ;['copixts_dia_fijo', 'copixts_avisado', 'copixts_luna_pedida', 'copixts_sitios'].forEach(k => guardar(server, k, ''))
+  guardar(server, 'copixts_luna_revisada', -1)
+  guardar(server, 'copixts_estado', 'espera')
+  pendientes = {}
+  nuevaEra(server)
+  cmd(server, 'gamemode adventure @a[gamemode=spectator,tag=!copixts_staff]')
+  jugadores(server).forEach(n => { if (!esStaff(server, n)) aLobby(server, n) })
+}
+// evento nuevo: fuera las marcas de la vez anterior (los desconectados las pierden al volver: ponerAlDia)
+var MARCAS = ['copixts_eliminado', 'copixts_sum1', 'copixts_sum2', 'copixts_sum3', 'copixts_dia2']
+function nuevaEra(server) {
+  var era = num(server, 'copixts_era', 0) + 1
+  guardar(server, 'copixts_era', era)
+  MARCAS.forEach(t => cmd(server, 'tag @a remove ' + t))
+  cmd(server, 'tag @a add copixts_era' + era)
+}
+// al entrar: si el evento se reinició mientras no estaba, se le quitan las marcas de la vez anterior
+function ponerAlDia(server, n) {
+  var era = 'copixts_era' + num(server, 'copixts_era', 0)
+  if (cmd(server, 'execute if entity @a[name=' + n + ',tag=' + era + ']') > 0) return
+  if (num(server, 'copixts_era', 0) > 0) MARCAS.forEach(t => cmd(server, 'tag ' + n + ' remove ' + t))
+  cmd(server, 'tag ' + n + ' add ' + era)
+}
+// sitio de cada jugador al mandarlo a la sala con el evento empezado: /evento continuar lo devuelve ahí
+function sitiosMapa(server) { try { return JSON.parse(leer(server, 'copixts_sitios', '') || '{}') || {} } catch (e) { return {} } }
+function apuntarSitio(server, n) {
+  if (!enMundo(server, n)) return
+  var m = sitiosMapa(server); m[n] = posicionDe(server, n); guardar(server, 'copixts_sitios', JSON.stringify(m))
+}
+function volverASuSitio(server, n) {
+  var m = sitiosMapa(server), p = m[n]
+  if (!p) { salidaAlMundo(server, n); return }
+  delete m[n]; guardar(server, 'copixts_sitios', JSON.stringify(m))
+  cmd(server, 'effect give ' + n + ' minecraft:resistance 20 4 true')
+  cmd(server, 'effect give ' + n + ' minecraft:slow_falling 6 0 true')
+  if (cmd(server, 'execute in minecraft:overworld run tp ' + n + ' ' + (p[0] + 0.5) + ' ' + p[1] + ' ' + (p[2] + 0.5)) <= 0) { salidaAlMundo(server, n); return }
+  cmd(server, 'gamemode ' + (eliminado(server, n) ? 'spectator ' : 'survival ') + n)
+}
+// sigue un evento en pausa: mismas vidas, mismo día, cada uno donde estaba
+function continuar(server) {
+  if (!enPausa(server)) return false
+  guardar(server, 'copixts_estado', 'iniciado')
+  if (!d2(server).lunaFinal) soltarTiempo(server)
+  guardar(server, 'copixts_oleada_ms', Date.now() + num(server, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000); guardar(server, 'copixts_avisado', '')
+  jugadores(server).forEach(n => { if (!esStaff(server, n) || eliminado(server, n)) volverASuSitio(server, n) })
+  titulo(server, '@a', 'EL EVENTO CONTINÚA', 'Día ' + diaActual(server) + ' - vuelves donde estabas', 'gold')
+  console.info('[Copixts] Evento retomado (día ' + diaActual(server) + ').')
+  return true
+}
+// empieza el día N de verdad: se queda FIJO en ese día (no depende de que hayan pasado 24 h justas)
+function empezarDia(server, d) {
+  if (estado(server) != 'iniciado') { if (!continuar(server)) return false }
+  guardar(server, 'copixts_dia_fijo', d)
+  guardar(server, 'copixts_oleada_ms', Date.now() + num(server, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000); guardar(server, 'copixts_avisado', '')
+  for (var i = num(server, 'copixts_dia_entregado', 0) + 1; i <= d; i++) entregarDia(server, i)
+  server.scheduleInTicks(90, () => {
+    titulo(server, '@a', 'DÍA ' + d, ['', 'Sobrevive', 'Algo se escucha en la radio...', 'El final está cerca'][d], 'dark_red')
+    cmd(server, 'execute as @a at @s run playsound minecraft:event.raid.horn master @s ~ ~ ~ 1 0.8')
+  })
+  console.info('[Copixts] Empieza el día ' + d + '.')
+  return true
+}
+
 function iniciar(server) {
-  if (estado(server) == 'iniciado') return false
-  guardar(server, 'copixts_estado', 'cuenta')
-  cmd(server, 'playsound minecraft:block.bell.use master @a ~ ~ ~ 1 0.6')
+  if (estado(server) == 'iniciado' || enPausa(server)) return false
+  if (estado(server) == 'cuenta' && Date.now() - num(server, 'copixts_cuenta_ms', 0) < 20000) return false     // ya hay una cuenta en marcha
+  guardar(server, 'copixts_estado', 'cuenta'); guardar(server, 'copixts_cuenta_ms', Date.now())
+  cmd(server, 'execute as @a at @s run playsound minecraft:block.bell.use master @s ~ ~ ~ 1 0.6')
   for (var i = 10; i >= 1; i--) programarCuenta(server, i)
   server.scheduleInTicks(10 * 20 + 2, () => {
+    if (estado(server) != 'cuenta') return                    // se canceló con /evento lobby durante la cuenta
     var ahora = Date.now()
     guardar(server, 'copixts_estado', 'iniciado')
     guardarMuertes(server, {})
-    cmd(server, 'tag @a remove copixts_eliminado')
+    nuevaEra(server)
+    soltarTiempo(server)
+    guardar(server, 'copixts_dia_entregado', 0); guardar(server, 'copixts_dia_fijo', ''); guardar(server, 'copixts_noches', 0); guardar(server, 'copixts_sitios', '')
     guardar(server, 'copixts_inicio_ms', ahora)
     guardar(server, 'copixts_oleada_ms', ahora + MINUTOS_OLEADA * 60000)
     guardar(server, 'copixts_avisado', '')
@@ -261,6 +341,8 @@ function lugarValido(server, n) {
   return buenos >= 2
 }
 function diaActual(server) {
+  var fijo = num(server, 'copixts_dia_fijo', 0)                 // /evento empezar_dia manda sobre el reloj
+  if (fijo) return Math.max(1, Math.min(3, fijo))
   var ini = num(server, 'copixts_inicio_ms', 0)
   if (!ini) return 1
   return Math.min(3, Math.floor((Date.now() - ini) / DIA_MS) + 1)
@@ -289,7 +371,7 @@ function limpiarSuelo(server, avisar) {
     server.scheduleInTicks(600, () => limpiarSuelo(server, false))
     return n
   }
-  var a = cmd(server, 'execute in minecraft:overworld run kill @e[type=minecraft:item]')
+  var a = cmd(server, 'execute in minecraft:overworld run kill @e[type=minecraft:item,tag=!copixts_muerte]')     // lo que soltó un jugador al morir no se borra (desaparece solo a los 5 min)
   var b = cmd(server, 'execute in minecraft:overworld run kill @e[type=minecraft:experience_orb]')
   msg(server, '@a', 'Suelo limpio: ' + a + ' objetos y ' + b + ' orbes de experiencia borrados.', 'gray')
   console.info('[Copixts] Limpieza: ' + a + ' objetos, ' + b + ' orbes')
@@ -522,9 +604,14 @@ function curar(server, sel) {
   cmd(server, 'effect clear ' + sel + ' minecraft:hunger')
   cmd(server, 'extinguish ' + sel)
 }
+function descongelarA(server, sel) {
+  ['slowness', 'jump_boost', 'mining_fatigue', 'weakness', 'resistance'].forEach(e => cmd(server, 'effect clear ' + sel + ' minecraft:' + e))
+  cmd(server, 'tag ' + sel + ' remove copixts_congelado')
+}
 function congelar(server, on) {
   var sel = '@a[tag=!copixts_staff,gamemode=!creative,gamemode=!spectator]'
   if (on) {
+    cmd(server, 'tag ' + sel + ' add copixts_congelado')
     cmd(server, 'effect give ' + sel + ' minecraft:slowness infinite 255 true')
     cmd(server, 'effect give ' + sel + ' minecraft:jump_boost infinite 200 true')   // salto negativo = no salta
     cmd(server, 'effect give ' + sel + ' minecraft:mining_fatigue infinite 255 true')
@@ -532,7 +619,7 @@ function congelar(server, on) {
     cmd(server, 'effect give ' + sel + ' minecraft:resistance infinite 4 true')
     titulo(server, '@a', 'PAUSA', 'El evento está detenido un momento', 'aqua')
   } else {
-    ['slowness', 'jump_boost', 'mining_fatigue', 'weakness', 'resistance'].forEach(e => cmd(server, 'effect clear ' + sel + ' minecraft:' + e))
+    descongelarA(server, '@a[tag=copixts_congelado]')
     titulo(server, '@a', 'SIGAN', '', 'green')
   }
   guardar(server, 'copixts_congelado', on ? 'si' : 'no')
@@ -658,6 +745,10 @@ function revisarVidasAlEntrar(server, n) {
   if (eliminado(server, n)) { aEspectador(server, n); msg(server, n, 'Te quedaste sin vidas en el evento: solo puedes mirar como espectador.', 'red') }
   else cmd(server, 'tag ' + n + ' remove copixts_eliminado')
 }
+// marca los objetos que caen donde murió un jugador para que ninguna limpieza se los borre
+function marcarBotin(server, p) {
+  server.scheduleInTicks(4, () => cmd(server, 'execute in minecraft:overworld positioned ' + p[0] + ' ' + p[1] + ' ' + p[2] + ' run tag @e[type=minecraft:item,distance=..7] add copixts_muerte'))
+}
 function esJugadorReal(e) {
   try { if (e.isPlayer()) return true } catch (x) { }
   try { return e.getGameProfile != undefined && e.getGameProfile() != null } catch (x) { return false }
@@ -669,6 +760,7 @@ EntityEvents.death(event => {
   var server = event.server || e.getServer()
   var n = String(e.getGameProfile().getName())
   try { if (elegible(server, n)) registrarMuerte(server, n) } catch (err) { console.warn('[Copixts] vidas: ' + err) }
+  try { marcarBotin(server, posicionDe(server, n)) } catch (err) { console.warn('[Copixts] botín de muerte: ' + err) }
 })
 PlayerEvents.respawned(event => {
   var server = event.server
@@ -720,7 +812,7 @@ ServerEvents.tick(event => {
       if (est == 'espera') {
         if (!esStaff(server, n) && !enLobby(server, n)) aLobby(server, n)
       } else if (est == 'iniciado') {
-        if (!esStaff(server, n) && enLobby(server, n)) salidaAlMundo(server, n)   // llegó tarde
+        if (!esStaff(server, n) && enLobby(server, n)) volverASuSitio(server, n)   // llegó tarde (o estaba en la sala desde la pausa)
         repartirPendientes(server, n)
       }
     })
@@ -755,7 +847,7 @@ ServerEvents.tick(event => {
   Object.keys(pendientes).forEach(n => {
     var p = pendientes[n]
     if (ahora < p.ms) return
-    if (elegible(server, n) && lugarValido(server, n)) { hordaA(server, n); delete pendientes[n] }
+    if (elegible(server, n) && lugarValido(server, n)) { delete pendientes[n]; hordaA(server, n) }     // (si no aguanta, hordaA la vuelve a apuntar)
     else if (p.intentos >= 3) delete pendientes[n]
     else { p.intentos++; p.ms = ahora + 5 * 60000 }
   })
@@ -813,10 +905,13 @@ PlayerEvents.loggedIn(event => {
     return
   }
   if (MODO_PRUEBAS) server.scheduleInTicks(60, () => msg(server, n, 'Est\u00e1s en el MUNDO DE PRUEBAS (solo staff). Nada de aqu\u00ed afecta al mundo del evento. Gu\u00eda: /evento pruebas', 'aqua'))
+  ponerAlDia(server, n)
   server.scheduleInTicks(40, () => {
     var est = estado(server)
+    // se fue con el evento congelado y ya se descongeló: se le quita al volver
+    if (leer(server, 'copixts_congelado', 'no') != 'si') { if (cmd(server, 'execute if entity @a[name=' + n + ',tag=copixts_congelado]') > 0) descongelarA(server, n) }
     if (est == 'espera' && !esStaff(server, n) && !enLobby(server, n)) aLobby(server, n)
-    if (est == 'iniciado' && !esStaff(server, n) && enLobby(server, n)) salidaAlMundo(server, n)
+    if (est == 'iniciado' && !esStaff(server, n) && enLobby(server, n)) volverASuSitio(server, n)
     if (leer(server, 'copixts_pvp', '') != '') cmd(server, 'team join copixts_jugadores ' + n)
     revisarVidasAlEntrar(server, n)
   })
@@ -843,8 +938,23 @@ ServerEvents.commandRegistry(event => {
         ' | avión: ' + leer(s, 'copixts_avion', 'no colocado'))
     })))
     .then(Commands.literal('iniciar').executes(ctx => ok(ctx, s => {
-      responder(ctx, iniciar(s) ? 'Cuenta regresiva iniciada.' : 'El evento ya había empezado (usa /evento lobby para volver a la sala de espera).')
+      if (avisoPausa(ctx, s)) return
+      responder(ctx, iniciar(s) ? 'Cuenta regresiva iniciada.' : estado(s) == 'cuenta' ? 'La cuenta regresiva ya está en marcha.' : 'El evento ya había empezado (usa /evento lobby para volver a la sala de espera).')
     })))
+    .then(Commands.literal('continuar').executes(ctx => ok(ctx, s => {
+      responder(ctx, continuar(s) ? 'Evento retomado en el día ' + diaActual(s) + ': cada uno vuelve donde estaba, con sus vidas. Próxima horda en ' + num(s, 'copixts_oleada_min', MINUTOS_OLEADA) + ' min.' :
+        estado(s) == 'iniciado' ? 'El evento ya está en marcha (día ' + diaActual(s) + ').' : 'No hay ningún evento en pausa. Para empezar uno nuevo: /evento iniciar')
+    })))
+    .then(Commands.literal('empezar_dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+      var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
+      if (!empezarDia(s, d)) { responder(ctx, 'El evento todavía no ha empezado: primero /evento iniciar.'); return }
+      responder(ctx, 'Empieza el DÍA ' + d + ' (queda fijo en ese día): hordas y zombis del día ' + d + ' y suministros entregados.' + (d == 2 ? ' Para la señal de radio: /senal iniciar 15 (con la base ya puesta).' : ''))
+    }))))
+    .then(Commands.literal('reiniciar_todo').executes(ctx => ok(ctx, s => {
+      responder(ctx, 'ESTO BORRA el progreso del evento: vidas, eliminados, día, suministros entregados y el día 2 (NO toca el mundo, los inventarios ni la base). Si estás seguro: /evento reiniciar_todo confirmar')
+    }))
+      .then(Commands.literal('confirmar').executes(ctx => ok(ctx, s => { reiniciarTodo(s); responder(ctx, 'Evento como nuevo: todos en la sala y con ' + vidasMax(s) + ' vidas. Para empezar: /evento iniciar') }))))
+    .then(Commands.literal('revisar').executes(ctx => ok(ctx, s => revisarTodo(ctx, s))))
     .then(Commands.literal('intro').executes(ctx => ok(ctx, s => {
       var url = leer(s, 'copixts_intro_url', URL_INTRO)
       cmd(s, 'playvideo "' + url + '" @a 100 1.0 false 20 20 false false')
@@ -852,6 +962,8 @@ ServerEvents.commandRegistry(event => {
     })))
     .then(Commands.literal('iniciar_con_intro')
       .then(Commands.argument('segundos_del_video', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+        if (avisoPausa(ctx, s)) return
+        if (estado(s) == 'iniciado') { responder(ctx, 'El evento ya había empezado.'); return }
         var seg = Arguments.INTEGER.getResult(ctx, 'segundos_del_video')
         var url = leer(s, 'copixts_intro_url', URL_INTRO)
         cmd(s, 'playvideo "' + url + '" @a 100 1.0 false 20 20 false false')
@@ -865,9 +977,10 @@ ServerEvents.commandRegistry(event => {
         responder(ctx, 'Video de intro guardado: ' + url)
       }))))
     .then(Commands.literal('lobby').executes(ctx => ok(ctx, s => {
+      var iba = estado(s) == 'iniciado'
+      jugadores(s).forEach(n => { if (!esStaff(s, n) || eliminado(s, n)) { if (iba) apuntarSitio(s, n); aLobby(s, n) } })
       guardar(s, 'copixts_estado', 'espera')
-      jugadores(s).forEach(n => { if (!esStaff(s, n)) aLobby(s, n) })
-      responder(ctx, 'Todos de vuelta a la sala de espera (el evento queda en pausa: sin oleadas).')
+      responder(ctx, 'Todos de vuelta a la sala de espera.' + (enPausa(s) ? ' El evento queda EN PAUSA (sin oleadas). Para seguir donde iban, con sus vidas: /evento continuar' : ''))
     })))
     .then(Commands.literal('logo').executes(ctx => ok(ctx, s => { colgarLogo(s); responder(ctx, 'Logo del panel colgado otra vez (' + cmd(s, 'execute if entity @e[type=minecraft:glow_item_frame,tag=copixts_logo]') + ' de 84 marcos).') })))
     .then(Commands.literal('reconstruir_lobby').executes(ctx => ok(ctx, s => {
@@ -896,8 +1009,12 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('staff')
       .then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
         var n = String(Arguments.WORD.getResult(ctx, 'jugador'))
-        if (esStaff(s, n)) { cmd(s, 'tag ' + n + ' remove copixts_staff'); responder(ctx, n + ' ya no es staff.') }
-        else { cmd(s, 'tag ' + n + ' add copixts_staff'); responder(ctx, n + ' ahora es staff (no lo mueven a la sala, no le llegan hordas).') }
+        // se mira la ETIQUETA, no esStaff(): quien está en creativo cuenta como staff y el comando siempre decía "ya no es staff"
+        if (cmd(s, 'execute if entity @a[name=' + n + ']') <= 0) { responder(ctx, n + ' no está conectado (revisa que el nombre esté bien escrito).'); return }
+        if (cmd(s, 'execute if entity @a[name=' + n + ',tag=copixts_staff]') > 0) {
+          cmd(s, 'tag ' + n + ' remove copixts_staff')
+          responder(ctx, n + ' ya no es staff.' + (esCreativo(s, n) ? ' OJO: sigue en creativo/espectador y así el evento tampoco lo toca; para jugar: /gamemode survival ' + n : ''))
+        } else { cmd(s, 'tag ' + n + ' add copixts_staff'); responder(ctx, n + ' ahora es staff (no lo mueven a la sala, no le llegan hordas).') }
       }))))
     .then(Commands.literal('centro').executes(ctx => ok(ctx, s => {
       var n = quien(ctx); if (!n) { responder(ctx, 'Este comando lo tiene que usar un jugador.'); return }
@@ -933,6 +1050,12 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('fin').executes(ctx => ok(ctx, s => {
       guardar(s, 'copixts_estado', 'fin'); guardar(s, 'copixts_luna_pedida', '')
       if (lunaActiva(s)) finLuna(s, true)
+      soltarTiempo(s)
+      try {                                                     // el día 2 también termina (antes la luna final programada salía igual)
+        var sd = d2(s); sd.tLuna = 0; sd.tSenalProg = 0; sd.lunaFinal = false; if (sd.fase == 'programado') sd.fase = 'off'; d2guardar(s, sd)
+        cmd(s, 'bossbar remove copixts:senal_cuenta')
+        if (senalEnCurso(sd)) senalCerrar(s, 'finalizado')
+      } catch (e) { console.warn('[Copixts] fin (día 2): ' + e) }
       titulo(s, '@a', 'FIN DEL EVENTO', '¡Gracias por jugar Biohazard!', 'gold')
       cmd(s, 'execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1')
       responder(ctx, 'Evento terminado: ya no hay oleadas ni lunas de sangre. (/evento lobby para volver a la sala.)')
@@ -1014,12 +1137,12 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('descongelar').executes(ctx => ok(ctx, s => { congelar(s, false); responder(ctx, 'Jugadores descongelados.') })))
     .then(Commands.literal('limpiar_zombis').executes(ctx => ok(ctx, s => {
       var n = quien(ctx); if (!n) { responder(ctx, 'Úsalo como jugador (o /evento limpiar_zombis todos).'); return }
-      responder(ctx, 'Zombis eliminados cerca de ti: ' + limQuitar(s, 'execute as ' + n + ' at @s', '@e[type=#copixts:zombis,distance=..64]'))
+      responder(ctx, 'Zombis eliminados cerca de ti: ' + limQuitar(s, 'execute as ' + n + ' at @s', '@e[type=#copixts:zombis,tag=!copixts_jefe,distance=..64]'))
     }))
-      .then(Commands.literal('todos').executes(ctx => ok(ctx, s => { responder(ctx, 'Zombis eliminados en todo el mundo cargado: ' + limQuitar(s, 'execute in minecraft:overworld', '@e[type=#copixts:zombis]')) })))
+      .then(Commands.literal('todos').executes(ctx => ok(ctx, s => { responder(ctx, 'Zombis eliminados en todo el mundo cargado: ' + limQuitar(s, 'execute in minecraft:overworld', '@e[type=#copixts:zombis,tag=!copixts_jefe]')) })))
       .then(Commands.argument('radio', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
         var n = quien(ctx), r = Math.max(1, Arguments.INTEGER.getResult(ctx, 'radio')); if (!n) { responder(ctx, 'Úsalo como jugador.'); return }
-        responder(ctx, 'Zombis eliminados a menos de ' + r + ' bloques: ' + limQuitar(s, 'execute as ' + n + ' at @s', '@e[type=#copixts:zombis,distance=..' + r + ']'))
+        responder(ctx, 'Zombis eliminados a menos de ' + r + ' bloques: ' + limQuitar(s, 'execute as ' + n + ' at @s', '@e[type=#copixts:zombis,tag=!copixts_jefe,distance=..' + r + ']'))
       }))))
     .then(Commands.literal('ping').executes(ctx => ok(ctx, s => {
       var l = s.getPlayerList().getPlayers(), lista = []
@@ -1135,7 +1258,7 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('simular_dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
       if (estado(s) != 'iniciado') { responder(ctx, 'Primero /evento iniciar (el día se cuenta desde el inicio).'); return }
-      guardar(s, 'copixts_inicio_ms', Date.now() - (d - 1) * DIA_MS - 60000)
+      guardar(s, 'copixts_inicio_ms', Date.now() - (d - 1) * DIA_MS - 60000); guardar(s, 'copixts_dia_fijo', '')
       responder(ctx, 'Ahora el evento va por el DÍA ' + d + ': las hordas usan la tabla del día ' + d + ' y los zombis de día son los del día ' + d + '. Suministros: /evento dia ' + d)
     }))))
     .then(Commands.literal('dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
@@ -1145,6 +1268,42 @@ ServerEvents.commandRegistry(event => {
     }))))
   )
 })
+
+// aviso común de /evento iniciar e iniciar_con_intro cuando hay un evento en pausa
+function avisoPausa(ctx, server) {
+  if (!enPausa(server)) return false
+  responder(ctx, 'Hay un evento EN PAUSA (día ' + diaActual(server) + '). Para seguir con las mismas vidas: /evento continuar. Para borrar todo y empezar de cero: /evento reiniciar_todo confirmar y luego /evento iniciar')
+  return true
+}
+// REVISIÓN ANTES DE ABRIR: dice qué está bien y qué falta (no cambia nada)
+function revisarTodo(ctx, server) {
+  var bien = [], mal = []
+  var mira = (ok, si, no) => { if (ok) bien.push(si); else mal.push(no) }
+  var c = carga(server), est = estado(server), s = d2(server), t = d2tipo(s)
+  mira(!MODO_PRUEBAS, 'mundo del evento', 'Estás en el MUNDO DE PRUEBAS: para el evento, stop y 2-INICIAR-SERVIDOR.bat')
+  mira(c.tps >= 19, 'TPS ' + c.tps.toFixed(1), 'TPS ' + c.tps.toFixed(1) + ' (debería ser 20): cierra juegos y programas en la PC del servidor; mira la RAM en el Administrador de tareas')
+  mira(cmd(server, 'execute in ' + LOBBY + ' if entity @e[type=minecraft:glow_item_frame,tag=copixts_logo]') > 0 || leer(server, 'copixts_lobby', '') == LOBBY_VERSION, 'sala de espera', 'La sala de espera no está: /evento reconstruir_lobby')
+  mira(leer(server, 'copixts_avion', '') != '', 'avión en ' + leer(server, 'copixts_avion', ''), 'Falta el avión: ve al sitio y /evento avion')
+  mira(leer(server, 'copixts_borde', '') != '', 'borde ' + leer(server, 'copixts_borde', ''), 'El mundo no tiene borde: /evento borde')
+  // gamerule sin valor devuelve el actual: 0 = tiempo congelado
+  mira(cmd(server, 'gamerule doDaylightCycle') > 0 || s.lunaFinal, 'el tiempo corre', 'El TIEMPO ESTÁ CONGELADO (no anochece): /gamerule doDaylightCycle true  (al iniciar o continuar el evento se arregla solo)')
+  var piezas = t.piezas ? t.n * t.n : 0
+  mira(s.base && (!piezas || (s.colocando || 0) >= piezas), 'base del día 2 en ' + d2coords(s), s.base ? 'La base del día 2 está a medias (' + (s.colocando || 0) + '/' + piezas + ' piezas): espera, o /evento dia2 borrar y ponla otra vez' : 'Falta la base del día 2: párate donde la quieras y /evento dia2 base (hazlo antes de abrir, sin gente)')
+  if (est == 'espera' && !enPausa(server)) bien.push('listo para /evento iniciar')
+  if (enPausa(server)) mal.push('Hay un evento EN PAUSA en el día ' + diaActual(server) + ': /evento continuar (sigue) o /evento reiniciar_todo confirmar (de cero)')
+  if (est == 'iniciado') bien.push('evento en marcha, día ' + diaActual(server))
+  if (leer(server, 'copixts_oleadas', 'si') != 'si') mal.push('Las oleadas están en pausa: /evento oleadas reanudar')
+  if (leer(server, 'copixts_congelado', 'no') == 'si') mal.push('Los jugadores están congelados: /evento descongelar')
+  if (leer(server, 'copixts_pvp', '') == '') mal.push('PvP sin decidir (ahora SÍ se pueden pegar): /evento pvp off u on')
+  var fuera = Object.keys(muertesMapa(server)).filter(n => eliminado(server, n))
+  if (fuera.length) mal.push('Eliminados (sin vidas): ' + fuera.join(', ') + '. Si es de una prueba: /evento revivir <jugador>')
+  var crea = jugadores(server).filter(n => esCreativo(server, n) && cmd(server, 'execute if entity @a[name=' + n + ',tag=copixts_staff]') <= 0 && !eliminado(server, n))
+  if (crea.length) mal.push('En creativo/espectador sin ser staff: ' + crea.join(', ') + ' (el evento no los toca)')
+  responder(ctx, '--- REVISIÓN: ' + (mal.length ? mal.length + ' cosa(s) por mirar' : 'TODO LISTO') + ' ---')
+  responder(ctx, 'Bien: ' + (bien.join(' | ') || '-'))
+  mal.forEach(m => msg(server, quien(ctx) || '@a[tag=copixts_staff]', '\u2716 ' + m, 'red'))
+  if (mal.length) console.info('[Copixts] Revisión: ' + mal.join(' | '))
+}
 
 function guiaPruebas(ctx) {
   [
@@ -1168,10 +1327,13 @@ function ayuda(ctx) {
     '/evento estado  - cómo va el evento | /evento modo  - normal o pruebas | /evento pruebas  - guía para probar todo',
     '/evento simular_dia <1-3>  - hace como si el evento fuera por ese día (pruebas)',
     '/evento intro  - muestra el video de intro a todos',
-    '/evento iniciar  - cuenta regresiva y todos al mundo',
+    '/evento revisar  - ANTES DE ABRIR: dice qué está listo y qué falta',
+    '/evento iniciar  - DÍA 1: cuenta regresiva y todos al mundo (vidas y suministros desde cero)',
+    '/evento empezar_dia <2|3>  - DÍAS 2 Y 3: retoma el evento en ese día (vidas intactas) y da los suministros',
+    '/evento continuar  - sigue después de /evento lobby, cada uno donde estaba | /evento reiniciar_todo  - borra el progreso (pide confirmar)',
     '/evento iniciar_con_intro <segundos>  - video y luego inicia',
     '/evento intro_url <enlace>  - cambia el video',
-    '/evento lobby  - todos de vuelta a la sala de espera',
+    '/evento lobby  - PAUSA: todos a la sala (luego /evento continuar)',
     '/evento ir | volver  - tú al mundo como staff / de vuelta',
     '/evento staff <jugador>  - quita o pone staff',
     '/evento centro  - los jugadores aparecerán donde estás',

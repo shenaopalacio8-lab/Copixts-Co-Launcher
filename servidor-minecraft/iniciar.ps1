@@ -202,6 +202,23 @@ Poner-Modo
 
 Add-Type -Namespace Win32 -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
 [Win32.Power]::SetThreadExecutionState([uint32]2147483649) | Out-Null  # ES_CONTINUOUS + ES_SYSTEM_REQUIRED  # mantener el PC despierto
+# ---------- Memoria libre (27/12/2026) ----------
+# El 20/12 la laptop tenía la RAM llena y casi todo el archivo de paginación usado (servidor + juego a la vez):
+# de ahí salieron los congelones de 5 a 20 segundos. Solo avisa, no cierra nada.
+try {
+    $so = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+    $libre = [math]::Round($so.FreePhysicalMemory / 1MB, 1)
+    $total = [math]::Round($so.TotalVisibleMemorySize / 1MB, 1)
+    if ($libre -lt 11) {
+        Write-Host ""
+        Write-Host "OJO CON LA MEMORIA: hay $libre GB libres de $total GB y el servidor usa hasta 11 GB." -ForegroundColor Yellow
+        Write-Host "Si no cabe, habrá congelones de varios segundos. Cierra lo que no uses (sobre todo Minecraft y el navegador)." -ForegroundColor Yellow
+        Write-Host "Lo que más memoria usa ahora:" -ForegroundColor Yellow
+        Get-Process | Group-Object ProcessName | ForEach-Object { [pscustomobject]@{ n = $_.Name; gb = [math]::Round((($_.Group | Measure-Object WorkingSet64 -Sum).Sum) / 1GB, 1) } } |
+            Sort-Object gb -Descending | Select-Object -First 6 | ForEach-Object { Write-Host ("   {0,-28} {1} GB" -f $_.n, $_.gb) }
+        Write-Host ""
+    } else { Write-Host "Memoria libre: $libre GB de $total GB." -ForegroundColor DarkGray }
+} catch { }
 $host.UI.RawUI.WindowTitle = if ($Pruebas) { "PRUEBAS (solo staff) - Servidor $($V.evento) - Copixts Co." } else { "Servidor $($V.evento) - Copixts Co." }
 while ($true) {
     if (-not $Pruebas) { Respaldo-AlIniciar }      # el mundo de pruebas no se respalda
