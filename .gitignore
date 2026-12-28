@@ -11,3 +11,4 @@ data
 !servidor-minecraft/**/data/
 web/contacto.txt
 __pycache__/
+servidor-minecraft/datapacks/copixts-terreno/

@@ -530,3 +530,10 @@ entrando los no premium. Detalles en "Cosas necesarias para el servidor.txt".
  - The Hordes paraba el mundo cuando no había nadie conectado. Los comandos del día 2 lanzados desde la consola sin
    jugadores (colocar la base, por ejemplo) se quedaban a medias. Se aplica con stop + 2-INICIAR-SERVIDOR.bat.
  - No cambió nada de la señal, los jefes ni la luna.
+
+--- 28/12/2026, 15:00: MUNDO NUEVO, MÁS PLANO ---
+ - El mundo nuevo tiene lomas suaves, así que hay mucho más sitio para la base (/evento dia2 base). Como el mundo se crea de
+   cero, la base y el avión hay que volver a colocarlos. Pasos y mapa en "Cosas necesarias para el servidor.txt".
+ - Sitios llanos cerca de una ciudad:  pradera al noroeste de la Metrópolis (cerca de 1100 640).
+ - Se aplica con NUEVO-MUNDO.bat (borra el mundo actual) y luego 2-INICIAR-SERVIDOR.bat.
+ - No cambió nada de la señal, los jefes ni la luna.

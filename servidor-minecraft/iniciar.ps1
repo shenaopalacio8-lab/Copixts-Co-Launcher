@@ -80,6 +80,29 @@ foreach ($m in $modsServidor) {
     }
 }
 
+# Terreno del evento: las ciudades grandes (Lost Cities) solo se encienden en los mundos que llevan copixts-terreno, y el
+# mundo nuevo nace siempre con la misma semilla (2027), porque las ciudades están colocadas en sitios llanos de esa semilla.
+$SemillaTerreno = '2027'
+function Ajustar-Terreno($con, $nuevo) {
+    $utf8 = New-Object Text.UTF8Encoding $false
+    try {
+        $f = Join-Path $dir 'config\lostcities\common.toml'
+        if (Test-Path $f) {
+            $t = [IO.File]::ReadAllText($f)
+            $lista = if ($con) { '["lostcities:lostcity=default", "minecraft:overworld=copixts"]' } else { '["lostcities:lostcity=default"]' }
+            $n = [regex]::Replace($t, 'dimensionsWithProfiles\s*=\s*\[[^\]]*\]', "dimensionsWithProfiles = $lista")
+            if ($n -ne $t) { [IO.File]::WriteAllText($f, $n, $utf8) }
+        }
+        $p = Join-Path $dir 'server.properties'
+        if ($con -and $nuevo -and (Test-Path $p)) {
+            $t = [IO.File]::ReadAllText($p)
+            $n = [regex]::Replace($t, '(?m)^level-seed=[^\r\n]*', "level-seed=$SemillaTerreno")
+            if ($n -ne $t) { [IO.File]::WriteAllText($p, $n, $utf8) }
+            Write-Host "  + mundo nuevo con el terreno del evento (lomas suaves, ciudades grandes)" -ForegroundColor Green
+        }
+    } catch { Write-Host "  OJO: no pude ajustar el terreno del evento: $($_.Exception.Message)" -ForegroundColor Yellow }
+}
+
 # Datapacks propios del evento (sala de espera copixts:lobby, etc.): carpeta datapacks-evento\<nombre>
 # Se copian al mundo en cada arranque, así también los tiene un mundo nuevo (NUEVO-EVENTO).
 function Copiar-DatapacksEvento {
@@ -90,7 +113,13 @@ function Copiar-DatapacksEvento {
     if (Test-Path $props) { foreach ($l in Get-Content $props) { if ($l -match '^\s*level-name\s*=\s*(.+?)\s*$') { $nivel = $Matches[1] } } }
     $destino = Join-Path $dir "$nivel\datapacks"
     New-Item -ItemType Directory $destino -Force | Out-Null
+    # TERRENO DEL EVENTO (copixts-terreno, 28/12/2026): solo para mundos NUEVOS o que ya nacieron con él. A un mundo hecho
+    # con el terreno de antes no se le pone: quedarían cortes entre lo viejo y lo nuevo.
+    $terreno = (Test-Path (Join-Path $origen 'copixts-terreno')) -and
+        ((-not (Test-Path (Join-Path $dir "$nivel\level.dat"))) -or (Test-Path (Join-Path $destino 'copixts-terreno')))
+    Ajustar-Terreno $terreno (-not (Test-Path (Join-Path $dir "$nivel\level.dat")))
     foreach ($dp in @(Get-ChildItem $origen -Directory)) {
+        if ($dp.Name -eq 'copixts-terreno' -and -not $terreno) { continue }
         $d = Join-Path $destino $dp.Name
         if (Test-Path $d) { Remove-Item $d -Recurse -Force }
         Copy-Item -LiteralPath $dp.FullName $d -Recurse -Force

@@ -1366,6 +1366,7 @@ function ayuda(ctx) {
     '/evento cerrar <minutos>  - avisa a todos, guarda y apaga el servidor | /evento cerrar_cancelar',
     '/evento borde [tamaño]  - borde del mundo (5000 = zona pregenerada; se pone solo)',
     '/evento pregenerar [pausa|seguir|empezar]  - generar el terreno de antemano (Chunky)',
+    '/evento vehiculos [borrar]  - reparte vehículos abandonados por el mapa (se ponen solos al acabar de generarlo) | quitarlos',
     '--- ÚTILES ---',
     '/evento jugadores  - dónde está cada uno, modo, staff y ping',
     '/evento zombis <cantidad>  - invoca zombis de mods alrededor (pruebas, máx. 30)',

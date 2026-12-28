@@ -62,5 +62,7 @@ Write-Host "LISTO. Ahora:" -ForegroundColor Green
 Write-Host "  1) Abre 2-INICIAR-SERVIDOR.bat: crea el mundo nuevo (tarda un poco más la primera vez)."
 Write-Host "  2) A los 10 s de encender empieza solo la pregeneración con Chunky (1-2 horas). Déjalo"
 Write-Host "     encendido y sin jugadores; el avance sale en la consola (/evento pregenerar para verlo)."
-Write-Host "  3) Cuando Chunky diga que terminó (100 %), ya se puede jugar. Pon el avión con /evento avion."
+Write-Host "  3) Al 100 % se reparten solos los vehículos (unos minutos). Espera a que la consola diga"
+Write-Host "     'Vehículos: Listo' antes de apagar o de jugar."
+Write-Host "  4) Pon el avión con /evento avion y, cuando toque, la base con /evento dia2 base."
 Read-Host "Enter para salir"
