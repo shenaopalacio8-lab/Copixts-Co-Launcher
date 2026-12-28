@@ -191,6 +191,7 @@ DETALLE COMPLETO (del documento del servidor)
           a ti, espera 15 min).
         - El panel no se puede meter dentro de otra página (anti clickjacking) y no se guarda en caché.
         - Skins: máximo 15 subidas por hora por conexión; PNG mal formado ya no rompe el servidor.
+          [27/12/2026: el máximo de 15 por hora YA NO EXISTE.]
         - Nombres reservados: nadie puede subir una skin como "Copixts_By" (CustomSkinLoader mira primero
           nuestras skins y alguien podía hacerse pasar por ti). Lista en config -> "skinsReservadas"
           (por defecto Copixts_By). OJO: si alguien ya subió una con ese nombre, bórrala en el panel.
@@ -405,3 +406,27 @@ DETALLE COMPLETO (del documento del servidor)
       kubejs\data\copixts\loot_tables\dia2\. Activar: /reload (o reiniciar).
     Copia de lo anterior: Respaldos-eventos\2026-12-19_antes-del-dia2\
 
+  LOGIN DE MICROSOFT Y SKINS NO PREMIUM 27/12/2026 (launcher 1.1.11 y worker.js)
+    LOGIN PREMIUM ("The contextID supplied in the request did not have a matching cookie"):
+      - Causa REAL: el bloqueo de seguridad de la 1.1.9 (no abrir páginas dentro del launcher) también
+        afectaba a la ventana de Microsoft. Al enviar el correo se abría en el navegador, sin sus cookies,
+        y fallaba SIEMPRE. No era un doble clic (lo que se anotó en la 1.1.10 estaba equivocado) ni
+        culpa del navegador de los jugadores.
+      - Arreglo (src/app.js): la ventana de Microsoft puede navegar (solo https). Las ventanas del
+        launcher siguen bloqueadas igual que antes. Reproducido y comprobado con una página de prueba;
+        falta confirmarlo con una cuenta premium real.
+    SKINS NO PREMIUM:
+      - Se quitaron TODOS los límites por conexión (IP): 3 nombres al día y 15 subidas por hora. También
+        el rechazo de nombres que existen como cuenta premium.
+      - El 20/12 se habían quitado solo en el repositorio, NO en worker.js de esta PC: por eso
+        ACTUALIZAR-WORKER.bat volvía a subir la versión con límites. Ahora worker.js ya está cambiado aquí.
+      - Launcher 1.1.11: si una skin no se pudo subir, se reintenta sola al abrir el launcher y al pulsar
+        JUGAR (las que fallaron el 20/12 suben solas, sin volver a elegirlas). Al quitar la skin se borra
+        también del servidor (antes solo del launcher).
+      - Sigue igual: "Copixts_By" reservado, y un nombre solo lo cambia el launcher que lo subió. Si un
+        jugador cambia de PC o reinstala: panel -> Skins -> Borrar, y que la vuelva a guardar.
+      - Sin límite por IP, alguien podría llenar el servidor de skins a propósito (Cloudflare gratis tiene
+        un tope diario de escrituras). Si pasa, se ve en la pestaña Skins del panel.
+    QUÉ ABRIR: Servidor Launcher Copixts\ACTUALIZAR-WORKER.bat (una vez). El servidor de Minecraft no se
+      reinicia. Los jugadores: cerrar y abrir el launcher hasta que diga 1.1.11.
+    Copia de antes: Respaldos-eventos\2026-12-27_antes-de-skins-login\worker.js
