@@ -519,3 +519,9 @@ entrando los no premium. Detalles en "Cosas necesarias para el servidor.txt".
  - Cambió la animación del DÍA 1 y su duración:  /evento iniciar_con_intro 198   (antes 193).
    Se publica con PUBLICAR-ARCHIVOS.bat. El avión ya no cae en una isla, sino en bosque y colinas.
  - No cambió nada de la señal, los jefes ni la luna. Detalles en "Cosas necesarias para el servidor.txt".
+
+--- 28/12/2026, 09:45: LOGO NUEVO ---
+ - Cambió el logo de Copixts Co. en la sala de espera, la pantalla de carga, el launcher, la web y el final de la intro.
+   Sala de espera: stop + 2-INICIAR-SERVIDOR.bat. Lo demás: PUBLICAR-ARCHIVOS.bat y PUBLICAR-WEB.bat.
+ - La intro dura lo mismo:  /evento iniciar_con_intro 198
+ - No cambió nada de la señal, los jefes ni la luna. Detalles en "Cosas necesarias para el servidor.txt".
