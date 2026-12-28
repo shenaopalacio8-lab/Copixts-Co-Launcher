@@ -6,7 +6,7 @@ OUT=sys.argv[1] if len(sys.argv)>1 else 'Animacion_avion_Biohazard.blend'
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; S.render.fps=30; S.render.resolution_x,S.render.resolution_y=1920,1080
 C4=np.array([[1,0,0,0],[0,0,-1,0],[0,1,0,0],[0,0,0,1.]]); Ci=np.linalg.inv(C4); C3=C4[:3,:3]
 def col(n,p=None): c=bpy.data.collections.new(n); (p or S.collection).children.link(c); return c
-cD,cP,cO,cL,cC=[col(n) for n in('Decorados','Personajes','Objetos','Luces','Camara')]
+cD,cP,cO,cL,cC,cPas=[col(n) for n in('Decorados','Personajes','Objetos','Luces','Camara','Pasajeros')]
 def imagen(n,a):
     h,w=a.shape[:2]; im=bpy.data.images.new(n,w,h,alpha=True); im.pixels.foreach_set((a[::-1].astype('f4')/255).ravel()); im.pack(); return im
 MT={}
@@ -40,14 +40,14 @@ class Accion:
 def visible(ac,a,b):
     for r in('hide_render','hide_viewport'): ac.curva(r,0,[0,a,b],[1,0,1],True)
 def quat(M):
-    q=np.array([list(Matrix(m[:3,:3]).to_quaternion()) for m in M]); 
+    q=np.array([list(Matrix(m[:3,:3]/np.linalg.norm(m[:3,:3],axis=0)).to_quaternion()) for m in M]); 
     for i in range(1,len(q)): 
         if (q[i]@q[i-1])<0: q[i]*=-1
     return q
 def a_blender(M): return C4@np.asarray(M)@Ci
 # ---- personajes ----
-PAD={'torso':'pelvis','cabeza':'torso','bdS':'torso','bdI':'bdS','biS':'torso','biI':'biS','pdS':'pelvis','pdI':'pdS','piS':'pelvis','piI':'piS'}
-ORDH=['pelvis','torso','cabeza','bdS','bdI','biS','biI','pdS','pdI','piS','piI']; MS={}
+PAD={'torso':'pelvis','cabeza':'torso','bdS':'torso','bdI':'bdS','biS':'torso','biI':'biS','pdS':'pelvis','pdI':'pdS','piS':'pelvis','piI':'piS','cin':'pelvis','cdo':'bdS','cio':'biS','rdo':'pdS','rio':'piS'}
+ORDH=['pelvis','torso','cabeza','bdS','bdI','biS','biI','pdS','pdI','piS','piI','cin','cdo','cio','rdo','rio']; JR={'cin':'torso','cdo':'bdI','cio':'biI','rdo':'pdI','rio':'piI'}; MS={}
 def matskin(n):
     if n in MS: return MS[n]
     at=np.concatenate([skins1.T[n+x] for x in('',':c',':b',':z')],0); m=bpy.data.materials.new('skin_'+n); 
@@ -64,24 +64,36 @@ def armadura():
     global ARM
     a=bpy.data.armatures.new('Esqueleto'); o=bpy.data.objects.new('tmp',a); S.collection.objects.link(o); bpy.context.view_layer.objects.active=o; bpy.ops.object.mode_set(mode='EDIT')
     for h in ORDH:
-        b=a.edit_bones.new(h); j=C3@(np.array(rig.J[h],float)*rig.PX); l=C3@np.array((0,(5 if h in('pelvis','torso') else 7 if h=='cabeza' else -5.6),0.))*rig.PX; b.head=j; b.tail=j+l
+        b=a.edit_bones.new(h); j=C3@(np.array(rig.J[JR.get(h,h)],float)*rig.PX); l=C3@np.array((0,(5 if h in('pelvis','torso') else 7 if h=='cabeza' else 1.5 if h=='cin' else -1.5 if h in JR else -5.6),0.))*rig.PX; b.head=j; b.tail=j+l
         if h in PAD: b.parent=a.edit_bones[PAD[h]]
     bpy.ops.object.mode_set(mode='OBJECT'); a.display_type='STICK'; RS={h:np.array(a.bones[h].matrix_local) for h in ORDH}; bpy.data.objects.remove(o); ARM=(a,RS)
 armadura(); VAR=['',':c',':b',':z']
-def personaje(n,act,f0,N,cl,num):
+def mat(a,t):
+    x=t*30; i=int(x+1e-6); f=x-i; p=np.asarray(a.R[min(i,a.n-1)][0])
+    return p if f<.02 else p*(1-f)+np.asarray(a.R[min(i+1,a.n-1)][0])*f
+FIJ={}; FIJR={}
+def estatua(act,f0,N):
+    """pasajero dormido del fondo: una malla ya posada, la misma en todas las tomas (así el proyecto va ligero)"""
+    k=act.clave; FIJR.setdefault(k,[]).append((f0,f0+N))
+    if k in FIJ: return
+    base=act.skins[0][1].split(':')[0]; me,V=cuerpo(base); A=np.asarray(act.R[0][0]); b=V[:,8].astype(int); Q=np.einsum('nij,nj->ni',A[b][:,:3,:],np.c_[V[:,:3],np.ones(len(V))]); m=me.copy(); m.vertices.foreach_set('co',(Q@C3.T).astype('f4').ravel()); m.update(); o=bpy.data.objects.new('pasajero_%s_%d_%d'%k,m); cPas.objects.link(o); o['cara']=float(VAR.index(act.skins[0][1][len(base):])); FIJ[k]=o
+def personaje(n,act,f0,N,cl,num,tw=lambda t:t):
     base=act.skins[0][1].split(':')[0]; me,V=cuerpo(base); a,RS=ARM; ob=bpy.data.objects.new(f'{n}_{num:02d}_{base}',a); cl.objects.link(ob); mo=bpy.data.objects.new(ob.name+'_cuerpo',me); cl.objects.link(mo); mo.parent=ob
     inv={v:k for k,v in rig.B.items()}
     for h in ORDH: mo.vertex_groups.new(name=h)
     gi={h:i for i,h in enumerate(ORDH)}
-    for hb in range(1,12):
+    for hb in range(1,rig.NB):
         for c,w in ((8,V[:,10]),(9,1-V[:,10])):
             k=np.nonzero((V[:,c]==hb)&(w>.001))[0]
             for val in np.unique(np.round(w[k],3)): mo.vertex_groups[gi[inv[hb]]].add([int(x) for x in k[np.abs(w[k]-val)<.0006]],float(val),'ADD')
     md=mo.modifiers.new('Esqueleto','ARMATURE'); md.object=ob
-    st=2 if len(act.kk)>3 else 5; ix=sorted(set(list(range(0,N,st))+[N-1])); fr=[f0+i for i in ix]; W={h:np.stack([a_blender(act.R[min(i,act.n-1)][0][rig.B[h]]) for i in ix]) for h in ORDH}; bpy.context.view_layer.update(); ac=Accion(ob); visible(ac,f0,f0+N); am=Accion(mo); visible(am,f0,f0+N)
+    st=10 if getattr(act,'fondo',0) else 2; ix=sorted(set(list(range(0,N,st))+[N-1])); fr=[f0+i for i in ix]; W={h:np.stack([a_blender(mat(act,tw(i/30))[rig.B[h]]) for i in ix]) for h in ORDH}; bpy.context.view_layer.update(); ac=Accion(ob); visible(ac,f0,f0+N); am=Accion(mo); visible(am,f0,f0+N)
     for h in ORDH:
         R=RS[h]; Ri=np.linalg.inv(R); M=np.array([Ri@(np.linalg.inv(W[PAD[h]][k]) if h in PAD else np.eye(4))@W[h][k]@R for k in range(len(ix))]); q=quat(M); ob.pose.bones[h].rotation_mode='QUATERNION'; p=f'pose.bones["{h}"].'
         for i in range(4): ac.curva(p+'rotation_quaternion',i,fr,q[:,i])
+        if h in JR:
+            sc=np.linalg.norm(M[:,:3,:3],axis=1)
+            for i in range(3): ac.curva(p+'scale',i,fr,sc[:,i])
         if h=='pelvis' or np.abs(M[:,:3,3]).max()>.004:
             for i in range(3): ac.curva(p+'location',i,fr,M[:,i,3])
     mo['cara']=0.; ks=[(f0,VAR.index(act.skins[0][1][len(base):]))]+[(f0+int(round(t*30)),VAR.index(x[len(base):])) for t,x in act.skins[1:]]; am.curva('["cara"]',0,[k[0] for k in ks],[k[1]+1e-9*i for i,k in enumerate(ks)],True)
@@ -102,10 +114,13 @@ for n in G.ORD:
     if n=='s38': 
         KC.append((f0,np.array((0,-5000,0.)),np.array((1,0,0,0.)),40.)); continue
     anim.hornea(q['act']); cl=col(n.upper(),cP)
-    for i,a in enumerate(q['act']): personaje(n,a,f0,N,cl,i+1)
+    tw=q.get('tw',lambda t:t)
+    for i,a in enumerate(q['act']):
+        if hasattr(a,'clave'): estatua(a,f0,N)
+        else: personaje(n,a,f0,N,cl,i+1,tw)
     M0={}
     for i in range(N):
-        t=i/30; o,g,fov,roll=q['cam'](t); m=motor_m=None
+        t=tw(i/30); o,g,fov,roll=q['cam'](t); m=motor_m=None
         z=np.array(o)-np.array(g); z/=np.linalg.norm(z); x=np.cross((0,1,0),z); x/=np.linalg.norm(x); y=np.cross(z,x); r=math.radians(roll); x,y=x*math.cos(r)+y*math.sin(r),y*math.cos(r)-x*math.sin(r); R=C3@np.stack([x,y,z],1); KC.append((f0+i,C3@np.array(o),np.array(list(Matrix(R).to_quaternion())),12/math.tan(math.radians(fov)/2)))
         if i%3 and i!=N-1: continue
         e=q['env'](t); ob=list(e.get('obj',[])); vid=list(e.get('vid',[])); pr=list(e.get('pr',[])); X=q.get('pr'); pr+=X(t) if callable(X) else []
@@ -119,6 +134,14 @@ for n in G.ORD:
             else: KL[j].append((f0+i,np.array((0,0,-999.)),np.ones(3),0.))
         kd,kc=np.array(e['luz'][0],float),e['luz'][1]; I=max(kc); KS.append((f0+i,np.array(list(Matrix.Identity(3).to_quaternion())) if False else np.array(list((C3@(kd/np.linalg.norm(kd))).tolist())),np.array(kc)/I,I*2.6)); am=np.array(e['amb'][0]); KW.append((f0+i,am/am.max(),am.max()*1.6))
     for (k,j),L in M0.items(): DEC.setdefault((k,j),[]).append((f0,N,L))
+for k,o in FIJ.items():
+    fv=[0]; vv=[1]
+    for a,b in sorted(FIJR[k]):
+        if fv[-1]==a: vv[-1]=0
+        else: fv.append(a); vv.append(0)
+        fv.append(b); vv.append(1)
+    ac=Accion(o)
+    for r_ in('hide_render','hide_viewport'): ac.curva(r_,0,fv,vv,True)
 for (k,j),B in DEC.items():
     ob=bpy.data.objects.new(k+(f'_{j+1}' if j else ''),ME[k]); (cO if k in OBJ or k=='fan' else cD).objects.link(ob); ob.rotation_mode='QUATERNION'; ac=Accion(ob); fr=[x[0] for _,_,L in B for x in L]; M=np.array([x[1] for _,_,L in B for x in L]); qn=quat(M)
     for i in range(3): ac.curva('location',i,fr,M[:,i,3])

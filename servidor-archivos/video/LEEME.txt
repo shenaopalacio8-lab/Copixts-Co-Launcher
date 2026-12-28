@@ -15,6 +15,6 @@ terminado de bajar el video no lo verá (el resto sí). Un video pesado alarga e
 Si cambias el video, vuelve a publicar; el launcher baja el nuevo solo.
 Lo reproduce WaterVision (con watermedia), que ya viene en el launcher.
 
-INTRO ACTUAL (28/12/2026): vuelo CX-427, 3 min 13 s, 78 MB.
-   /evento iniciar_con_intro 193
+INTRO ACTUAL (28/12/2026): vuelo CX-427 (versión 2), 3 min 17 s, 80 MB.
+   /evento iniciar_con_intro 198
    Créditos para la descripción del video: Animacion del evento\CREDITOS DE LA ANIMACION.txt

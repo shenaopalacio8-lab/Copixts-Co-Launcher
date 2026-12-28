@@ -8,14 +8,42 @@ def enmano(a,mano,R=None,o=(0,0,0)):
     """objeto pegado a la mano del actor"""
     L=(MD if mano=='d' else MI)@T(*o,R)
     return lambda t:a.R[min(a.n-1,max(0,int(round(t*FPS))))][0][5 if mano=='d' else 7]@L
-PUB=['s1195','s161','s1912','s1286','s1864','s1343','s1278','s1905v','s1275','s1866','s1833v','s162','s1284','s1863v','s1277','s1195v','s1912v','s1286v','s1948v','s1864v','s1343v','s1275v','s1284v','s162v','s1861v','s1866v','s1277v','s1278v']
-LIB=[(28,-3),(28,3),(30,2),(32,-2),(32,4),(34,-4),(34,3),(36,-3),(38,2),(38,-2),(40,-4),(40,3),(42,2),(42,-3),(44,-2),(44,4),(48,-4),(48,3),(50,2),(54,-3),(54,-2),(56,-3),(58,-2),(58,3),(60,-3),(62,3),(62,-2),(64,-3),(64,2),(66,3)]
-def publico(dur,x0,x1,quitar=(),desp=0.,sk=None):
-    L=[]; r=random.Random(8)
-    for i,(u,w) in enumerate(LIB):
-        n=PUB[i%len(PUB)]; m=r.randrange(5)
-        if not x0<=u<=x1 or (u,w) in quitar or n in quitar: continue
-        L.append(dormido(n,u,w,dur,m))
+PUB=['s1195','s161','s1912','s1286','s1864','s1343','s1278','s1905v','s1275','s1866','s1833v','s162','s1284','s1863v','s1277','s1195v','s1912v','s1286v','s1948v','s1864v','s1343v','s1275v','s1284v','s162v','s1861v','s1866v','s1277v','s1278v','s1195w','s1905w','s1912w','s1286w','s1864w','s1866w','s1948w','s1343w','s1275w','s1833','s1284w','s1277w','s162w','s1863w','s1861w','s1282w','s1278w','s1282v']
+RES_={(52,-2):'cop',(52,3):'anne',(60,2):'vic',(56,2):'juego',(46,-3):'lee',(36,4):'ven',(30,-3):'ami',(30,-2):'ami'}      # asientos con dueño
+_as=None
+def asientos(D=None):
+    """todos los asientos de pasajeros del avión, menos unos pocos vacíos"""
+    global _as
+    if _as is None:
+        import pickle; q=sorted({(k[0],k[2]) for k in pickle.load(open('deco.pkl','rb'))[0]['asientos']}); r=random.Random(21); _as=[]; pas={}
+        for u,w in q:
+            if (u,w) not in RES_ and r.random()<.13: continue
+            _as.append((u,w))
+    return _as
+def quien(u,w): i=asientos().index((u,w)); return PUB[(i*17+u//2)%len(PUB)]
+def publico(dur,x0,x1,quitar=(),desp=0.,sk=None,modo='dormir'):
+    """pasajeros de fondo en todos los asientos a la vista"""
+    L=[]
+    for i,(u,w) in enumerate(asientos()):
+        if not x0<=u<=x1 or (u,w) in quitar or (u,w) in RES_: continue
+        n=quien(u,w)
+        if n in quitar: n=PUB[(PUB.index(n)+5)%len(PUB)]
+        r=random.Random(u*31+w*7); m=r.randrange(5)
+        if r.random()<.80: a=dormido(n,u,w,dur,m)
+        else: a=sentado(n,u,w,dur,hp=r.uniform(2,16),hy=r.uniform(-24,24),vivo=1.2); a.manos=r.choice([MU,RG,AB,CR])
+        a.paso=6; a.fondo=1; a.clave=(n,u,w); L.append(a)
+    return L
+def caos(dur,x0,x1,quitar=(),sem=0,zz=.24):
+    """pasajeros durante el ataque: se tapan la cabeza, tiemblan, están inconscientes o ya se convirtieron"""
+    L=[]
+    for u,w in asientos()+list(RES_):
+        if not x0<=u<=x1 or (u,w) in quitar: continue
+        n=quien(u,w) if (u,w) not in RES_ else PUB[(u*3+w)%len(PUB)]; r=random.Random(u*31+w*7+sem); q=r.random()
+        if q<zz: a=sentado(n+':z',u,w,dur,vivo=2.2,tp=r.uniform(8,24),hp=r.uniform(-14,16),hr=r.uniform(-16,16),hy=r.uniform(-34,34),bds=r.uniform(40,78),bis=r.uniform(30,70),bde=20,bie=26); e=ruido(u*w+sem,1.1); a.capa(lambda t,p,e=e:p.update(hy=p['hy']+16*e(t),hr=p['hr']+9*e(t+3),tp=p['tp']+5*e(t+7)))
+        elif q<zz+.40: a=sentado(n+':b',u,w,dur,tp=r.uniform(26,38),hp=r.uniform(14,28),hy=r.uniform(-14,14)); a.manos=TP; f=r.uniform(4.5,6.5); a.capa(lambda t,p,f=f:p.update(tp=p['tp']+1.3*math.sin(t*f*6.28),hp=p['hp']+1.*math.sin(t*f*5.1)))
+        elif q<zz+.62: a=sentado(n+':c',u,w,dur,vivo=.1,tp=r.uniform(14,30),hp=30,hr=r.uniform(-20,20),tr=r.uniform(-16,16)); a.manos=RG
+        else: a=sentado(n+':b',u,w,dur,vivo=2.,tp=r.uniform(-8,4),hp=r.uniform(-10,4),hy=r.uniform(-50,50)); a.manos=AB; e=ruido(u*w+5+sem,.8); a.capa(lambda t,p,e=e:p.update(hy=p['hy']+22*e(t),tp=p['tp']+3*e(t+2)))
+        a.paso=3; a.fondo=1; L.append(a)
     return L
 def cabina(t,cx,modo='noche',k=1.):
     """luces de la cabina cerca de cx"""
@@ -55,19 +83,20 @@ def nave(D,t,Mv=E4,vel=60,tren=False,fuego_=False):
     f=lambda p:(Mv@np.append(p,1))[:3]; L=[(f((5.4,.4,32)),(5,.3,.2),9),(f((5.4,.4,-32)),(.3,5,.5),9)]
     if b: L+=[(f((5,3,30)),(16,16,18),26),(f((5,3,-30)),(16,16,18),26),(f((38,11,0)),(14,14,16),22)]
     return ob,pr,L
+def tierra(t,vel,y=-185): return [(k,T(t*vel*.8-60,y,0)) for k in('lejos','isla','llano','pueblos')]
 def nubes(t,vel,y=-26,ox=0,oz=0,Lp=616):
     o=(t*vel+ox)%Lp; return [('nubes',T(o+i*Lp-Lp,y,oz+j*Lp)) for i in(0,1) for j in(-1,0)]
 @toma
 def s01(D):
     d=7.5; K=cam([(0,(-96,17,62),(-8,1,0),44,-1.5),(d,(-70,5,46),(-2,1.5,0),36,0,'l')],.25,3,.12)
     def env(t):
-        r=math.sin(t*.5)*1.6; Mv=T(0,math.sin(t*.7)*.5,0,giro(0,0,0)@rig.rx(r*rig.G)); ob,pr,L=nave(D,t,Mv); return cielo_env(t,obj=ob+nubes(t,34,-30),pr=pr,luces=L,vid=[('ext_v',Mv)],agua_y=-150,post=dict(EXP=1.15,FADE=min(1,t/2.2)))
+        r=math.sin(t*.5)*1.6; Mv=T(0,math.sin(t*.7)*.5,0,giro(0,0,0)@rig.rx(r*rig.G)); ob,pr,L=nave(D,t,Mv); return cielo_env(t,obj=ob+nubes(t,34,-30)+tierra(t,34),pr=pr,luces=L,vid=[('ext_v',Mv)],post=dict(EXP=1.15,FADE=min(1,t/2.2)))
     return S(d,'cielo',[],K,env,txt=[(1.6,7.2,'vuelo')])
 @toma
 def s02(D):
     d=5; K=cam([(0,(-40,5.5,46),(-12,-.5,6),42,2),(d,(-22,1.6,40),(-6,-2.0,8),36,-2,'l')],.10,5,.3)
     def env(t):
-        r=2+math.sin(t*.8+1)*1.2; Mv=T(0,0,0,rig.rx(r*rig.G)); ob,pr,L=nave(D,t+3,Mv); return cielo_env(t,obj=ob+nubes(t+9,60,-20,120,60),pr=pr,luces=L,vid=[('ext_v',Mv)],agua_y=-150,post=dict(EXP=1.15))
+        r=2+math.sin(t*.8+1)*1.2; Mv=T(0,0,0,rig.rx(r*rig.G)); ob,pr,L=nave(D,t+3,Mv); return cielo_env(t,obj=ob+nubes(t+9,60,-20,120,60)+tierra(t+7,34),pr=pr,luces=L,vid=[('ext_v',Mv)],post=dict(EXP=1.15))
     return S(d,'cielo',[],K,env)
 # ---------- cabina tranquila ----------
 def fijos(d,x0,x1,no=()):
@@ -84,13 +113,13 @@ def fijos(d,x0,x1,no=()):
 @toma
 def s03(D):
     d=6.5; az=Actor('azafata','normal',d,x=49,z=.5,y=-1,yaw=-90,bds=40,bis=40,bde=38,bie=38,hp=4); az.k(d,'l',x=43.6); az.capa(lambda t,p:p.update(hy=p['hy']+16*math.sin(t*1.1),bds=40,bis=40,bde=38,bie=38))
-    A=[az]+publico(d,28,66)+fijos(d,28,66)
+    A=[az]+publico(d,30,66)+fijos(d,28,66)
     return S(d,'cab',A,cam([(0,(32.4,.95,.62),(44,.0,.5),56,0),(d,(35.8,.42,.42),(47,-.12,.5),50,0,'l')],.014,2,.35),lambda t:cab(t,40),pr=lambda t:[('carrito',T(az.w(t,'pelvis')[0]-.72,-1,.5))],txt=None)
 @toma
 def s04(D):
     d=4.; a=sentado('s1343:c',48,-2,d,hp=6,vivo=.5); a.k(1.2,'i',hp=38,tp=13).k(1.42,'o',hp=-10,tp=-3,hy=6).k(1.9,hp=2,hy=22).k(2.7,hy=-20,hp=6).k(3.5,'i',hy=-4,hp=20,tp=5); a.cara(1.38,'s1343').cara(2.95,'s1343:c').cara(3.1,'s1343').cara(3.3,'s1343:c'); a.res['hp']=(4.2,.42)
     b=dormido('s161',48,-3,d,2); 
-    return S(d,'cab',[a,b]+publico(d,50,58,((48,-4),))+fijos(d,50,58),cam([(0,(45.95,.62,.35),(48.4,.30,-1.65),39,0),(d,(46.15,.55,.15),(48.4,.30,-1.6),36,0,'l')],.010,4,.5),lambda t:cab(t,47,k=1.15))
+    return S(d,'cab',[a,b]+publico(d,48,66,((48,-3),(48,-2)))+fijos(d,50,66),cam([(0,(45.95,.62,.35),(48.4,.30,-1.65),39,0),(d,(46.15,.55,.15),(48.4,.30,-1.6),36,0,'l')],.010,4,.5),lambda t:cab(t,47,k=1.15))
 @toma
 def s05(D):
     d=3.8; a=sentado('s1948',56,2,d,hp=30,tp=9,bds=50,bis=50,bde=62,bie=62,bdg=30,big=30); a.k(.9,tr=7,hr=6,bds=54).k(1.25,'o',tr=-9,hr=-9).k(1.9,tr=2,hr=0).k(2.35,'o',tp=-4,hp=8,bds=88,bis=88,bde=40,bie=40).k(2.9,tp=2,hp=14).k(3.6,tp=9,hp=30,bds=50,bis=50,bde=62,bie=62); a.capa(lambda t,p:p.update(bdg=p['bdg']+2.2*math.sin(t*37),big=p['big']+2.2*math.sin(t*31),bde=p['bde']+1.5*math.sin(t*29))); a.cara(2.3,'s1948:b').cara(3.,'s1948')
@@ -108,11 +137,11 @@ def s06(D):
         L=[('libro',T(*lib(t),Rl))]; q=pista([(1.35,0.,'j'),(2.2,1.,'j')],t)
         if .01<q<.99: L.append(('hoja',T(*lib(t),Rl)@T(0,.047,0,rig.rz(q*math.pi))))
         return L
-    return S(d,'cab',[a]+publico(d,45,60)+fijos(d,44,60,('lee',)),cam([(0,(44.0,.95,-.9),(46.2,.2,-2.5),40,0),(d,(44.25,.95,-1.15),(46.15,.18,-2.5),36,0,'l')],.009,7,.5),lambda t:cab(t,45,k=.8,luces=cabina(t,45,k=.7)[:14]+[((46.2,1.7,-2.4),(2.1,1.6,1.0),2.6,(0,-1,0,.72))]),pr=pr)
+    return S(d,'cab',[a]+publico(d,46,66,((46,-2),(46,2),(48,-2)))+fijos(d,46,66,('lee',)),cam([(0,(44.0,.95,-.9),(46.2,.2,-2.5),40,0),(d,(44.25,.95,-1.15),(46.15,.18,-2.5),36,0,'l')],.009,7,.5),lambda t:cab(t,45,k=.8,luces=cabina(t,45,k=.7)[:14]+[((46.2,1.7,-2.4),(2.1,1.6,1.0),2.6,(0,-1,0,.72))]),pr=pr)
 @toma
 def s07(D):
     d=3.6; a=sentado('s1290',36,4,d,yaw=-24,hy=20,hp=-10,tp=6,x=36.3,z=4.72); a.ik('bi',lambda t:np.array((36.5,.42,5.72)),[(0,0),(.8,0),(1.4,1)]).k(1.6,hy=30,hp=-14,tr=4).k(2.8,hr=9,hp=-6)
-    return S(d,'cab',[a],cam([(0,(35.05,.62,5.72),(36.45,.40,4.72),46,0),(d,(35.2,.56,5.74),(36.45,.42,4.72),41,0,'l')],.008,8,.4),lambda t:cab(t,36,k=.35,luces=cabina(t,36,k=.35)+[((35.6,.9,6.6),(1.0,1.3,2.3),3.6)],cielo={**NOCHE,'MD':tuple(np.array((.13,.11,1))/np.linalg.norm((.13,.11,1))),'MS':.05,'MC':(3,3.1,3.5)},obj=nubes(t,16,-9,0,60)))
+    return S(d,'cab',[a]+publico(d,36,66,((36,4),))+fijos(d,36,66,('ven',)),cam([(0,(35.05,.62,5.72),(36.45,.40,4.72),46,0),(d,(35.2,.56,5.74),(36.45,.42,4.72),41,0,'l')],.008,8,.4),lambda t:cab(t,36,k=.35,luces=cabina(t,36,k=.35)+[((35.6,.9,6.6),(1.0,1.3,2.3),3.6)],cielo={**NOCHE,'MD':tuple(np.array((.13,.11,1))/np.linalg.norm((.13,.11,1))),'MS':.05,'MC':(3,3.1,3.5)},obj=nubes(t,16,-9,0,60)))
 @toma
 def s08(D):
     d=3.8; a=sentado('s1861',30,-3,d,hy=-20,hp=22,tr=6,bds=50,bde=62,bdg=14); b=sentado('s1863',30,-2,d,hy=20,hp=22,tr=-6)
@@ -120,21 +149,21 @@ def s08(D):
         q.k(1.0+s,hp=20).k(1.25+s,'o',hp=-16,tp=-7).k(2.4+s,hp=10,tp=9).k(3.4+s,hp=20,tp=2); q.capa(lambda t,p,s=s:p.update(tp=p['tp']+(2.6*math.sin(t*26) if 1.2+s<t<2.9 else 0),hp=p['hp']+(3*math.sin(t*26-1) if 1.2+s<t<2.9 else 0)))
     a.cara(1.15,'s1861:b').cara(2.9,'s1861'); b.cara(1.3,'s1863:b').cara(3.,'s1863'); b.k(1.9,bis=30).k(2.15,'o',bis=62,bie=30,bia=-20,big=30).k(2.35,bis=40).k(2.55,'o',bis=60).k(3.1,bis=32,bia=2)
     pr=lambda t:[('movil',T(*pm(a,t,'d',.05,(0,.04,0)),giro(80,0,0)@rig.rx(-24*rig.G)))]
-    return S(d,'cab',[a,b]+publico(d,28,44,((28,-3),))+fijos(d,32,44),cam([(0,(28.3,.42,-.95),(30.3,.0,-2.0),40,0),(d,(28.4,.36,-1.35),(30.3,.02,-2.0),37,0,'l')],.010,9,.5),lambda t:cab(t,31,k=.9,luces=cabina(t,31,k=.85)[:14]+[(tuple(a.w(t,'manod',1)+np.array((.16,.12,0))),(.7,1.1,1.5),1.5)]),pr=pr)
+    return S(d,'cab',[a,b]+publico(d,30,66,((30,-4),))+fijos(d,32,66),cam([(0,(27.75,.62,-.75),(30.3,.17,-2.0),42,0),(d,(27.9,.58,-1.15),(30.3,.18,-2.0),40,0,'l')],.010,9,.5),lambda t:cab(t,31,k=.9,luces=cabina(t,31,k=.85)[:14]+[(tuple(a.w(t,'manod',1)+np.array((.16,.12,0))),(.7,1.1,1.5),1.5)]),pr=pr)
 # ---------- se levanta y va al baño ----------
 @toma
 def s09(D):
     d=7.; v=sentado('s1494:c',60,2,d,hp=26,hr=8); u=60
     v.cara(.55,'s1494').cara(1.0,'s1494:b').cara(2.0,'s1494:c').cara(2.2,'s1494')
     v.k(.5,hp=26).k(.9,hp=-8,tp=-7,hr=0).k(1.35,hp=-22,tp=-10,bds=168,bis=160,bde=22,bie=30,bda=12,bia=12).k(1.8,tr=6,bds=172).k(2.35,'o',hp=6,tp=6,tr=0,bds=30,bis=34,bde=36,bie=36,bda=3,bia=3).k(2.9,hy=62,hp=0).k(3.35,hy=10,tp=30,hp=-14)
-    v.ik('bi',lambda t:np.array((58.7,.13,2.2)) if False else np.array((58.72,.16,2.42)),[(2.7,0),(3.2,1),(4.35,1),(4.75,0)]); v.ik('bd',lambda t:np.array((60.35,-.28,2.98)),[(2.9,0),(3.25,1),(3.75,1),(4.05,0)])
+    v.ik('bi',lambda t:np.array((58.7,.13,2.2)) if False else np.array((58.72,.16,2.42)),[(2.7,0),(3.2,1),(4.35,1),(4.75,0)]); v.ik('bd',lambda t:np.array((60.25,-.24,2.06)),[(2.9,0),(3.25,1),(3.75,1),(4.05,0)])
     v.k(3.3,ap=0,hipy=0,pds=82,pdk=76,pis=80,pik=78,x=60.33,y=-1.09,z=2.5).k(4.05,ap=1,pds=0,pdk=4,pis=4,pik=8,y=-1,x=60.16,tp=12,hp=0).k(4.5,tp=3,bds=4,bis=6,bde=10,bie=12)
     v.k(4.4,z=2.5,yaw=-90).k(5.35,z=.75,x=60.3,yaw=-30).k(5.9,yaw=60,x=60.7,z=.55).k(7.,'l',x=62.6,z=.5,yaw=90)
     c=sentado('copixts',58,-3,d,hp=4,hy=14); c.k(3.6,hy=14).k(4.3,hy=-46,hp=0).k(6.2,hy=-70).k(6.8,hy=-30,hp=8)
-    return S(d,'cab',[v,c]+publico(d,54,66,((58,3),(58,-2)))+fijos(d,54,66,('vic','juego')),cam([(0,(57.55,.62,.35),(60.3,.02,2.35),42,0),(2.6,(57.4,.72,.2),(60.3,.18,2.2),44,0),(d,(57.0,.95,-.1),(60.6,.25,1.0),50,0)],.012,10,.5),lambda t:cab(t,59,k=1.1))
+    return S(d,'cab',[v,c]+publico(d,54,66,((58,3),(58,-3),(58,2),(56,2),(56,3)))+fijos(d,54,66,('vic','juego')),cam([(0,(57.55,.62,.35),(60.3,.02,2.35),42,0),(2.6,(57.4,.72,.2),(60.3,.18,2.2),44,0),(d,(57.0,.95,-.1),(60.6,.25,1.0),50,0)],.012,10,.5),lambda t:cab(t,59,k=1.1))
 @toma
 def s10(D):
-    d=4.6; v=Actor('s1494','normal',d,x=62.4,y=-1,z=.5,yaw=90,hp=4); v.k(d,'l',x=70.2); v.ik('bi',lambda t:np.array((64.6,.16,-1.05)) if t<1.6 else np.array((66.62,.16,-1.05)),[(.7,0),(1.0,.9),(1.4,.9),(1.7,0),(2.1,0),(2.45,.9),(2.8,.9),(3.1,0)]); v.k(1.8,hy=34).k(2.6,hy=-10).k(3.4,hy=0)
+    d=4.6; v=Actor('s1494','normal',d,x=62.4,y=-1,z=.5,yaw=90,hp=4); v.k(d,'l',x=70.2); v.ik('bi',lambda t:np.array((64.6,.16,-1.05)) if t<1.9 else np.array((66.62,.16,-1.05)),[(.7,0),(1.0,.9),(1.4,.9),(1.7,0),(2.1,0),(2.45,.9),(2.8,.9),(3.1,0)]); v.k(1.8,hy=34).k(2.6,hy=-10).k(3.4,hy=0)
     v.capa(lambda t,p:p.update(roll=p['roll']+2.2*math.sin(t*2.1)))
     def env(t): return cab(t,68,'falla' if t>2.6 else 'noche',1.)
     return S(d,'cab',[v]+publico(d,50,66)+fijos(d,50,66,('vic',)),cam([(0,(73.4,.35,.95),(66,.05,.45),36,0),(d,(73.2,.5,.8),(68.5,.22,.5),40,0,'l')],.013,11,.6),env)

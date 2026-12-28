@@ -45,28 +45,37 @@ def arma():
             if h[i,j]>.53: al=5+9*(h[i,j]-.53)/.3; x,z=(i-n/2)*S,(j-n/2)*S; N.caja(x,-al*.4,z,x+S,al,z+S,'nube',1)
     D['nubes']=N.arr()[0]; D['nubesL']=n*S
     W=Malla(); W.caja(-900,-.1,-900,900,0,900,'negro'); D['agua']=W.arr()[0]
-    # ---- isla ----
-    n=260; hh=suav(n,7,3)*9+suav(n,16,4)*3.4+suav(n,40,8)*1.2; X_,Z_=np.meshgrid(np.arange(n)-n/2,np.arange(n)-n/2,indexing='ij')
-    dist=np.sqrt((np.maximum(0,np.abs(X_)-62)/40)**2+(np.maximum(0,np.abs(Z_)-26)/22)**2); k=np.clip(dist,0,1); k=k*k*(3-2*k)
-    rad=np.sqrt((X_/118)**2+((Z_+6)/104)**2); isla=np.clip((1.02-rad)*7,0,1); H=(hh-2)*k*1.25; mar=np.clip((-Z_-58)/22,0,1); H=H*(1-mar)-mar*3.2; H=np.floor(H*isla-(1-isla)*8+.5).astype(int); D['H']=H
-    I=Malla(); NIV=-2
-    def tipo(y,x,z): return 'arena' if y<=NIV+1 or (Z_[x,z]<-50 and y<1) else 'hierba'
+    # ---- paisaje continental: pradera, bosque, colinas, lagos, montañas y un pueblo abandonado ----
+    def ruido2(x,z,f,sem):
+        """ruido suave en coordenadas del mundo (igual de cerca que de lejos)"""
+        u,v=np.asarray(x,float)/f,np.asarray(z,float)/f; iu,iv=np.floor(u).astype(np.int64),np.floor(v).astype(np.int64); a,b=u-iu,v-iv; a,b=a*a*(3-2*a),b*b*(3-2*b)
+        def g(p,q): k=(p*374761393+q*668265263+sem*1442695041)&0xffffffff; k=((k^(k>>13))*1274126177)&0xffffffff; return ((k^(k>>16))&0xffff)/65535.
+        return (g(iu,iv)*(1-a)+g(iu+1,iv)*a)*(1-b)+(g(iu,iv+1)*(1-a)+g(iu+1,iv+1)*a)*b
+    def altura(x,z):
+        x,z=np.asarray(x,float),np.asarray(z,float); d=np.sqrt((np.maximum(0,np.abs(x)-62)/40)**2+(np.maximum(0,np.abs(z)-26)/24)**2); k=np.clip(d,0,1); k=k*k*(3-2*k); r=np.hypot(x,z)
+        h=(ruido2(x,z,38,3)*9+ruido2(x,z,17,4)*3.6-3.2)+(ruido2(x,z,110,9)*26-9)*np.clip((r-110)/130,0,1)+np.clip((r-330)/330,0,1)**1.4*(ruido2(x,z,150,12)**1.6*150+ruido2(x,z,46,5)*22)
+        pista=np.clip((x-55)/25,0,1)*np.clip((46-np.abs(z))/16,0,1)*np.clip((215-x)/60,0,1); k=k*(1-pista*.86)      # pradera por donde llega el avión
+        return np.floor(np.maximum(h*k,-7)+.5).astype(int)
+    n=260; X_,Z_=np.meshgrid(np.arange(n)-n/2,np.arange(n)-n/2,indexing='ij'); H=altura(X_,Z_); D['H']=H; NIV=-4
+    I=Malla()
+    def lado(M,H,c,XX,ZZ,x,z,prof,t):
+        y=H[x,z]; X0,Z0=XX[x,z],ZZ[x,z]
+        for (a,b,ps,nn) in ((1,0,lambda y0,y1:[(X0+c,y0,Z0+c),(X0+c,y0,Z0),(X0+c,y1,Z0),(X0+c,y1,Z0+c)],(1,0,0)),(-1,0,lambda y0,y1:[(X0,y0,Z0),(X0,y0,Z0+c),(X0,y1,Z0+c),(X0,y1,Z0)],(-1,0,0)),(0,1,lambda y0,y1:[(X0,y0,Z0+c),(X0+c,y0,Z0+c),(X0+c,y1,Z0+c),(X0,y1,Z0+c)],(0,0,1)),(0,-1,lambda y0,y1:[(X0+c,y0,Z0),(X0,y0,Z0),(X0,y1,Z0),(X0+c,y1,Z0)],(0,0,-1))):
+            h2=H[x+a,z+b]
+            if c==1:
+                for yy in range(max(h2,y-prof),y): M.cara(ps(yy,yy+1),nn,[(0,1),(1,1),(1,0),(0,0)],('hierba_l' if t=='hierba' else t) if yy==y-1 else ('tierra' if t=='hierba' else t),(.72,.72,1,1) if yy==h2 else (1,)*4)
+            elif h2<y: M.cara(ps(h2,y),nn,[(0,y-h2),(c,y-h2),(c,0),(0,0)],'tierra' if t=='hierba' else t,(.75,.75,1,1))
     for x in range(1,n-1):
         for z in range(1,n-1):
-            y=H[x,z]; 
-            if y<NIV-4: continue
-            en=(6<=X_[x,z]+56<106) and (14<=Z_[x,z]+32<50); 
-            t=tipo(y,x,z); X0,Z0=X_[x,z],Z_[x,z]
-            ao=[1.]*4
+            y=H[x,z]; en=(6<=X_[x,z]+56<106) and (14<=Z_[x,z]+32<50); t='arena' if y<=NIV+1 else 'hierba'; X0,Z0=X_[x,z],Z_[x,z]; ao=[1.]*4
             for q,(a,b) in enumerate(((-1,1),(1,1),(1,-1),(-1,-1))):
-                s=int(H[x+a,z]>y)+int(H[x,z+b]>y)+int(H[x+a,z+b]>y); ao[q]=(1.,.8,.6,.42)[s]
+                s_=int(H[x+a,z]>y)+int(H[x,z+b]>y)+int(H[x+a,z+b]>y); ao[q]=(1.,.8,.6,.42)[s_]
             if not en: I.cara([(X0,y,Z0+1),(X0+1,y,Z0+1),(X0+1,y,Z0),(X0,y,Z0)],(0,1,0),[(0,1),(1,1),(1,0),(0,0)],t,ao)
-            for (a,b,ps,nn) in ((1,0,lambda yy:[(X0+1,yy,Z0+1),(X0+1,yy,Z0),(X0+1,yy+1,Z0),(X0+1,yy+1,Z0+1)],(1,0,0)),(-1,0,lambda yy:[(X0,yy,Z0),(X0,yy,Z0+1),(X0,yy+1,Z0+1),(X0,yy+1,Z0)],(-1,0,0)),(0,1,lambda yy:[(X0,yy,Z0+1),(X0+1,yy,Z0+1),(X0+1,yy+1,Z0+1),(X0,yy+1,Z0+1)],(0,0,1)),(0,-1,lambda yy:[(X0+1,yy,Z0),(X0,yy,Z0),(X0,yy+1,Z0),(X0+1,yy+1,Z0)],(0,0,-1))):
-                for yy in range(max(H[x+a,z+b],y-9),y): I.cara(ps(yy),nn,[(0,1),(1,1),(1,0),(0,0)],('hierba_l' if t=='hierba' else 'arena') if yy==y-1 else ('tierra' if t=='hierba' else 'arena'),(.72,.72,1,1) if yy==H[x+a,z+b] else (1,)*4)
+            lado(I,H,1,X_,Z_,x,z,9,t)
     r=random.Random(11); AR={}; arboles=[]
-    for _ in range(900):
+    for _ in range(1500):
         x,z=r.randrange(8,n-8),r.randrange(8,n-8); a,b=X_[x,z],Z_[x,z]; y=H[x,z]
-        if y<=NIV+1 or (abs(a)<66 and abs(b)<23) or any((a-c)**2+(b-d)**2<18 for c,_,d,_ in arboles) or len(arboles)>230 or (b<-40) or (-64<a<48 and 18<b<54): continue
+        if y<=NIV+1 or (abs(a)<66 and abs(b)<23) or any((a-c)**2+(b-d)**2<18 for c,_,d,_ in arboles) or len(arboles)>330 or (-64<a<48 and 18<b<54): continue
         if a>40 and abs(b)<30: continue               # claro por donde entra el avión
         al=r.randint(5,9); arboles.append((a,y,b,al)); tt=r.choice(['hojas','hojas2'])
         for i in range(al): AR[(int(a),y+i,int(b))]=('tronco',{})
@@ -75,7 +84,40 @@ def arma():
             for dx in range(-R,R+1):
                 for dz in range(-R,R+1):
                     if dx*dx+dz*dz<=R*R+1 and r.random()>.1: AR.setdefault((int(a)+dx,y+al+dy,int(b)+dz),(tt,{}))
-    I.bloques(AR); D['isla']=I.arr()[0]; D['arboles']=arboles
+    I.bloques(AR); D['isla']=I.arr()[0]; D['arboles']=arboles      # ('isla' es solo el nombre interno del terreno cercano)
+    # lejos: celdas de 6 bloques hasta 780 m
+    c=6; m2=270; XX,ZZ=np.meshgrid((np.arange(m2)-m2/2)*c-2,(np.arange(m2)-m2/2)*c-2,indexing='ij'); HF=altura(XX+c/2,ZZ+c/2); F2=Malla(); r=random.Random(5)
+    cerca=lambda a,b:-129<=a and a+c<=129 and -129<=b and b+c<=129
+    for x in range(1,m2-1):
+        for z in range(1,m2-1):
+            X0,Z0,y=XX[x,z],ZZ[x,z],HF[x,z]
+            if cerca(X0,Z0): continue
+            t='arena' if y<=NIV+1 else 'nieve' if y>78+(x*7+z*5)%9 else 'piedra' if y>50+(x*5+z*3)%9 else 'hierba'
+            F2.cara([(X0,y,Z0+c),(X0+c,y,Z0+c),(X0+c,y,Z0),(X0,y,Z0)],(0,1,0),[(0,c),(c,c),(c,0),(0,0)],t); lado(F2,HF,c,XX,ZZ,x,z,0,t)
+    bos=ruido2(XX,ZZ,70,31); pue=(np.hypot(XX-215,ZZ+150)<88)
+    for x in range(2,m2-2):
+        for z in range(2,m2-2):
+            X0,Z0,y=XX[x,z],ZZ[x,z],HF[x,z]
+            if cerca(X0-3,Z0-3) or y<=NIV+1 or y>56 or pue[x,z] or (50<X0<235 and abs(Z0)<34): continue
+            if r.random()<(bos[x,z]-.42)*2.4:
+                al=r.uniform(3,5); w=r.uniform(4.2,6.4); h=r.uniform(4,7); a,b=X0+r.uniform(-1,1),Z0+r.uniform(-1,1); tt=r.choice(['hojas','hojas2']); F2.caja(a+w/2-.5,y,b+w/2-.5,a+w/2+.5,y+al,b+w/2+.5,'tronco'); F2.caja(a,y+al,b,a+w,y+al+h*.62,b+w,tt); F2.caja(a+w*.2,y+al+h*.62,b+w*.2,a+w*.8,y+al+h,b+w*.8,tt)
+    # pueblo abandonado con calles y pocas luces
+    for i in range(-5,6):
+        for k in range(-5,6):
+            a,b=215+i*15+r.uniform(-1,1),-150+k*15+r.uniform(-1,1)
+            if math.hypot(a-215,b+150)>78 or r.random()<.16: continue
+            y=int(altura(a,b)); w,q=r.randint(7,10),r.randint(7,10); h=r.choice([4,5,6,8,10,14]) if math.hypot(i,k)<3.2 else r.randint(4,6); t=r.choice(['gray_concrete','light_gray_concrete','piedra','tierra','white_concrete'])
+            F2.caja(a,y-3,b,a+w,y+h,b+q,t); 
+            if h<8: F2.caja(a-.6,y+h,b-.6,a+w+.6,y+h+1,b+q+.6,'tronco'); F2.caja(a+1.4,y+h+1,b-.4,a+w-1.4,y+h+2.2,b+q+.4,'tronco')
+            for yy in range(1,h-1,3):
+                for e in range(1,w-1,3): F2.caja(a+e,y+yy,b-.06,a+e+1.2,y+yy+1.3,b+q+.06,'lampara' if r.random()<.07 else 'negro',1)
+    D['lejos']=F2.arr()[0]; v=D['lejos']; q=(np.abs(v[:,0])<=130.1)&(np.abs(v[:,2])<=130.1); v[q,1]-=.06      # bajo el borde del terreno cercano, para que no parpadee
+    # vista desde la altura de crucero: el mismo paisaje, con luces de pueblos
+    V2=Malla()
+    for _ in range(9):
+        a,b=r.uniform(-650,650),r.uniform(-650,650)
+        for _ in range(26): p,q=a+r.gauss(0,26),b+r.gauss(0,26); y=int(altura(p,q)); V2.caja(p,y,q,p+1.6,y+2.4,q+1.6,'faro',1)
+    D['pueblos']=V2.arr()[0]
     # ---- avión roto del evento ----
     f=nbtlib.load('/home/claude/copixts-co-launcher/servidor-minecraft/datapacks/copixts-evento/data/copixts/structures/avion.nbt')
     pal=[(str(q['Name']).split(':')[1],{k:str(v) for k,v in q.get('Properties',{}).items()}) for q in f['palette']]; cam={'coarse_dirt':'tierra','gravel':'piedra','sand':'arena','rooted_dirt':'tierra','tuff':'piedra','black_concrete_powder':'quemado','magma_block':'brasa','hay_block':'quemado','coal_block':'quemado','redstone_lamp':'gray_concrete','shroomlight':'lampara'}
@@ -124,4 +166,4 @@ def fuego(P,rng,x,y,z,t0,t1,k=1.,ritmo=16,ambiente=(.12,.11,.12)):
         if rng.random()<.12: P.echa(t,(x,y+.6*k,z),(q(-.8,.8),q(2,4),q(-.8,.8)),q(1,2),.06,.02,(9,4,1),(5,1,.1),1,1,.6,.3)
 def sangre(P,rng,t,p,v=(0,0,0),n=26,f=1.):
     for _ in range(n):
-        q=rng.gauss; P.echa(t+rng.uniform(0,.12),p,(v[0]+q(0,.9)*f,v[1]+q(.7,.8)*f,v[2]+q(0,.9)*f),rng.uniform(.5,1.1),rng.uniform(.04,.085),.035,(.30,.006,.006),(.16,.004,.004),1,0,7)
+        q=rng.gauss; P.echa(t+rng.uniform(0,.12),p,(v[0]+q(0,.9)*f,v[1]+q(.7,.8)*f,v[2]+q(0,.9)*f),rng.uniform(.5,1.1),rng.uniform(.04,.085),.035,(.13,.004,.004),(.07,.002,.002),1,0,7)

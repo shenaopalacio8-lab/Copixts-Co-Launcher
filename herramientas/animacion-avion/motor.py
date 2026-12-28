@@ -2,16 +2,16 @@ import moderngl,numpy as np,math,time
 from skins1 import ARR,IDX
 import rig,mundo
 VS_W='''#version 330
-in vec3 p; in vec3 n; in vec2 uv; in float c; in float ao; in float e; uniform mat4 VP,MOD; out vec3 wp,wn; out vec2 vuv; flat out float lay; out float vao; flat out float em;
-void main(){ vec4 w=MOD*vec4(p,1); wp=w.xyz; wn=mat3(MOD)*n; vuv=uv; lay=c; vao=ao; em=e; gl_Position=VP*w; }'''
+in vec3 p; in vec3 n; in vec2 uv; in float c; in float ao; in float e; uniform mat4 VP,MOD; uniform vec3 eye; out vec3 wp,wn,rp; centroid out vec2 vuv; flat out float lay; out float vao; flat out float em;
+void main(){ vec4 w=MOD*vec4(p,1); wp=w.xyz; rp=wp-eye; wn=mat3(MOD)*n; vuv=uv; lay=c; vao=ao; em=e; gl_Position=VP*w; }'''
 VS_A='''#version 330
-in vec3 p; in vec3 n; in vec2 uv; in vec3 b; uniform mat4 VP; uniform sampler2D HU; uniform int base; out vec3 wp,wn; out vec2 vuv; flat out float lay; out float vao; flat out float em;
+in vec3 p; in vec3 n; in vec2 uv; in vec3 b; uniform mat4 VP; uniform sampler2D HU; uniform int base; uniform vec3 eye; out vec3 wp,wn,rp; centroid out vec2 vuv; flat out float lay; out float vao; flat out float em;
 mat4 H(int i){ int x=i*3; int y=gl_InstanceID+base; vec4 a=texelFetch(HU,ivec2(x,y),0),c=texelFetch(HU,ivec2(x+1,y),0),d=texelFetch(HU,ivec2(x+2,y),0); return transpose(mat4(a,c,d,vec4(0,0,0,1))); }
-void main(){ mat4 m=H(int(b.x))*(1-b.z)+H(int(b.y))*b.z; vec4 w=m*vec4(p,1); wp=w.xyz; wn=mat3(m)*n; vuv=uv; lay=texelFetch(HU,ivec2(36,gl_InstanceID+base),0).x; vao=1; em=texelFetch(HU,ivec2(36,gl_InstanceID+base),0).y; gl_Position=VP*w; }'''
+void main(){ mat4 m=H(int(b.x))*(1-b.z)+H(int(b.y))*b.z; vec4 w=m*vec4(p,1); wp=w.xyz; rp=wp-eye; wn=mat3(m)*n; vuv=uv; lay=texelFetch(HU,ivec2(51,gl_InstanceID+base),0).x; vao=1; em=texelFetch(HU,ivec2(51,gl_InstanceID+base),0).y; gl_Position=VP*w; }'''
 FS='''#version 330
-in vec3 wp,wn; in vec2 vuv; flat in float lay; in float vao; flat in float em; uniform sampler2DArray T; uniform int modo; uniform sampler2DShadow SH; uniform mat4 SVP; uniform vec3 KD,KC,AU,AD,eye,FC,RC; uniform float FD,SHON,GEM,tiempo,LAMP,HF;
+in vec3 wp,wn,rp; centroid in vec2 vuv; flat in float lay; in float vao; flat in float em; uniform sampler2DArray T; uniform int modo; uniform sampler2DShadow SH; uniform mat4 SVP; uniform vec3 KD,KC,AU,AD,eye,FC,RC; uniform float FD,SHON,GEM,tiempo,LAMP,HF;
 uniform int NL; uniform vec4 LP[18]; uniform vec3 LC[18]; uniform vec4 LD[18]; layout(location=0) out vec4 o;
-void main(){ vec4 t=texture(T,vec3(vuv,lay)); if(modo==1&&t.a<.5) discard; vec3 al=pow(t.rgb,vec3(2.2)); vec3 N=normalize(wn); if(!gl_FrontFacing&&modo==1) N=-N; vec3 V=normalize(eye-wp);
+void main(){ vec4 t=texture(T,vec3(vuv,lay)); if(modo==1&&t.a<.5) discard; vec3 al=pow(t.rgb,vec3(2.2)); vec3 N=normalize(wn); if(modo==1){ N=normalize(cross(dFdx(rp),dFdy(rp))); if(dot(N,eye-wp)<0.) N=-N; } vec3 V=normalize(eye-wp);
  if(modo==3){ // agua por pixeles
    vec2 g=floor(wp.xz*4.)/4.; float h=sin(g.x*.9+tiempo*1.3)*.5+sin(g.y*1.3-tiempo)*.5+sin((g.x+g.y)*2.1+tiempo*2.)*.35+sin(g.x*3.7-g.y*2.9+tiempo*1.7)*.3; float fd=exp(-length(eye-wp)*.012); N=normalize(vec3(cos(g.x*2.3+tiempo)*.12*fd,1,cos(g.y*2.7-tiempo)*.12*fd)); al=mix(vec3(.004,.018,.05),vec3(.015,.05,.10),h*.4*fd+.5); }
  float ao=vao; vec3 L=mix(AD,AU,N.y*.5+.5)*ao*ao; float s=1.;
@@ -61,7 +61,7 @@ class Motor:
     def __init__(s,W=1920,H=1080):
         s.W,s.H=W,H; c=s.c=moderngl.create_context(standalone=True,backend='egl'); P=c.program
         s.pw=P(VS_W,FS); s.pa=P(VS_A,FS); s.sky=P(VS_Q,FS_SKY); s.pp=P(VS_P,FS_P); s.pao=P(VS_Q,FS_AO); s.pb=P(VS_Q,FS_B); s.pf=P(VS_Q,FS_F)
-        FSh='#version 330\nin vec2 vuv; flat in float lay; uniform sampler2DArray T; uniform int modo; void main(){ if(modo==1&&texture(T,vec3(vuv,lay)).a<.5) discard; }'
+        FSh='#version 330\ncentroid in vec2 vuv; flat in float lay; uniform sampler2DArray T; uniform int modo; void main(){ if(modo==1&&texture(T,vec3(vuv,lay)).a<.5) discard; }'
         s.sw=P(VS_W,FSh); s.sa=P(VS_A,FSh)
         s.ms=c.framebuffer([c.renderbuffer((W,H),4,samples=4,dtype='f2')],c.depth_renderbuffer((W,H),samples=4))
         s.col=c.texture((W,H),4,dtype='f2'); s.dep=c.depth_texture((W,H)); s.dep.compare_func=''; s.dep.filter=(moderngl.NEAREST,)*2; s.rs=c.framebuffer([s.col],s.dep)
@@ -73,7 +73,7 @@ class Motor:
         s.actv=[]
         for d in(False,True):
             V,I=rig.malla(d); vb=c.buffer(V.tobytes()); ib=c.buffer(I.tobytes()); f=[(vb,'3f 3f 2f 3f','p','n','uv','b')]; s.actv.append((c.vertex_array(s.pa,f,ib),c.vertex_array(s.sa,[(vb,'3f 12x 2f 3f','p','uv','b')],ib)))
-        s.hu=c.texture((37,96),4,dtype='f4'); s.hu.filter=(moderngl.NEAREST,)*2; s.TX=None
+        s.hu=c.texture((52,160),4,dtype='f4'); s.hu.filter=(moderngl.NEAREST,)*2; s.TX=None
         s.pbuf=c.buffer(reserve=1<<23,dynamic=True); s.pv=c.vertex_array(s.pp,[(s.pbuf,'4f 4f 3f','a','c','q')])
     def texturas(s):
         n=len(mundo.TEX); a=np.stack([mundo.tex(t) for t in mundo.TEX]); s.TX=s.c.texture_array((16,16,n),4,a.tobytes()); s.TX.build_mipmaps(); s.TX.filter=(moderngl.LINEAR_MIPMAP_LINEAR,moderngl.NEAREST)
@@ -89,8 +89,8 @@ class Motor:
         c=s.c; W,H=s.W,s.H; ey,tg,fov,roll=e['cam']; Vw=mira(ey,tg,math.radians(roll)); Pr=persp(math.radians(fov),W/H,.04,e.get('lejos',900)); VP=Pr@Vw
         act=sorted(e['actores'],key=lambda a:a[2]); nN=sum(1 for a in act if not a[2])
         if act:
-            h=np.zeros((96,37,4),'f4')
-            for i,(A,k,d,g) in enumerate(act): h[i,:36]=np.stack(A)[:,:3,:].reshape(36,4); h[i,36,:2]=(k,g)
+            h=np.zeros((160,52,4),'f4')
+            for i,(A,k,d,g) in enumerate(act): h[i,:51]=np.asarray(A)[:,:3,:].reshape(51,4); h[i,51,:2]=(k,g)
             s.hu.write(h.tobytes())
         kd,kc,cen,rad=e['luz']; kd=np.array(kd,float); kd/=np.linalg.norm(kd); cen=np.array(cen,float)
         up=mira(cen+kd*rad*2.5,cen+np.array([1e-3,0,1e-3])); SVP=orto(rad,.1,rad*5)@up; s.TX.use(0); s.sk.use(1); s.hu.use(2); s.sh.use(3)

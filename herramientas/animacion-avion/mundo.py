@@ -5,7 +5,7 @@ _a,_b=SRC.split('# ---------- AVIÓN INTACTO'); _av=sys.argv; sys.argv=['x','/tm
 exec(_a,G); sys.argv=_av; BASE,LUZ,VIDRIO,textura0,formas,CARAS=G['BASE'],G['LUZ'],G['VIDRIO'],G['textura'],G['formas'],G['CARAS']
 # ----- texturas -----
 BASE.update(asiento=(38,58,92),asiento_l=(52,74,112),cabecero=(206,212,220),led=(96,150,255),pantalla=(120,190,255),mapa=(40,120,190),metal=(120,126,134),negro=(16,16,20),blanco=(225,228,232),papel=(236,226,196),rojo=(176,36,34),cafe=(74,46,28),amarillo=(240,196,40),naranja=(230,110,30),verde=(60,170,80),
-  hierba=(94,138,56),hierba_l=(110,92,60),tierra=(121,86,58),piedra=(118,118,120),arena=(214,202,156),tronco=(92,70,42),hojas=(52,92,38),hojas2=(66,104,42),alfombra=(34,40,66),alfombra2=(46,54,86),faro=(255,250,235),luzroja=(255,40,30),luzverde=(60,255,90),boton1=(255,190,60),boton2=(90,255,140),boton3=(255,70,60),boton4=(120,190,255),quemado=(30,26,26),brasa=(255,110,30),wc=(60,220,120))
+  hierba=(94,138,56),hierba_l=(110,92,60),tierra=(121,86,58),piedra=(118,118,120),arena=(214,202,156),tronco=(92,70,42),hojas=(52,92,38),hojas2=(66,104,42),alfombra=(34,40,66),alfombra2=(46,54,86),faro=(255,250,235),luzroja=(255,40,30),luzverde=(60,255,90),boton1=(255,190,60),boton2=(90,255,140),boton3=(255,70,60),boton4=(120,190,255),quemado=(30,26,26),brasa=(255,110,30),wc=(60,220,120),nieve=(226,232,240))
 LUZ.update(led=1,pantalla=1,mapa=1,faro=1,luzroja=1,luzverde=1,boton1=1,boton2=1,boton3=1,boton4=1,brasa=1,wc=1)
 def tex(n):
     if n=='wc':

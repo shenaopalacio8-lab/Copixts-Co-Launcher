@@ -13,12 +13,16 @@ class Cine:
         if n not in s.cor: q=G.TO[n](D); anim.hornea(q['act']); s.cor[n]=q
         return s.cor[n]
     def cuadro(s,n,t):
-        q=s.corte(n); e=q['env'](t); o,g,fov,roll=q['cam'](t); i=int(round(t*anim.FPS)); ob=e.pop('obj',[]); vid=e.pop('vid',[]); pr=list(e.pop('pr',[])); ay=e.pop('agua_y',None); x=q.get('pr'); pr+=x(t) if callable(x) else (x or [])
+        q=s.corte(n); treal=t; t=q['tw'](t) if 'tw' in q else t; e=q['env'](t); o,g,fov,roll=q['cam'](t); i=int(round(t*anim.FPS)); ob=e.pop('obj',[]); vid=e.pop('vid',[]); pr=list(e.pop('pr',[])); ay=e.pop('agua_y',None); x=q.get('pr'); pr+=x(t) if callable(x) else (x or [])
         if q['deco']=='cab': ob=[('cab',E4)]+ob; vid=[('cab_v',E4)]+vid
         M=[(s.m.get(k) or s.o[k],m) for k,m in ob]; M=[((*a,1) if k in('nubes',) else a,m) for (a,m),(k,_) in zip(M,ob)]
         pt=q['part'].en(t) if 'part' in q else None
-        act=[(a.R[min(i,a.n-1)][0],a.skin(t),a.skins[0][1].startswith('anne'),float(a.gl(t))) for a in q['act'] if a.ver(t)]
-        e.update(t=t+q.get('t0',0),cam=(tuple(o),tuple(g),fov,roll),actores=act[:96],mundos=M,vidrios=[(s.m[k],m) for k,m in vid],props=[(s.o[k],m) for k,m in pr],part=pt)
+        ix=t*anim.FPS; i0=int(ix+1e-6); fr=ix-i0 if 'tw' in q else 0.
+        def AA(a):
+            if fr<.02: return a.R[min(i0 if 'tw' in q else i,a.n-1)][0]
+            p,u=a.R[min(i0,a.n-1)][0],a.R[min(i0+1,a.n-1)][0]; return np.asarray(p)*(1-fr)+np.asarray(u)*fr
+        act=[(AA(a),a.skin(t),a.skins[0][1].startswith('anne'),float(a.gl(t))) for a in q['act'] if a.ver(t)]
+        e.update(t=treal+q.get('t0',0),cam=(tuple(o),tuple(g),fov,roll),actores=act[:160],mundos=M,vidrios=[(s.m[k],m) for k,m in vid],props=[(s.o[k],m) for k,m in pr],part=pt)
         if ay is not None: e['agua']=(s.m['agua'],anim.rig.M(None,(0,ay,0)))
         return s.R.cuadro(e)
 def hoja(names,nf=6,W=640,H=360,out='/tmp/hoja.png',col=4):

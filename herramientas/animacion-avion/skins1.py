@@ -6,7 +6,7 @@ for i in (1275,1282,1284,1286,1279,1278,1277): OJ['s%d'%i]=(5,6)
 def cara(a):
     f=a[8:16,8:16].astype(float).copy(); h=a[8:16,40:48]; m=h[...,3]>127; f[m]=h[m]; return f
 def piel(n,a):
-    n=n[:-1] if n.endswith('v') else n
+    n=n[:-1] if n[-1] in 'vw' and n[0]=='s' else n
     f=cara(a); r=OJ[n][1]; c=[f[y,x,:3] for y in range(r,8) for x in (2,3,4,5)]
     c=sorted(c,key=lambda v:-v.sum()); 
     if n=='s1798': c=[a[8+4-1,8+4,:3].astype(float)]
@@ -81,6 +81,7 @@ def variante(n,a,h):
     return b
 for i,n in enumerate(['s1833','s1195','s1905','s1912','s1866','s1864','s1948','s1343','s1286','s1275','s1284','s1277','s162','s1863','s1861','s1282','s1278']):
     base[n+'v']=variante(n,base[n],.18+.13*(i%5)); OJ[n+'v']=OJ[n]
+    base[n+'w']=variante(n,base[n],.55+.11*(i%4)); OJ[n+'w']=OJ[n]
 for i,(n,a) in enumerate(base.items()):
     T[n]=a; T[n+':c']=cerrados(n,a); T[n+':b']=boca(n,a); T[n+':z']=zombi(n,a,i, 1.8 if n=='s1798' else 1.)
 NOM=list(T); IDX={n:i for i,n in enumerate(NOM)}; ARR=np.stack([T[n] for n in NOM])

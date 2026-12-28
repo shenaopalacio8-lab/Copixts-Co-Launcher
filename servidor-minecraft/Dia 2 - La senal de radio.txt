@@ -514,3 +514,8 @@ entrando los no premium. Detalles en "Cosas necesarias para el servidor.txt".
  - La intro del evento es ahora la animación del vuelo CX-427 (3 min 13 s). Es del DÍA 1:
    /evento iniciar_con_intro 193   (antes 122). Se publica con PUBLICAR-ARCHIVOS.bat.
  - No cambió nada de la señal, los jefes ni la luna. Detalles en "Cosas necesarias para el servidor.txt".
+
+--- 28/12/2026, 06:30: INTRO, VERSIÓN 2 ---
+ - Cambió la animación del DÍA 1 y su duración:  /evento iniciar_con_intro 198   (antes 193).
+   Se publica con PUBLICAR-ARCHIVOS.bat. El avión ya no cae en una isla, sino en bosque y colinas.
+ - No cambió nada de la señal, los jefes ni la luna. Detalles en "Cosas necesarias para el servidor.txt".
