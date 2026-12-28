@@ -30,3 +30,9 @@ open(P('web/index.html'),'w',encoding='utf-8',newline='').write(''.join(partes))
 from PIL import ImageFilter,ImageEnhance
 b=bg.resize((1900,1069),Image.LANCZOS).crop((0,230,1200,860)).filter(ImageFilter.GaussianBlur(2)); b=ImageEnhance.Brightness(b).enhance(.42).convert('RGBA')
 l=m.glow(m.ajusta(H,800),14); b.alpha_composite(l,((1200-l.width)//2,250-l.height//2+10)); d=ImageDraw.Draw(b); f=ImageFont.truetype(m.OX7,34); m.pinta(d,'LAUNCHER DE MINECRAFT  ·  EVENTOS DE COPIXTS',f,600,505,3,'c'); b.convert('RGB').save(P('web/portada.jpg'),quality=90)
+# iconos de la web (Google, pestaña del navegador, pantalla de inicio del celular): fondo oscuro a sangre,
+# porque Google recorta en círculo y en modo claro el cubo blanco sobre transparente no se vería
+def icono(n,oc=.66):
+    G=m.centra(m.cubo(900),1024,1024,(10,11,14,255),oc); return G.convert('RGB').resize((n,n),Image.LANCZOS)
+icono(192).save(P('web/icono-192.png')); icono(512).save(P('web/icono-512.png')); icono(180).save(P('web/apple-touch-icon.png'))
+chico=[icono(n,.80 if n<48 else .72) for n in (16,32,48)]; chico[2].save(P('web/favicon.ico'),sizes=[(16,16),(32,32),(48,48)],append_images=chico[:2])
