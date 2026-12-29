@@ -143,7 +143,7 @@ def t08():     # hachazo de la bombera, a cámara lenta en el golpe
     Z=[zombi(zn(i),d,x=19-i*.9,y=76,z=268+(i%3)*1.6,yaw=140) for i in range(7)]; b=Actor('soldado','normal',d,x=24.9,y=76,z=268.2,yaw=-66,tp=8,hp=-6); dosmanos(b,'fusil',[(0,AP)]); hornea([b]); tb=[.2,.31,.42,.9,1.0]; retro(b,tb); tiros(b,tb,P,5)
     q=Rn(2); fuego(P,q,17.2,76,263.8,0,d,1.5,20); fuego(P,q,26,76,272,0,d,1.4,18)
     tp=lambda t:t if t<.50 else .50+(t-.50)*.22 if t<1.35 else .687+(t-1.35)*1.0
-    T_=Toma(d,[a,z,b]+Z,camara([(0,(20.0,76.8,262.2),(21.9,77.4,265.8),44,4),(d,(20.5,76.85,262.5),(21.6,77.25,265.8),40,-3)],51,.03,golpes=[(1.02,.04)]),amb(NOCHE,dens=.02,horizonte=(.09,.05,.05),niebla=(.075,.042,.045)),recorte=CIU(258,335,-14,60),part=P,tiempo=tp,luces=lambda t:[((17.2,77.4,263.8),(1,.42,.12),700*titila(t),.4),((26,77.4,272),(1,.4,.1),800*titila(t,2),.4),((22.5,79.2,262),(.55,.65,1),170,.8)]+fogon([b],t)[1],cosas=lambda t:fogon([b],t)[0]); T_.hecho=[b]; return T_
+    T_=Toma(d,[a,z,b]+Z,camara([(0,(20.0,76.8,262.2),(21.9,77.4,265.8),44,4),(d,(20.5,76.85,262.5),(21.6,77.25,265.8),40,-3)],51,.03,golpes=[(1.02,.04)]),amb(NOCHE,dens=.02,horizonte=(.09,.05,.05),niebla=(.075,.042,.045)),recorte=lambda x,y,z:CIU(258,335,-14,60)(x,y,z)&~((x>38.5)&(x<47.5)&(z>273)&(z<283)&(y>77.2)),part=P,tiempo=tp,luces=lambda t:[((17.2,77.4,263.8),(1,.42,.12),700*titila(t),.4),((26,77.4,272),(1,.4,.1),800*titila(t,2),.4),((22.5,79.2,262),(.55,.65,1),170,.8)]+fogon([b],t)[1],cosas=lambda t:fogon([b],t)[0]); T_.hecho=[b]; return T_
 @toma
 def t09():     # el todoterreno atraviesa la horda
     d=3.0; r=Rn(8); P=Part(); v=11.; z0=287.; ZC=lambda t:z0-v*t; XC=lambda t:21.6+.5*math.sin(t*1.7)

@@ -1,0 +1,76 @@
+﻿CREDITOS DEL TEASER DEL EVENTO BIOHAZARD
+==================================================================
+
+Copia el bloque "PARA LA DESCRIPCION" en la descripcion del video cuando lo
+subas a YouTube o TikTok: esas licencias (CC BY) dejan usar y monetizar, pero
+piden nombrar al autor.
+
+---------------- PARA LA DESCRIPCION ----------------
+
+Skins de la comunidad de Minecraft (skinsdb), con cambios:
+- Rin0002 (CC BY 3.0)
+- IFRFSX (CC BY 4.0)
+- jdcnsi (CC BY 3.0)
+- lordphoenixmh (CC BY 4.0)
+
+Sonidos (freesound.org), con cambios:
+- -sihiL: https://freesound.org/people/-sihiL/sounds/213848/ (CC BY 3.0)
+- AcousticMemory: https://freesound.org/people/AcousticMemory/sounds/353936/ (CC BY 3.0)
+- Aris621: https://freesound.org/people/Aris621/sounds/478145/ (CC BY 3.0)
+- dheming: https://freesound.org/people/dheming/sounds/177783/ (CC BY 4.0)
+- DoctorBoomstick: grabaciones propias, en CDDA-Soundpacks (CC BY 4.0)
+- Frederik_Sunne: https://freesound.org/people/Frederik_Sunne/sounds/324138/ (CC BY)
+- FST180081: https://freesound.org/people/FST180081/sounds/441809/ (CC BY 4.0)
+- FST180081: https://freesound.org/people/FST180081/sounds/441806/ (CC BY 4.0)
+- GiovanniProvenzale: https://freesound.org/people/GiovanniProvenzale/sounds/237161/ (CC BY 4.0)
+- Glaneur de sons: https://freesound.org/people/Glaneur%20de%20sons/sounds/34172/ (CC BY 3.0)
+- Halleck: https://freesound.org/people/Halleck/sounds/121621/ (CC BY)
+- InspectorJ: https://freesound.org/s/336598/ (CC BY)
+- JoelAudio: https://freesound.org/people/JoelAudio/sounds/135453/ (CC BY 4.0)
+- klankbeeld: https://freesound.org/people/klankbeeld/sounds/580316/ (CC BY 3.0)
+- LittleRobotSoundFactory: https://freesound.org/people/LittleRobotSoundFactory/sounds/316208/ (CC BY)
+- MATRIXXX_: https://freesound.org/people/MATRIXXX_/sounds/473846/ (CC BY)
+- nicola_ariutti: https://freesound.org/people/nicola_ariutti/sounds/335365/ (CC BY 4.0)
+- original_sound: https://freesound.org/people/original_sound/sounds/376818/ (CC BY 3.0)
+- SilverIllusionist: https://freesound.org/people/SilverIllusionist/sounds/470587/ (CC BY 3.0)
+- tim.kahn: https://freesound.org/people/tim.kahn/sounds/631835/ (CC BY 4.0)
+
+Paquete de sonidos: CDDA-Soundpacks CC-Sounds (CC BY-SA 4.0)
+Licencias: https://creativecommons.org/licenses/by/3.0/ y https://creativecommons.org/licenses/by/4.0/
+Minecraft es de Mojang/Microsoft. Video hecho por fans, no oficial.
+
+---------------- FIN DE LA DESCRIPCION ----------------
+
+No piden credito (CC0), solo para tenerlo anotado:
+Skins: Glory!, Belen1, Sires, duckduck, Ment97, Gejmrovec, Wedry, Baxtrix,
+Gogomantv, Jawocraft, yotuderconnect, nelson, Dacjo.
+Sonidos:
+- chrscrwfrd18: https://freesound.org/people/chrscrwfrd18/sounds/156999/
+- deleted_user_7146007: https://freesound.org/people/deleted_user_7146007/sounds/383882/
+- FuzzyTuesday: https://freesound.org/people/FuzzyTuesday/sounds/730386/
+- guitarguy1985: https://freesound.org/people/guitarguy1985/sounds/54084/
+- Kinoton: https://freesound.org/people/Kinoton/sounds/421826/
+- klangfabrik: https://freesound.org/people/klangfabrik/sounds/117773/
+- klangfabrik: https://freesound.org/people/klangfabrik/sounds/117504/
+- kyles: https://freesound.org/people/kyles/sounds/452175/
+- Legnalegna55: https://freesound.org/people/Legnalegna55/sounds/545015/
+- life_interconnected: https://freesound.org/people/life_interconnected/sounds/62849/
+- mazlyn: https://freesound.org/people/mazlyn/sounds/338267/
+- micahlg: https://freesound.org/people/micahlg/sounds/413183/
+- micahlg: https://freesound.org/people/micahlg/sounds/413185/
+- MWsfx: https://freesound.org/s/574247/
+- ngruber: https://freesound.org/people/ngruber/sounds/204777/
+- Nox_Sound: https://freesound.org/people/Nox_Sound/sounds/554906/
+- organicmanpl: https://freesound.org/people/organicmanpl/sounds/198373/
+- qubodup: https://freesound.org/people/qubodup/sounds/59992/
+- tec studios: https://freesound.org/people/tec%20studios/sounds/107120/
+- Teebee_Deael: https://freesound.org/people/Teebee_Deael/sounds/620932/
+- unfa: https://freesound.org/people/unfa/sounds/352143/
+
+Otros sonidos: los del propio Minecraft (pasos, golpes, zombies, latido).
+La musica no es de nadie mas: esta hecha con esas mismas grabaciones (campanas, viento, sirena y truenos).
+Tipografia: Montserrat (SIL Open Font License).
+Skins tuyas: Copixts (tu skin oficial) y Anne (subida en el launcher).
+Personajes originales (bombera, medico, soldado, motera, granjero, soldadora, exploradora, cocinero y los infectados nuevos), armas, todoterreno y animacion: hechos para Copixts Co.
+La ciudad es la del mapa del evento (mod The Lost Cities y piezas de los mods del servidor), convertida a 3D con texturas propias.
+Hecho con Blender 5.1.
