@@ -4,6 +4,8 @@ La idea: el icono (el cubo) ES la "C" de COPIXTS. Debajo va una línea fina y "C
 El icono no cambió: es el mismo de siempre. Letra: Oxanium (libre, licencia OFL).
 
 CUÁL USAR
+  listos/ .................................... YA CON FONDO, para celular y redes (28/12/2026): los blancos transparentes no se ven sobre blanco
+  con-contorno/ .............................. los blancos con borde oscuro, se ven en cualquier fondo
   logo_brillo.png / logo_brillo_grande.png ... logo principal con brillo, sobre fondos oscuros (videos, miniaturas)
   logo_sin_brillo.png / logo_grande_blanco.png  logo principal blanco, sin brillo
   logo_grande_negro.png ...................... para fondos claros
@@ -20,4 +22,4 @@ CUÁL USAR
 
 CONSEJOS: no lo estires, no le cambies la letra y déjale aire alrededor (al menos la mitad del cubo).
 Si mide menos de unos 150 px de ancho, usa la versión mini o solo el icono: el "CO." ya no se lee.
-Para regenerarlo todo: marca/fuentes -> python3 marca.py && python3 aplicar.py
+Para regenerarlo todo: marca/fuentes -> python3 marca.py && python3 listos.py && python3 aplicar.py
