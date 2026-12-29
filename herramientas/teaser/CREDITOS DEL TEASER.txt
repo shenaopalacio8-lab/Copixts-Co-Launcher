@@ -7,6 +7,15 @@ piden nombrar al autor.
 
 ---------------- PARA LA DESCRIPCION ----------------
 
+Musica (con cortes y mezcla):
+"Volatile Reaction", Kevin MacLeod (incompetech.com)
+"For the Fallen", Kevin MacLeod (incompetech.com)
+"Death of Kings", Kevin MacLeod (incompetech.com)
+"Unseen Horrors", Kevin MacLeod (incompetech.com)
+"The Dread", Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
 Skins de la comunidad de Minecraft (skinsdb), con cambios:
 - Rin0002 (CC BY 3.0)
 - IFRFSX (CC BY 4.0)
@@ -68,7 +77,7 @@ Sonidos:
 - unfa: https://freesound.org/people/unfa/sounds/352143/
 
 Otros sonidos: los del propio Minecraft (pasos, golpes, zombies, latido).
-La musica no es de nadie mas: esta hecha con esas mismas grabaciones (campanas, viento, sirena y truenos).
+Pagina de cada pista (codigo ISRC): Volatile Reaction USUAN1400039, For the Fallen USUAN1100704, Death of Kings USUAN1100876, Unseen Horrors USUAN1400043, The Dread USUAN1100048
 Tipografia: Montserrat (SIL Open Font License).
 Skins tuyas: Copixts (tu skin oficial) y Anne (subida en el launcher).
 Personajes originales (bombera, medico, soldado, motera, granjero, soldadora, exploradora, cocinero y los infectados nuevos), armas, todoterreno y animacion: hechos para Copixts Co.

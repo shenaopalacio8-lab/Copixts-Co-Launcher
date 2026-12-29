@@ -13,3 +13,5 @@ Orden:
   une.py          color por toma y unión final con el sonido
   creditos_teaser.py  lista de autores para la descripción
 No van aquí: el mapa, las skins de otras personas ni los sonidos.
+  mezcla_musica.py    versión con música de Kevin MacLeod (CC BY 4.0; las pistas no van aquí)
+  busca_cortes.py     busca en qué segundo de cada pista los golpes calzan con los cortes
