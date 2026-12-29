@@ -1,6 +1,7 @@
 # Copixts Co.: GitHub a veces no tiene equipos Mac libres ("not acquired by Runner... capacity
-# constraints") y cancela esa parte de la compilación. Esto la vuelve a intentar sola, hasta 3 veces,
-# esperando 10 minutos entre intentos. También reintenta Windows/Linux si fallaron por la red.
+# constraints") y cancela esa parte de la compilación. Esto la vuelve a intentar sola, hasta 9 veces,
+# esperando 20 minutos entre intentos (unas 5 horas en total; antes eran 3 veces en 40 minutos y no
+# alcanzaba). También reintenta Windows/Linux si fallaron por la red.
 name: Reintentar compilación
 on:
   workflow_run:
@@ -13,7 +14,7 @@ permissions:
 
 jobs:
   reintentar:
-    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 4
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 10
     runs-on: ubuntu-latest
     steps:
       - name: Reintentar las partes que no terminaron
@@ -24,6 +25,6 @@ jobs:
         run: |
           fallidos=$(gh api "repos/$REPO/actions/runs/$RUN/jobs" --jq '[.jobs[] | select(.conclusion == "cancelled" or .conclusion == "failure") | .name] | join(", ")')
           if [ -z "$fallidos" ]; then echo "Nada que reintentar"; exit 0; fi
-          echo "No terminaron: $fallidos. Se reintenta en 10 minutos."
-          sleep 600
+          echo "No terminaron: $fallidos. Se reintenta en 20 minutos."
+          sleep 1200
           gh run rerun "$RUN" --failed -R "$REPO"

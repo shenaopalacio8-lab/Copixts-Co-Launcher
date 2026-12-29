@@ -41,10 +41,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Mac en Intel (macos-15-intel): los Mac arm64 de macos-latest casi nunca tienen equipo libre
-        # ("not acquired by Runner... capacity constraints"). El .dmg sigue siendo universal
-        # (sirve para Mac Intel y Apple Silicon). Este equipo existe hasta otoño de 2027.
-        os: [macos-15-intel, ubuntu-latest, windows-latest]
+        # Mac: macos-latest (arm64). El 28/12/2026 se probó macos-15-intel (Intel) y tampoco
+        # consiguió equipo libre, así que se volvió a arm64 y se alargaron los reintentos
+        # en reintentar.yml. El .dmg es universal (Mac Intel y Apple Silicon).
+        os: [macos-latest, ubuntu-latest, windows-latest]
 
     steps:
       - name: Check out Git repository
