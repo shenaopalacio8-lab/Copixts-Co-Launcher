@@ -1,0 +1,93 @@
+# Copixts Co.: versión de MAC del launcher.
+# GitHub muchas veces no tiene equipos Mac libres y cancela la compilación a los 15 minutos. Antes se reintentaba
+# unas pocas veces y la versión salía sin Mac (1.1.13, 1.1.14 y 1.1.16). Ahora, cada hora se mira si a la última
+# versión publicada le falta el .dmg y, si le falta, se intenta otra vez (cambiando de tipo de equipo) hasta que salga.
+name: Launcher Mac
+on:
+  workflow_run:
+    workflows: ["Launcher Build"]
+    types: [completed]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: launcher-mac
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    outputs:
+      falta: ${{ steps.r.outputs.falta }}
+      version: ${{ steps.r.outputs.version }}
+      equipo: ${{ steps.r.outputs.equipo }}
+    steps:
+      - name: Mirar si a la última versión le falta Mac
+        id: r
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.run_number }}
+        run: |
+          VERSION=$(gh release view -R "$REPO" --json tagName --jq .tagName)
+          HAY=$(gh release view "$VERSION" -R "$REPO" --json assets --jq '[.assets[].name | select(endswith("mac-universal.dmg"))] | length')
+          EQUIPOS=(macos-latest macos-15 macos-15-intel)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "equipo=${EQUIPOS[$((N % 3))]}" >> "$GITHUB_OUTPUT"
+          if [ "$HAY" = "0" ]; then echo "falta=si" >> "$GITHUB_OUTPUT"; echo "A la $VERSION le falta Mac"; else echo "falta=no" >> "$GITHUB_OUTPUT"; echo "La $VERSION ya tiene Mac"; fi
+
+  mac:
+    needs: revisar
+    if: needs.revisar.outputs.falta == 'si'
+    runs-on: ${{ needs.revisar.outputs.equipo }}
+    timeout-minutes: 45
+    steps:
+      - name: Código de esa versión
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.revisar.outputs.version }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.x
+
+      - run: npm ci
+        shell: bash
+
+      - name: Compilar y publicar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run build
+        shell: bash
+
+      - name: Comprobar que la app abre y que la firma es válida
+        shell: bash
+        run: |
+          APP="dist/mac-universal/Copixts Co Launcher.app"
+          ls -la dist
+          codesign --verify --deep --strict "$APP"
+          lipo -archs "$APP/Contents/MacOS/Copixts Co Launcher"
+          ("$APP/Contents/MacOS/Copixts Co Launcher" > /tmp/launcher.log 2>&1 & echo $! > /tmp/pid)
+          sleep 25
+          if kill -0 "$(cat /tmp/pid)" 2>/dev/null; then echo "LA APP ABRE Y SIGUE ABIERTA"; else echo "::error::La app se cerró sola"; cat /tmp/launcher.log; exit 1; fi
+          screencapture -x /tmp/pantalla.png || true
+          kill "$(cat /tmp/pid)" || true
+          head -50 /tmp/launcher.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba-mac
+          path: |
+            /tmp/pantalla.png
+            /tmp/launcher.log
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,4 +1,4 @@
-# Copixts Co.: compila Windows, Mac y Linux y publica una Release cuando cambia "version" en package.json
+# Copixts Co.: compila Windows y Linux (Mac va en mac.yml) y publica una Release cuando cambia "version" en package.json
 name: Launcher Build
 on:
   push:
@@ -41,10 +41,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Mac: macos-latest (arm64). El 28/12/2026 se probó macos-15-intel (Intel) y tampoco
-        # consiguió equipo libre, así que se volvió a arm64 y se alargaron los reintentos
-        # en reintentar.yml. El .dmg es universal (Mac Intel y Apple Silicon).
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        # Mac se compila en mac.yml: GitHub casi nunca tiene equipos Mac libres y hay que insistir durante horas
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - name: Check out Git repository

@@ -185,7 +185,10 @@ class Home {
             const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { signal: ctrl.signal, cache: 'no-store' });
             clearTimeout(t);
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            const ultima = String((await res.json()).tag_name || '').replace(/^v/, '');
+            const rel = await res.json();
+            // la versión de Mac se publica aparte y puede tardar: no se avisa hasta que exista
+            const lista = process.platform !== 'darwin' || (rel.assets || []).some(a => /mac-universal\.dmg$/i.test(a.name));
+            const ultima = lista ? String(rel.tag_name || '').replace(/^v/, '') : '';
             if (ultima && cmp(ultima, pkg.version) > 0) {
                 estado.textContent = `Nueva versión v${ultima} · Actualizar`;
                 estado.className = 'launcher-version-estado nueva';
@@ -424,7 +427,9 @@ class Home {
             version: options.loader.minecraft_version,
             detached: configClient.launcher_config.closeLauncher == "close-all" ? false : true,
             downloadFileMultiple: configClient.launcher_config.download_multi,
-            intelEnabledMac: configClient.launcher_config.intelEnabledMac,
+            // Copixts Co.: en los Mac con chip Apple (M1 en adelante) se usa el Java de Apple Silicon. Antes se bajaba
+            // el de Intel: sin Rosetta instalado el juego no abría, y con Rosetta iba mucho más lento.
+            intelEnabledMac: false,
 
             loader: {
                 type: options.loader.loader_type,

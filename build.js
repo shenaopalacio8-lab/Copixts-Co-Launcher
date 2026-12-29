@@ -116,6 +116,9 @@ class Index {
                 mac: {
                     icon: "./app/assets/images/icon/icon.icns",
                     category: "public.app-category.games",
+                    extendInfo: {
+                        NSMicrophoneUsageDescription: "Copixts Co Launcher usa el micrófono para el chat de voz dentro de Minecraft."
+                    },
                     identity: null,
                     hardenedRuntime: false,
                     gatekeeperAssess: false,

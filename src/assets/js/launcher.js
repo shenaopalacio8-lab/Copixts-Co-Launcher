@@ -122,7 +122,7 @@ class Launcher {
                     theme: 'dark',
                     shader: 'on',
                     closeLauncher: 'close-launcher',
-                    intelEnabledMac: true
+                    intelEnabledMac: false
                 }
             })
         } else if (!configClient.ram_biohazard && configClient.java_config?.java_memory) {
