@@ -10,7 +10,7 @@ New-Item -ItemType Directory $sitio | Out-Null
 Copy-Item (Join-Path $dir 'index.html') $sitio
 # Archivos extra para buscadores y redes: robots.txt, sitemap.xml, portada.jpg (imagen al compartir), favicon.ico e icono-*.png (icono en Google y pestañas),
 # ads.txt (anuncios), _headers (cabeceras de seguridad) y los archivos de verificación de Google (googleXXXX.html) o Bing (BingSiteAuth.xml)
-foreach ($pat in '_headers', 'ads.txt', 'robots.txt', 'sitemap.xml', 'portada.jpg', 'favicon.ico', 'icono-*.png', 'apple-touch-icon.png', 'site.webmanifest', 'google*.html', 'BingSiteAuth.xml') {
+foreach ($pat in '_headers', 'ads.txt', 'robots.txt', 'sitemap.xml', 'portada.jpg', 'teaser.jpg', 'teaser.mp4', 'favicon.ico', 'icono-*.png', 'apple-touch-icon.png', 'site.webmanifest', 'google*.html', 'BingSiteAuth.xml') {
     Get-ChildItem $dir -Filter $pat -File -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName $sitio }
 }
 # Página legal: Mojang y la ley de datos piden un correo de contacto. Se pregunta una sola vez y queda en contacto.txt

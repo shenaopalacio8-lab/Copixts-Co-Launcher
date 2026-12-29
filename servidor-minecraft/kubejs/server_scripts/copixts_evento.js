@@ -210,6 +210,7 @@ function reiniciarTodo(server) {
   if (lunaActiva(server)) finLuna(server, true)
   soltarTiempo(server)
   try { d2guardar(server, d2baseDe(d2(server))); d2barrasFuera(server) } catch (e) { console.warn('[Copixts] reiniciar (día 2): ' + e) }
+  tablaNueva(server); guardar(server, 'copixts_prot_usos', '')
   guardarMuertes(server, {})
   ;['copixts_inicio_ms', 'copixts_dia_entregado', 'copixts_noches', 'copixts_oleada_ms'].forEach(k => guardar(server, k, 0))
   ;['copixts_dia_fijo', 'copixts_avisado', 'copixts_luna_pedida', 'copixts_sitios'].forEach(k => guardar(server, k, ''))
@@ -253,7 +254,7 @@ function volverASuSitio(server, n) {
 // sigue un evento en pausa: mismas vidas, mismo día, cada uno donde estaba
 function continuar(server) {
   if (!enPausa(server)) return false
-  guardar(server, 'copixts_estado', 'iniciado')
+  guardar(server, 'copixts_estado', 'iniciado'); guardar(server, 'copixts_tabla_fin', '')
   if (!d2(server).lunaFinal) soltarTiempo(server)
   guardar(server, 'copixts_oleada_ms', Date.now() + num(server, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000); guardar(server, 'copixts_avisado', '')
   jugadores(server).forEach(n => { if (!esStaff(server, n) || eliminado(server, n)) volverASuSitio(server, n) })
@@ -286,6 +287,7 @@ function iniciar(server) {
     var ahora = Date.now()
     guardar(server, 'copixts_estado', 'iniciado')
     guardarMuertes(server, {})
+    tablaNueva(server); guardar(server, 'copixts_prot_usos', '')
     nuevaEra(server)
     soltarTiempo(server)
     guardar(server, 'copixts_dia_entregado', 0); guardar(server, 'copixts_dia_fijo', ''); guardar(server, 'copixts_noches', 0); guardar(server, 'copixts_sitios', '')
@@ -588,7 +590,9 @@ function ponerAvion(ctx, server, rot) {
 }
 
 // ---------------- otros comandos del evento ----------------
+// PvP APAGADO DE FÁBRICA (29/12/2026): se pone al encender el servidor. Solo cambia con /evento pvp on, y queda guardado.
 function pvp(server, on) {
+  try { server.setPvpAllowed(on) } catch (e) { console.warn('[Copixts] PvP: ' + e) }
   cmd(server, 'team add copixts_jugadores')
   cmd(server, 'team modify copixts_jugadores friendlyFire ' + (on ? 'true' : 'false'))
   cmd(server, 'team modify copixts_jugadores seeFriendlyInvisibles false')
@@ -724,6 +728,7 @@ function registrarMuerte(server, n) {
   var m = muertesMapa(server)
   m[n] = (m[n] || 0) + 1
   guardarMuertes(server, m)
+  tablaMuerte(server, n)
   var quedan = vidasDe(server, n)
   console.info('[Copixts] ' + n + ' murió (' + m[n] + ' muertes, le quedan ' + quedan + ' vidas)')
   if (quedan <= 0) msg(server, '@a', n + ' se quedó sin vidas y ya no puede jugar. Ahora observa como espectador.', 'dark_red')
@@ -759,6 +764,7 @@ EntityEvents.death(event => {
   if (!esJugadorReal(e)) return
   var server = event.server || e.getServer()
   var n = String(e.getGameProfile().getName())
+  if (protMuerte(server, e, n, event.source)) { event.cancel(); return }        // murió por lag o por un corte (copixts_proteccion.js): se levanta donde estaba
   try { if (elegible(server, n)) registrarMuerte(server, n) } catch (err) { console.warn('[Copixts] vidas: ' + err) }
   try { marcarBotin(server, posicionDe(server, n)) } catch (err) { console.warn('[Copixts] botín de muerte: ' + err) }
 })
@@ -855,6 +861,7 @@ ServerEvents.tick(event => {
 
 ServerEvents.loaded(event => {
   var server = event.server
+  pvp(server, leer(server, 'copixts_pvp', 'no') == 'si')
   if (leer(server, 'copixts_lobby', '') != LOBBY_VERSION) construirLobby(server, 1)
   // si el servidor estuvo apagado (entre sesiones del evento), la próxima horda no cae nada más abrir:
   // se da el tiempo completo de nuevo
@@ -886,7 +893,9 @@ function seguirPregen(server) {
   console.info('[Copixts] EL MAPA ESTABA A MEDIAS: se sigue generando (lo que ya estaba hecho se salta).')
   empezarPregen(server)
 }
+var pregenDesdeCero = false            // ¿en este encendido se lanzó Chunky desde el principio? (lo usa copixts_vehiculos.js)
 function empezarPregen(server) {
+  pregenDesdeCero = true
   ponerBorde(server, tamBorde())
   var r = tamBorde() / 2
   cmd(server, 'chunky world minecraft:overworld')
@@ -921,7 +930,7 @@ PlayerEvents.loggedIn(event => {
     if (leer(server, 'copixts_congelado', 'no') != 'si') { if (cmd(server, 'execute if entity @a[name=' + n + ',tag=copixts_congelado]') > 0) descongelarA(server, n) }
     if (est == 'espera' && !esStaff(server, n) && !enLobby(server, n)) aLobby(server, n)
     if (est == 'iniciado' && !esStaff(server, n) && enLobby(server, n)) volverASuSitio(server, n)
-    if (leer(server, 'copixts_pvp', '') != '') cmd(server, 'team join copixts_jugadores ' + n)
+    cmd(server, 'team join copixts_jugadores ' + n)
     revisarVidasAlEntrar(server, n)
   })
 })
@@ -943,7 +952,7 @@ ServerEvents.commandRegistry(event => {
       var cadaL = num(s, 'copixts_luna_cada', LUNA_CADA), noches = num(s, 'copixts_noches', 0)
       responder(ctx, 'Luna de sangre: ' + (lunaActiva(s) ? 'AHORA' : leer(s, 'copixts_luna_pedida', '') == 'si' ? 'esta noche' : 'no') +
         ' | automática: ' + leer(s, 'copixts_luna_auto', 'si') + ' cada ' + cadaL + ' noches (faltan ' + (cadaL - (noches % cadaL)) + ')' +
-        ' | ping/TPS en pantalla: ' + leer(s, 'copixts_hud', 'si') + ' | PvP: ' + leer(s, 'copixts_pvp', 'sin tocar') +
+        ' | ping/TPS en pantalla: ' + leer(s, 'copixts_hud', 'si') + ' | PvP: ' + leer(s, 'copixts_pvp', 'no') +
         ' | avión: ' + leer(s, 'copixts_avion', 'no colocado'))
     })))
     .then(Commands.literal('iniciar').executes(ctx => ok(ctx, s => {
@@ -1067,7 +1076,8 @@ ServerEvents.commandRegistry(event => {
       } catch (e) { console.warn('[Copixts] fin (día 2): ' + e) }
       titulo(s, '@a', 'FIN DEL EVENTO', '¡Gracias por jugar Biohazard!', 'gold')
       cmd(s, 'execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1')
-      responder(ctx, 'Evento terminado: ya no hay oleadas ni lunas de sangre. (/evento lobby para volver a la sala.)')
+      tablaFinal(s)
+      responder(ctx, 'Evento terminado: en 5 segundos sale la tabla final en la pantalla de todos (otra vez: /evento tabla mostrar). Ya no hay oleadas ni lunas de sangre. (/evento lobby para volver a la sala.)')
     })))
     .then(Commands.literal('avion').executes(ctx => ok(ctx, s => ponerAvion(ctx, s, 0)))
       .then(Commands.argument('rotacion', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => ponerAvion(ctx, s, Arguments.INTEGER.getResult(ctx, 'rotacion'))))))
@@ -1295,7 +1305,8 @@ function revisarTodo(ctx, server) {
   mira(leer(server, 'copixts_avion', '') != '', 'avión en ' + leer(server, 'copixts_avion', ''), 'Falta el avión: ve al sitio y /evento avion')
   mira(leer(server, 'copixts_borde', '') != '', 'borde ' + leer(server, 'copixts_borde', ''), 'El mundo no tiene borde: /evento borde')
   // gamerule sin valor devuelve el actual: 0 = tiempo congelado
-  mira(cmd(server, 'gamerule doDaylightCycle') > 0 || s.lunaFinal, 'el tiempo corre', 'El TIEMPO ESTÁ CONGELADO (no anochece): /gamerule doDaylightCycle true  (al iniciar o continuar el evento se arregla solo)')
+  // el mod TimeControl mueve el tiempo con su propia regla y deja la de Minecraft en false al encender: eso NO es estar congelado
+  mira(cmd(server, 'gamerule doDaylightCycle') > 0 || cmd(server, 'gamerule doDaylightCycle_tc') > 0 || s.lunaFinal, 'el tiempo corre', 'El TIEMPO ESTÁ CONGELADO (no anochece): /gamerule doDaylightCycle true  (al iniciar o continuar el evento se arregla solo)')
   var piezas = t.piezas ? t.n * t.n : 0
   mira(s.base && (!piezas || (s.colocando || 0) >= piezas), 'base del día 2 en ' + d2coords(s), s.base ? 'La base del día 2 está a medias (' + (s.colocando || 0) + '/' + piezas + ' piezas): espera, o /evento dia2 borrar y ponla otra vez' : 'Falta la base del día 2: párate donde la quieras y /evento dia2 base (hazlo antes de abrir, sin gente)')
   if (est == 'espera' && !enPausa(server)) bien.push('listo para /evento iniciar')
@@ -1303,7 +1314,13 @@ function revisarTodo(ctx, server) {
   if (est == 'iniciado') bien.push('evento en marcha, día ' + diaActual(server))
   if (leer(server, 'copixts_oleadas', 'si') != 'si') mal.push('Las oleadas están en pausa: /evento oleadas reanudar')
   if (leer(server, 'copixts_congelado', 'no') == 'si') mal.push('Los jugadores están congelados: /evento descongelar')
-  if (leer(server, 'copixts_pvp', '') == '') mal.push('PvP sin decidir (ahora SÍ se pueden pegar): /evento pvp off u on')
+  mira(leer(server, 'copixts_pvp', 'no') != 'si', 'PvP apagado', 'El PvP está ENCENDIDO (los jugadores se pueden pegar): /evento pvp off')
+  mira(leer(server, 'copixts_proteccion', 'si') == 'si', 'protección contra lag y desconexión', 'La protección contra lag y desconexión está APAGADA: /evento proteccion on')
+  if (vehTerrenoEvento(server)) {
+    mira(leer(server, 'copixts_pregen_fin', '') == 'si', 'mapa completo', 'El MAPA no está terminado: deja el servidor encendido sin jugadores hasta que la consola diga EL MAPA ESTÁ COMPLETO')
+    var nv = leer(server, 'copixts_vehiculos', '')
+    mira(!isNaN(Number(nv)) && nv != '', nv + ' vehículos', 'Los vehículos no están repartidos (' + (nv || 'sin empezar') + '): se ponen solos al terminar el mapa, o /evento vehiculos')
+  }
   var fuera = Object.keys(muertesMapa(server)).filter(n => eliminado(server, n))
   if (fuera.length) mal.push('Eliminados (sin vidas): ' + fuera.join(', ') + '. Si es de una prueba: /evento revivir <jugador>')
   var crea = jugadores(server).filter(n => esCreativo(server, n) && cmd(server, 'execute if entity @a[name=' + n + ',tag=copixts_staff]') <= 0 && !eliminado(server, n))
@@ -1362,7 +1379,9 @@ function ayuda(ctx) {
     '/evento vidas  - vidas de cada uno | vidas <jugador> <n> | vidas max <n> | /evento revivir <jugador>',
     '/evento traer [jugador]  - trae a todos (o a uno) | /evento ir_a <jugador>',
     '/evento curar [jugador]  - cura y alimenta | /evento congelar | descongelar',
-    '/evento pvp on|off  | /evento limpiar_zombis [radio|todos]',
+    '/evento pvp on|off  - apagado de fábrica | /evento limpiar_zombis [radio|todos]',
+    '/evento tabla [mostrar|quitar]  - zombis, mobs, muertes, días y horas de cada uno (sale sola con /evento fin) | jugadores: /tabla',
+    '/evento proteccion [on|off|probar <jugador>]  - nadie muere por lag o por un corte de internet',
     '--- MUNDO Y PANTALLA ---',
     '/evento hora dia|mediodia|noche|medianoche | /evento clima despejado|lluvia|tormenta',
     '/evento anuncio <texto>  - título grande para todos',

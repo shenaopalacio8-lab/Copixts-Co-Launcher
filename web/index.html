@@ -115,6 +115,24 @@ nav svg{width:22px;height:22px;fill:currentColor}
 </div></header>
 
 <style>
+.teaser{position:relative;margin-top:34px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;box-shadow:0 0 60px rgba(255,120,40,.12)}
+.teaser video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+.teaser button{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.6));display:grid;place-items:center}
+.teaser button span{width:clamp(64px,9vw,96px);aspect-ratio:1;border-radius:50%;background:rgba(242,242,242,.95);display:grid;place-items:center;box-shadow:0 0 40px rgba(255,255,255,.45);transition:.2s}
+.teaser button:hover span,.teaser button:focus-visible span{transform:scale(1.08);box-shadow:0 0 60px rgba(255,255,255,.7)}
+.teaser button svg{width:42%;fill:#0a0a0c;margin-left:6%}
+.teaser button[hidden]{display:none}
+</style>
+<section id="teaser"><div class="wrap">
+  <h2>¿Sobrevivirías 3 días?</h2>
+  <p class="sub">Mira el teaser de Biohazard. Con sonido, mejor.</p>
+  <div class="teaser">
+    <video id="tz" preload="none" playsinline poster="teaser.jpg" src="teaser.mp4" aria-label="Teaser de Biohazard"></video>
+    <button type="button" id="tz-play" aria-label="Reproducir el teaser de Biohazard"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button>
+  </div>
+</div></section>
+
+<style>
 #evento .ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:36px}
 .cuenta-box{padding:30px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line);text-align:center}
 .cuenta-box .t{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--mute)}
@@ -134,6 +152,12 @@ nav svg{width:22px;height:22px;fill:currentColor}
 .ev-desc{padding:22px 24px;border-radius:20px;background:var(--panel);border:1px solid var(--line);color:#d8d8de;white-space:pre-line}
 .reglas{margin-top:18px;padding:24px 26px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .reglas h3{font-size:20px;margin-bottom:12px}
+.inscribe{margin-top:18px;padding:28px 30px;border-radius:20px;background:linear-gradient(120deg,rgba(88,101,242,.28),rgba(88,101,242,.08));border:1px solid rgba(120,132,255,.45);display:flex;flex-wrap:wrap;gap:20px 30px;align-items:center;justify-content:space-between}
+.inscribe>div{flex:1 1 300px}
+.inscribe h3{font-size:clamp(21px,2.6vw,26px);margin-bottom:8px}
+.inscribe p{margin:0;color:#d8d8de}
+.inscribe .btn{flex:none;background:#5865f2;color:#fff;box-shadow:0 0 30px rgba(88,101,242,.45)}
+.inscribe .btn:hover,.inscribe .btn:focus-visible{background:#6b77ff;transform:translateY(-2px)}
 .reglas ol{margin:0;padding-left:22px;display:grid;gap:8px;color:#d8d8de}
 </style>
 <section id="evento"><div class="wrap">
@@ -142,7 +166,7 @@ nav svg{width:22px;height:22px;fill:currentColor}
   <div class="ev">
     <div class="cuenta-box" id="ev-cuenta" aria-live="polite">
       <div class="t" id="ev-cuenta-t">Próximo evento</div>
-      <div class="grande" id="ev-cuenta-g">Fecha por anunciar</div>
+      <div class="grande" id="ev-cuenta-g">Febrero de 2027</div>
       <div class="reloj" id="ev-reloj" hidden>
         <div><b id="r-d">0</b><span>días</span></div><div><b id="r-h">00</b><span>horas</span></div>
         <div><b id="r-m">00</b><span>min</span></div><div><b id="r-s">00</b><span>seg</span></div>
@@ -154,12 +178,32 @@ nav svg{width:22px;height:22px;fill:currentColor}
       <div class="ev-desc" id="ev-desc">Entra con el launcher, pulsa Jugar y apareces directo en el servidor, con los mismos mods que todos.</div>
     </div>
   </div>
+  <div class="inscribe" id="inscripcion">
+    <div><h3 id="ins-t">Inscríbete para jugar</h3><p id="ins-p">La inscripción se hace en nuestro Discord: entra, apúntate y ahí mismo te avisamos si estás dentro.</p></div>
+    <a class="btn" id="ins-b" href="https://discord.gg/kaXSKQ5ZnJ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg><span id="ins-bt">Inscribirme en el Discord</span></a>
+  </div>
   <div class="reglas"><h3>Reglas</h3><ol id="ev-reglas">
     <li>Respeta a todos los jugadores, en el chat y en el chat de voz.</li>
     <li>Nada de trampas: ni mods extra ni paquetes de texturas de rayos X. El servidor lo revisa al entrar.</li>
     <li>No aproveches fallos del juego o del servidor; si encuentras uno, avísalo en el Discord.</li>
     <li>Haz caso al staff durante el evento.</li>
   </ol></div>
+</div></section>
+
+<style>
+.gente{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin-top:34px}
+.gente div{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.gente i{width:40px;height:40px;border-radius:8px;flex:none;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px;background:rgba(255,255,255,.1);color:#fff}
+.gente canvas{width:40px;height:40px;border-radius:8px;flex:none;image-rendering:pixelated}
+.gente b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pronto{margin-top:34px;padding:34px 26px;border-radius:20px;border:1px dashed rgba(255,255,255,.22);text-align:center;color:#d8d8de}
+.pronto b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+</style>
+<section id="participantes"><div class="wrap">
+  <h2>Participantes</h2>
+  <p class="sub" id="par-sub">Quiénes van a intentar sobrevivir.</p>
+  <div class="pronto" id="par-pronto"><b>Se anunciarán pronto</b>Los que queden inscritos aparecerán aquí.</div>
+  <div class="gente" id="par-lista" hidden></div>
 </div></section>
 
 <style>
@@ -411,6 +455,10 @@ footer img{height:26px;opacity:.9}
     if (ev.titulo) $('ev-titulo').textContent = ev.titulo;
     if (ev.descripcion) $('ev-desc').textContent = ev.descripcion;
     if (Array.isArray(ev.reglas) && ev.reglas.length) $('ev-reglas').innerHTML = ev.reglas.map(r => `<li>${esc(r)}</li>`).join('');
+    if (ev.inscripcionCerrada) {
+      $('ins-t').textContent = 'Inscripciones cerradas'; $('ins-p').textContent = 'Ya no quedan cupos para este evento. En el Discord avisamos del próximo y puedes seguirlo en directo.'; $('ins-bt').textContent = 'Entrar al Discord';
+    }
+    pintarGente(Array.isArray(ev.participantes) ? ev.participantes.filter(n => typeof n === 'string' && n.trim()).slice(0, 200) : []);
     const inicio = ev.activo && ev.inicio ? new Date(ev.inicio).getTime() : NaN;
     if (isNaN(inicio)) return;
     const tick = () => {
@@ -435,6 +483,36 @@ footer img{height:26px;opacity:.9}
     };
     tick();
   }).catch(() => {});
+
+  // Participantes (panel → Evento → Participantes). Si pusieron su skin en el launcher, sale su cara; si no, su inicial
+  function pintarGente(l) {
+    if (!l.length) return;
+    $('par-pronto').hidden = true; $('par-lista').hidden = false;
+    $('par-sub').textContent = `${l.length} ${l.length === 1 ? 'jugador va' : 'jugadores van'} a intentar sobrevivir.`;
+    $('par-lista').innerHTML = l.map(n => `<div><i>${esc([...n.trim()][0].toUpperCase())}</i><b title="${esc(n.trim())}">${esc(n.trim())}</b></div>`).join('');
+    [...$('par-lista').children].forEach((d, i) => {
+      const n = l[i].trim();
+      if (!/^\w{3,16}$/.test(n)) return;
+      fetch(`${API}/skins/${n}.png`).then(r => r.ok ? r.blob() : null).then(b => b && createImageBitmap(b)).then(im => {
+        if (!im) return;
+        const c = document.createElement('canvas'); c.width = c.height = 8;
+        const g = c.getContext('2d'); g.drawImage(im, 8, 8, 8, 8, 0, 0, 8, 8); g.drawImage(im, 40, 8, 8, 8, 0, 0, 8, 8);
+        d.firstChild.replaceWith(c);
+      }).catch(() => {});
+    });
+  }
+
+  // Teaser: no se descarga hasta que le das a reproducir. Si el navegador no puede leerlo por partes (Safari), se baja entero y se reproduce
+  {
+    const v = $('tz'), b = $('tz-play'); let entero = false;
+    const ya = () => v.play().catch(() => {});
+    b.addEventListener('click', () => { b.hidden = true; v.controls = true; ya(); });
+    v.addEventListener('error', () => {
+      if (entero) return; entero = true;
+      fetch('teaser.mp4').then(r => r.blob()).then(x => { v.src = URL.createObjectURL(new Blob([x], { type: 'video/mp4' })); ya(); }).catch(() => {});
+    });
+    v.addEventListener('ended', () => { v.controls = false; v.load(); b.hidden = false; });
+  }
 
   // Estado del servidor (el worker lo consulta; la IP no aparece en la página)
   const estado = () => fetch(API + '/launcher/estado.json').then(r => r.ok ? r.json() : null).then(d => {

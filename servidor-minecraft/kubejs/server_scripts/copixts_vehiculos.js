@@ -2,7 +2,8 @@
 //  Copixts Co. - VEHÍCULOS ABANDONADOS por el mapa   (28/12/2026)
 //    /evento vehiculos           los reparte (o dice cuántos hay si ya están puestos)
 //    /evento vehiculos borrar    quita los que nadie ha usado... y permite repartirlos otra vez
-//  Se reparten SOLOS cuando Chunky termina de generar el mapa (una sola vez por mundo).
+//  Se reparten SOLOS cuando Chunky termina de generar el mapa (una sola vez por mundo). Si el servidor se apaga a mitad
+//  del reparto, al volver a encender se quitan los que hubiera y se reparten de nuevo, sin escribir nada (29/12/2026).
 //  Dónde: calles de las 5 ciudades, gasolineras, moteles, pueblos y cabañas abandonadas.
 //  Son vehículos del mod de MrCrayfish. Unos 2 de cada 3 arrancan; al resto le falta el MOTOR (se fabrica o se
 //  le quita a otro) y todos salen golpeados. No gastan gasolina (fuelEnabled=false en config del mod).
@@ -161,18 +162,19 @@ function vehFin(server) {
   if (leer(server, 'copixts_vehiculos_aviso', '') == '') { guardar(server, 'copixts_vehiculos_aviso', 'si'); vehDecir(server, 'EL MAPA ESTÁ COMPLETO. Escribe stop y vuelve a abrir el servidor una vez, para que vuelva el mod Harder Spawners.', 'gold') }
   VEH = null
 }
-function vehBorrar(server) {                           // recorre los sitios y quita los que siguen donde se pusieron
+function vehBorrar(server, luego) {                           // recorre los sitios y quita los que siguen donde se pusieron
   var l = []; try { l = JSON.parse(leer(server, 'copixts_vehiculos_lista', '') || '[]') || [] } catch (e) { }
   VEH_CP = Java.loadClass('net.minecraft.world.level.ChunkPos')
-  VEH = { id: Date.now(), cola: l, sig: 0, enCurso: 0, quitados: 0, lista: [], borrando: true }
+  VEH = { id: Date.now(), cola: l, sig: 0, enCurso: 0, quitados: 0, lista: [], borrando: true, luego: luego }
   vehBorrarPaso(server)
 }
 var VEH_CP = null
 function vehBorrarPaso(server) {
   if (VEH.sig >= VEH.cola.length) {
     if (VEH.enCurso > 0) { server.scheduleInTicks(20, () => vehBorrarPaso(server)); return }
-    var n = VEH.quitados
-    guardar(server, 'copixts_vehiculos', 'borrados'); guardar(server, 'copixts_vehiculos_lista', ''); VEH = null
+    var n = VEH.quitados, luego = VEH.luego
+    guardar(server, 'copixts_vehiculos', luego ? 'a medias' : 'borrados'); guardar(server, 'copixts_vehiculos_lista', ''); VEH = null
+    if (luego) { console.info('[Copixts] Vehículos: quitados ' + n + ' del reparto que quedó a medias.'); luego(); return }
     vehDecir(server, n + ' vehículos quitados (los que alguien se llevó lejos siguen ahí). Para repartir otros: /evento vehiculos', 'green')
     return
   }
@@ -193,30 +195,41 @@ function vehBorrarUno(server, v, veces) {
 
 // se reparten solos al acabar la pregeneración (una vez por mundo). Chunky arranca DESPUÉS que KubeJS: se le pide el
 // aviso a los 5 s de encender (y también tras /reload)
+// 29/12/2026: antes, si los vehículos quedaban "a medias", ya no se escuchaba a Chunky: el mapa nunca se daba por
+// completo y Harder Spawners no volvía. Además, si el servidor se caía generando, Chunky seguía "por donde iba" y los
+// trozos que no llegaron a guardarse quedaban vacíos (264 el 28/12). Ahora el mapa solo vale si en ESTE encendido se dio
+// una pasada completa desde el principio (lo ya hecho se salta: 1-2 minutos).
 var vehPregenLista = false, vehAviso = 0
 // marca para iniciar.ps1: con ella vuelve a poner Harder Spawners, que se aparta mientras se genera el mapa
 function vehMarcaMapa() { try { JsonIO.write((MODO_PRUEBAS ? 'mundo-pruebas' : 'world') + '/copixts-mapa.json', { listo: true }) } catch (e) { console.error('[Copixts] No pude marcar el mapa como listo: ' + e) } }
+function vehFaltan(server) { var v = leer(server, 'copixts_vehiculos', ''); return v == '' || v == 'a medias' }
 function vehPedirAviso(server) {
   vehAviso++
-  var v = leer(server, 'copixts_vehiculos', '')
-  if (v == 'a medias' && !VEH) console.info('[Copixts] Vehículos: el reparto quedó a medias (se apagó el servidor). Quita los puestos con: evento vehiculos borrar  y repite: evento vehiculos')
-  if (leer(server, 'copixts_pregen_fin', '') == 'si') vehMarcaMapa()
-  if (v != '') { vehAviso = 99; return }
-  if (leer(server, 'copixts_pregen_fin', '') == 'si') { vehPregenLista = true; vehAviso = 99; return }
+  if (leer(server, 'copixts_pregen_fin', '') == 'si') { vehMarcaMapa(); vehAviso = 99; if (vehFaltan(server)) vehRepartir(server); return }
   try {
     Java.loadClass('org.popcraft.chunky.ChunkyProvider').get().getApi().onGenerationProgress(e => { if (e.complete() && Number(e.chunks()) >= VEH_MAPA_MIN && String(e.world()).indexOf('overworld') >= 0) vehPregenLista = true })
     vehAviso = 99
   } catch (e) { if (vehAviso == 5) console.warn('[Copixts] Vehículos: no se podrán repartir solos al acabar el mapa (' + e + '). Usa: evento vehiculos') }
+}
+function vehRepartir(server) {
+  if (VEH) return
+  if (leer(server, 'copixts_vehiculos', '') != 'a medias') { vehEmpezar(server, ''); return }
+  vehBorrar(server, () => vehEmpezar(server, ''))
 }
 ServerEvents.tick(event => {
   if (Number(event.server.getTickCount()) % 100 != 0) return
   var s = event.server
   if (vehAviso < 5) vehPedirAviso(s)
   if (!vehPregenLista) return
-  vehPregenLista = false; guardar(s, 'copixts_pregen_fin', 'si')
+  vehPregenLista = false
+  if (vehTerrenoEvento(s) && !pregenDesdeCero) {
+    console.info('[Copixts] Chunky terminó, pero el servidor se había apagado a mitad: se repasa el mapa entero por si quedó algún hueco (1-2 minutos).')
+    empezarPregen(s); return
+  }
+  guardar(s, 'copixts_pregen_fin', 'si')
   vehMarcaMapa()
-  console.info('[Copixts] EL MAPA YA ESTÁ GENERADO. Ahora se reparten los vehículos: espera al "Listo" antes de apagar.')
-  if (leer(s, 'copixts_vehiculos', '') == '') vehEmpezar(s, '')
+  console.info('[Copixts] EL MAPA YA ESTÁ GENERADO.' + (vehFaltan(s) ? ' Ahora se reparten los vehículos: espera a "EL MAPA ESTÁ COMPLETO" antes de apagar.' : ''))
+  if (vehFaltan(s)) vehRepartir(s)
 })
 
 ServerEvents.commandRegistry(event => {
@@ -225,9 +238,11 @@ ServerEvents.commandRegistry(event => {
   event.register(Commands.literal('evento').requires(s => s.hasPermission(2))
     .then(Commands.literal('vehiculos').executes(ctx => ok4(ctx, s => {
       if (VEH) { responder(ctx, VEH.borrando ? 'Se están borrando los vehículos: espera un momento.' : 'Ya se están repartiendo: ' + VEH.lista.length + ' puestos hasta ahora.'); return }
+      if (vehTerrenoEvento(s) && leer(s, 'copixts_pregen_fin', '') != 'si') { responder(ctx, 'El mapa todavía se está generando. Los vehículos se ponen solos al terminar: no hace falta este comando.'); return }
       var v = leer(s, 'copixts_vehiculos', '')
       if (v != '' && v != 'borrados' && v != 'a medias') { responder(ctx, 'Ya hay ' + v + ' vehículos repartidos. Para quitarlos y repartir otros: /evento vehiculos borrar'); return }
-      vehEmpezar(s, quien(ctx)); responder(ctx, 'Repartiendo vehículos por el mapa. Tarda unos minutos; al acabar avisa.')
+      if (v == 'a medias') vehRepartir(s); else vehEmpezar(s, quien(ctx))
+      responder(ctx, 'Repartiendo vehículos por el mapa. Tarda unos minutos; al acabar avisa.')
     })).then(Commands.literal('borrar').executes(ctx => ok4(ctx, s => {
       if (VEH) { responder(ctx, 'Espera a que termine lo que está haciendo con los vehículos.'); return }
       vehBorrar(s); responder(ctx, 'Quitando los vehículos que nadie ha movido...')

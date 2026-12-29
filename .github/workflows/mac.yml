@@ -1,14 +1,15 @@
 # Copixts Co.: versión de MAC del launcher.
 # GitHub muchas veces no tiene equipos Mac libres y cancela la compilación a los 15 minutos. Antes se reintentaba
-# unas pocas veces y la versión salía sin Mac (1.1.13, 1.1.14 y 1.1.16). Ahora, cada hora se mira si a la última
-# versión publicada le falta el .dmg y, si le falta, se intenta otra vez (cambiando de tipo de equipo) hasta que salga.
+# unas pocas veces y la versión salía sin Mac (1.1.13, 1.1.14 y 1.1.16). Ahora, cada media hora se mira si a la
+# última versión publicada le falta el .dmg y, si le falta, se piden a la vez los tres tipos de equipo Mac: el primero
+# que consiga sitio la compila y la publica. Se repite hasta que salga.
 name: Launcher Mac
 on:
   workflow_run:
     workflows: ["Launcher Build"]
     types: [completed]
   schedule:
-    - cron: '23 * * * *'
+    - cron: '23,53 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -24,51 +25,66 @@ jobs:
     outputs:
       falta: ${{ steps.r.outputs.falta }}
       version: ${{ steps.r.outputs.version }}
-      equipo: ${{ steps.r.outputs.equipo }}
     steps:
       - name: Mirar si a la última versión le falta Mac
         id: r
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          N: ${{ github.run_number }}
         run: |
           VERSION=$(gh release view -R "$REPO" --json tagName --jq .tagName)
           HAY=$(gh release view "$VERSION" -R "$REPO" --json assets --jq '[.assets[].name | select(endswith("mac-universal.dmg"))] | length')
-          EQUIPOS=(macos-latest macos-15 macos-15-intel)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "equipo=${EQUIPOS[$((N % 3))]}" >> "$GITHUB_OUTPUT"
           if [ "$HAY" = "0" ]; then echo "falta=si" >> "$GITHUB_OUTPUT"; echo "A la $VERSION le falta Mac"; else echo "falta=no" >> "$GITHUB_OUTPUT"; echo "La $VERSION ya tiene Mac"; fi
 
   mac:
     needs: revisar
     if: needs.revisar.outputs.falta == 'si'
-    runs-on: ${{ needs.revisar.outputs.equipo }}
+    strategy:
+      fail-fast: false
+      matrix:
+        equipo: [macos-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.equipo }}
     timeout-minutes: 45
     steps:
+      - name: ¿La publicó ya otro equipo?
+        id: ya
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          N=$(gh release view "${{ needs.revisar.outputs.version }}" -R "${{ github.repository }}" --json assets --jq '[.assets[].name | select(endswith("mac-universal.dmg"))] | length')
+          echo "hay=$N" >> "$GITHUB_OUTPUT"
+
       - name: Código de esa versión
+        if: steps.ya.outputs.hay == '0'
         uses: actions/checkout@v4
         with:
           ref: ${{ needs.revisar.outputs.version }}
 
       - uses: actions/setup-node@v4
+        if: steps.ya.outputs.hay == '0'
         with:
           node-version: 22.x
 
       - uses: actions/setup-python@v5
+        if: steps.ya.outputs.hay == '0'
         with:
           python-version: 3.x
 
       - run: npm ci
+        if: steps.ya.outputs.hay == '0'
         shell: bash
 
       - name: Compilar y publicar
+        if: steps.ya.outputs.hay == '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
         shell: bash
 
       - name: Comprobar que la app abre y que la firma es válida
+        if: steps.ya.outputs.hay == '0'
         shell: bash
         run: |
           APP="dist/mac-universal/Copixts Co Launcher.app"
@@ -83,9 +99,9 @@ jobs:
           head -50 /tmp/launcher.log
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.ya.outputs.hay == '0'
         with:
-          name: prueba-mac
+          name: prueba-${{ matrix.equipo }}
           path: |
             /tmp/pantalla.png
             /tmp/launcher.log

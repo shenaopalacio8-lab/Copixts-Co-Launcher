@@ -227,6 +227,10 @@
         <label for="evReglas">Reglas (una por línea)</label>
         <textarea id="evReglas" style="min-height:150px" placeholder="Nada de trampas: ni mods extra ni texturas de rayos X."></textarea>
         <div class="muted" style="margin-top:8px">Si dejas las reglas vacías, la página muestra unas reglas básicas (respeto, sin trampas, sin aprovechar fallos, hacer caso al staff).</div>
+        <label for="evGente">Participantes (uno por línea, con su nombre de Minecraft)</label>
+        <textarea id="evGente" style="min-height:150px" placeholder="Copixts_By"></textarea>
+        <div class="muted" style="margin-top:8px"><span id="evGenteN">0 participantes</span>. Vacío: la página dice "Se anunciarán pronto". No es la lista blanca: esto solo se ve en la página.</div>
+        <label class="chk"><input type="checkbox" id="evCerrada"> Inscripciones cerradas (la página avisa que ya no hay cupos)</label>
         <div class="tools"><button class="primary" id="saveEventoWeb">Guardar</button></div>
       </div>
     </section>
@@ -477,6 +481,9 @@ function rellenarEvento() {
   $('#evExentos').value = (ev.exentos || []).join('\n');
   $('#evDesc').value = ev.descripcion || '';
   $('#evReglas').value = (ev.reglas || []).join('\n');
+  $('#evGente').value = (ev.participantes || []).join('\n');
+  $('#evCerrada').checked = !!ev.inscripcionCerrada;
+  contarGente();
   previewEvento();
 }
 const faltaTxt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), p = n => String(n).padStart(2, '0'); return (d ? d + 'd ' : '') + `${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`; };
@@ -501,10 +508,15 @@ $('#saveEvento').onclick = () => {
     exentos: $('#evExentos').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
   } }, 'Evento guardado');
 };
+const leerGente = () => [...new Set($('#evGente').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean))].slice(0, 200);
+function contarGente() { const n = leerGente().length; $('#evGenteN').textContent = `${n} participante${n === 1 ? '' : 's'}`; }
+$('#evGente').addEventListener('input', contarGente);
 $('#saveEventoWeb').onclick = () => guardarConfig({ evento: {
   ...(config.evento || {}),
   descripcion: $('#evDesc').value.trim(),
-  reglas: $('#evReglas').value.split('\n').map(s => s.trim()).filter(Boolean)
+  reglas: $('#evReglas').value.split('\n').map(s => s.trim()).filter(Boolean),
+  participantes: leerGente(),
+  inscripcionCerrada: $('#evCerrada').checked
 } }, 'Texto de la página guardado');
 
 /* ---------- fallos ---------- */
