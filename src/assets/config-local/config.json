@@ -5,5 +5,16 @@
     "client_id": "",
     "dataDirectory": "CopixtsCo",
     "rss": null,
-    "skinServer": "https://copixts-launcher.shenaopalacio8.workers.dev"
+    "skinServer": "https://copixts-launcher.shenaopalacio8.workers.dev",
+    "evento": {
+        "activo": true,
+        "titulo": "Biohazard",
+        "inicio": "2027-02-02T01:00:00.000Z",
+        "bloquear": false,
+        "exentos": [],
+        "descripcion": "",
+        "reglas": [],
+        "participantes": [],
+        "inscripcionCerrada": false
+    }
 }

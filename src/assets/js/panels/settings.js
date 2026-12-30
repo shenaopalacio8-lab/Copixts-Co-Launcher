@@ -171,33 +171,32 @@ class Settings {
         javaPathText.textContent = `${await appdata()}/${process.platform == 'darwin' ? this.config.dataDirectory : `.${this.config.dataDirectory}`}/runtime`;
 
         let configClient = await this.db.readData('configClient')
-        let javaPath = configClient?.java_config?.java_path || 'Utiliser la version de java livre avec le launcher';
+        let javaPath = configClient?.java_config?.java_path || 'El Java que trae el launcher (recomendado)';
         let javaPathInputTxt = document.querySelector(".java-path-input-text");
         let javaPathInputFile = document.querySelector(".java-path-input-file");
         javaPathInputTxt.value = javaPath;
 
-        document.querySelector(".java-path-set").addEventListener("click", async () => {
+        document.querySelector(".java-path-set").addEventListener("click", () => {
             javaPathInputFile.value = '';
             javaPathInputFile.click();
-            await new Promise((resolve) => {
-                let interval;
-                interval = setInterval(() => {
-                    if (javaPathInputFile.value != '') resolve(clearInterval(interval));
-                }, 100);
-            });
-
-            if (javaPathInputFile.value.replace(".exe", '').endsWith("java") || javaPathInputFile.value.replace(".exe", '').endsWith("javaw")) {
-                let configClient = await this.db.readData('configClient')
-                let file = javaPathInputFile.files[0].path;
-                javaPathInputTxt.value = file;
-                configClient.java_config.java_path = file
-                await this.db.updateData('configClient', configClient);
-            } else alert("El archivo debe llamarse java o javaw");
+        });
+        // Copixts Co.: con Electron 32 o más nuevo un archivo ya no dice su ruta (file.path), y elegir un Java dejaba el ajuste vacío
+        javaPathInputFile.addEventListener('change', async () => {
+            const elegido = javaPathInputFile.files[0];
+            if (!elegido) return;
+            const file = require('electron').webUtils.getPathForFile(elegido);
+            if (!/(^|[\\/])javaw?(\.exe)?$/i.test(file)) {
+                return new popup().openPopup({ title: 'Ese archivo no es Java', content: 'Elige el archivo <b>java</b> o <b>javaw</b> (está en la carpeta "bin" de Java 17).', options: true });
+            }
+            let configClient = await this.db.readData('configClient')
+            javaPathInputTxt.value = file;
+            configClient.java_config.java_path = file
+            await this.db.updateData('configClient', configClient);
         });
 
         document.querySelector(".java-path-reset").addEventListener("click", async () => {
             let configClient = await this.db.readData('configClient')
-            javaPathInputTxt.value = 'Utiliser la version de java livre avec le launcher';
+            javaPathInputTxt.value = 'El Java que trae el launcher (recomendado)';
             configClient.java_config.java_path = null
             await this.db.updateData('configClient', configClient);
         });
@@ -214,13 +213,17 @@ class Settings {
         width.value = resolution.width;
         height.value = resolution.height;
 
+        // una medida vacía o absurda hacía que Minecraft no abriera
+        const medida = (campo, min, max, normal) => { const n = parseInt(campo.value, 10); campo.value = n ? Math.min(max, Math.max(min, n)) : normal; };
         width.addEventListener("change", async () => {
+            medida(width, 640, 7680, 1280);
             let configClient = await this.db.readData('configClient')
             configClient.game_config.screen_size.width = width.value;
             await this.db.updateData('configClient', configClient);
         })
 
         height.addEventListener("change", async () => {
+            medida(height, 480, 4320, 720);
             let configClient = await this.db.readData('configClient')
             configClient.game_config.screen_size.height = height.value;
             await this.db.updateData('configClient', configClient);
@@ -244,14 +247,15 @@ class Settings {
         maxDownloadFilesInput.value = maxDownloadFiles;
 
         maxDownloadFilesInput.addEventListener("change", async () => {
+            maxDownloadFilesInput.value = Math.min(30, Math.max(1, parseInt(maxDownloadFilesInput.value, 10) || 10));
             let configClient = await this.db.readData('configClient')
-            configClient.launcher_config.download_multi = maxDownloadFilesInput.value;
+            configClient.launcher_config.download_multi = Number(maxDownloadFilesInput.value);
             await this.db.updateData('configClient', configClient);
         })
 
         maxDownloadFilesReset.addEventListener("click", async () => {
             let configClient = await this.db.readData('configClient')
-            maxDownloadFilesInput.value = 5
+            maxDownloadFilesInput.value = 10
             configClient.launcher_config.download_multi = 10;
             await this.db.updateData('configClient', configClient);
         })

@@ -19,12 +19,27 @@ const sinHosting = !/^https?:\/\//.test(url) || url.includes('TU-');
 function local(nombre) {
     return JSON.parse(fs.readFileSync(`${__dirname}/assets/config-local/${nombre}`, 'utf8'));
 }
+// Copixts Co. (30/12/2026): se guarda la última copia buena. Si el servidor del launcher falla, se usa esa (con la dirección, la
+// fecha y los ajustes de ahora) antes que la incluida en el programa, que puede ser de hace meses.
+const copia = nombre => `copixts-copia:${nombre}`;
 async function leer(nombre) {
     if (!sinHosting) {
+        for (let intento = 0; intento < 2; intento++) {
+            try {
+                const res = await nodeFetch(`${url}/${nombre}${noCache()}`, { timeout: 8000 });
+                if (res.status === 200) {
+                    const datos = await res.json();
+                    try { localStorage.setItem(copia(nombre), JSON.stringify(datos)); } catch (e) { }
+                    return datos;
+                }
+                console.warn(`${nombre}: el servidor respondió ${res.status}`);
+            } catch (e) { console.warn(`No se pudo descargar ${nombre} (intento ${intento + 1})`, e?.message || e); }
+            if (!intento) await new Promise(r => setTimeout(r, 1200));
+        }
         try {
-            const res = await nodeFetch(`${url}/${nombre}${noCache()}`, { timeout: 8000 });
-            if (res.status === 200) return await res.json();
-        } catch (e) { console.warn(`No se pudo descargar ${nombre}, se usa la copia incluida`, e); }
+            const g = JSON.parse(localStorage.getItem(copia(nombre)) || 'null');
+            if (g) { if (nombre === 'config.json') g.maintenance = false; return g; }
+        } catch (e) { }
     }
     return local(nombre);
 }

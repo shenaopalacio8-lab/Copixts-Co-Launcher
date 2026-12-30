@@ -57,6 +57,17 @@ class Splash {
 
         // Copixts Co.: si no se pueden buscar actualizaciones (sin internet o
         // sin repositorio configurado) el launcher abre igual.
+        // vigía: si GitHub no contesta o la descarga se para, el launcher abre igual y lo intenta la próxima vez
+        let ultimo = Date.now(), espera = 25000;
+        const vigia = setInterval(() => {
+            if (this.checked) return clearInterval(vigia);
+            if (Date.now() - ultimo < espera) return;
+            clearInterval(vigia);
+            console.warn('La actualización no avanza: se abre el launcher igual');
+            this.progress.classList.remove('show');
+            this.maintenanceCheck();
+        }, 1000);
+
         ipcRenderer.invoke('update-app').then(res => {
             if (!res) this.maintenanceCheck(); // sin sistema de actualizaciones: abrir igual
         }).catch(err => {
@@ -66,6 +77,8 @@ class Splash {
 
         ipcRenderer.on('updateAvailable', () => {
             this.setStatus(`¡Actualización disponible!`);
+            ultimo = Date.now(); espera = 60000;
+            if (os.platform() != 'win32') clearInterval(vigia);        // ahí se espera a que pulse Descargar
             if (os.platform() == 'win32') {
                 this.toggleProgress();
                 ipcRenderer.send('start-update');
@@ -79,12 +92,15 @@ class Splash {
         })
 
         ipcRenderer.on('download-progress', (event, progress) => {
+            ultimo = Date.now();
+            if (progress.percent >= 99.9) { espera = 300000; this.setStatus('Instalando... el launcher se vuelve a abrir solo'); }
+            else if (progress.percent) this.setStatus(`Descargando la versión nueva... ${Math.floor(progress.percent)}%`);
             ipcRenderer.send('update-window-progress', { progress: progress.transferred, size: progress.total })
             this.setProgress(progress.transferred, progress.total);
         })
 
         ipcRenderer.on('update-not-available', () => {
-            console.error("Sin actualizaciones");
+            console.log("Sin actualizaciones");
             this.maintenanceCheck();
         })
     }
@@ -98,24 +114,19 @@ class Splash {
         }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
     }
 
+    // Mac y Linux: el jugador la descarga. (Antes dependía de tres consultas a GitHub y si una fallaba la ventana se quedaba trabada.)
     async dowloadUpdate() {
-        const repoURL = pkg.repository.url.replace("git+", "").replace(".git", "").replace("https://github.com/", "").split("/");
-        const githubAPI = await nodeFetch('https://api.github.com').then(res => res.json()).catch(err => err);
-
-        const githubAPIRepoURL = githubAPI.repository_url.replace("{owner}", repoURL[0]).replace("{repo}", repoURL[1]);
-        const githubAPIRepo = await nodeFetch(githubAPIRepoURL).then(res => res.json()).catch(err => err);
-
-        const releases_url = await nodeFetch(githubAPIRepo.releases_url.replace("{/id}", '')).then(res => res.json()).catch(err => err);
-        const latestRelease = releases_url[0].assets;
-        let latest;
-
-        if (os.platform() == 'darwin') latest = this.getLatestReleaseForOS('mac', '.dmg', latestRelease);
-        else if (os.platform() == 'linux') latest = this.getLatestReleaseForOS('linux', '.appimage', latestRelease);
-
-
+        const pagina = 'https://copixts-co.pages.dev/';
+        let enlace = pagina;
+        try {
+            const repo = pkg.repository.url.match(/github\.com\/([^/]+\/[^/.]+)/)[1];
+            const rel = await nodeFetch(`https://api.github.com/repos/${repo}/releases/latest`, { timeout: 8000 }).then(res => res.json());
+            const archivo = os.platform() == 'darwin' ? this.getLatestReleaseForOS('mac', '.dmg', rel.assets || []) : this.getLatestReleaseForOS('linux', '.appimage', rel.assets || []);
+            enlace = archivo?.browser_download_url || pagina;
+        } catch (e) { console.warn('No se pudo leer la última versión en GitHub: se abre la página', e?.message || e); }
         this.setStatus(`¡Actualización disponible!<br><div class="download-update">Descargar</div>`);
         document.querySelector(".download-update").addEventListener("click", () => {
-            shell.openExternal(latest?.browser_download_url || 'https://copixts-co.pages.dev/');
+            shell.openExternal(enlace);
             return this.shutdown("Descargando...");
         });
     }

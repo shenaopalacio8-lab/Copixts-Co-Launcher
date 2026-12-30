@@ -82,6 +82,8 @@ async function accountSelect(data) {
 // Copixts Co.: cabeza del jugador (premium desde Mojang, no premium desde su skin elegida)
 async function headplayer(account) {
     let el = document.querySelector(".player-head");
+    let nombre = document.querySelector(".player-nombre");
+    if (nombre) { nombre.textContent = account?.name || ''; let t = document.createElement('small'); t.textContent = account?.meta?.type === 'Xbox' ? 'PREMIUM' : 'NO PREMIUM'; if (account?.name) nombre.appendChild(t); }
     let found = await resolveSkin(account);
     let head = found ? await headDataURL(found.data).catch(() => null) : null;
     el.style.backgroundImage = head ? `url(${head})` : '';
@@ -153,14 +155,19 @@ function mcPing(host, port, timeout = 5000) {
     });
 }
 
+// ¿respondió el servidor la última vez? null = todavía no se sabe
+let ultimoEstado = null;
+function servidorEncendido() { return ultimoEstado; }
+
 function paintStatus(online, ms, players) {
+    ultimoEstado = !!online;
     let statusServerElement = document.querySelector('.server-status-text')
     let playersBox = document.querySelector('.status-player-count')
     let playersOnline = document.querySelector('.status-player-count .player-count')
     if (!statusServerElement || !playersBox || !playersOnline) return
     statusServerElement.classList.toggle('red', !online)
     playersBox.classList.toggle('red', !online)
-    statusServerElement.innerHTML = online ? `En línea - ${ms} ms` : `Cerrado - 0 ms`
+    statusServerElement.innerHTML = online ? `En línea - ${ms} ms` : `Apagado ahora`
     playersOnline.innerHTML = online ? String(players) : '0'
 }
 
@@ -197,5 +204,6 @@ export {
     accountSelect as accountSelect,
     slider as Slider,
     pkg as pkg,
-    setStatus as setStatus
+    setStatus as setStatus,
+    servidorEncendido as servidorEncendido
 }

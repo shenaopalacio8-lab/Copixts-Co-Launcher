@@ -37,7 +37,7 @@ class Launcher {
         this.createPanels(Login, Home, Settings);
         document.querySelectorAll('.enlace-legal').forEach(a => a.addEventListener('click', () => require('electron').shell.openExternal('https://copixts-co.pages.dev/legal')));
         document.querySelectorAll('.enlace-ayuda').forEach(a => a.addEventListener('click', () => require('electron').shell.openExternal('https://discord.gg/kaXSKQ5ZnJ')));
-        this.startLauncher();
+        await this.startLauncher();
         subirSkinPendiente(this.db); // skins que no llegaron al servidor la vez anterior
     }
 
@@ -180,6 +180,7 @@ class Launcher {
         let configClient = await this.db.readData('configClient')
         let account_selected = configClient ? configClient.account_selected : null
         let popupRefresh = new popup();
+        const caducadas = [];
 
         if (accounts?.length) {
             for (let account of accounts) {
@@ -197,15 +198,27 @@ class Launcher {
                         background: false
                     });
 
-                    let refresh_accounts = await new Microsoft(this.config.client_id).refresh(account);
+                    // Copixts Co. (30/12/2026): antes, si Microsoft o el internet fallaban un momento, el launcher BORRABA la cuenta
+                    // premium o se quedaba trabado en "Conectando". Ahora solo se quita si Microsoft dice que la sesión ya no
+                    // vale; con cualquier otro fallo se conserva (al pulsar JUGAR se vuelve a renovar).
+                    let refresh_accounts = await conTope(new Microsoft(this.config.client_id).refresh(account), 20000)
+                        .catch(e => ({ error: String(e?.message || e), errorType: 'network' }));
+
+                    if (refresh_accounts?.error && !sesionCaducada(refresh_accounts)) {
+                        console.warn(`[Account] ${account.name}: no se pudo renovar ahora, se conserva la cuenta`, refresh_accounts);
+                        await addAccount(account)
+                        if (account_ID == account_selected) await accountSelect(account)
+                        continue;
+                    }
 
                     if (refresh_accounts.error) {
                         await this.db.deleteData('accounts', account_ID)
+                        caducadas.push(account.name);
                         if (account_ID == account_selected) {
                             configClient.account_selected = null
                             await this.db.updateData('configClient', configClient)
                         }
-                        console.error(`[Account] ${account.name}: ${refresh_accounts.errorMessage}`);
+                        console.error(`[Account] ${account.name}: ${refresh_accounts.errorMessage || refresh_accounts.error}`);
                         continue;
                     }
 
@@ -285,24 +298,29 @@ class Launcher {
             configClient = await this.db.readData('configClient')
             account_selected = configClient ? configClient.account_selected : null
 
-            if (!account_selected) {
-                let uuid = accounts[0].ID
-                if (uuid) {
-                    configClient.account_selected = uuid
-                    await this.db.updateData('configClient', configClient)
-                    accountSelect(uuid)
-                }
+            // (antes esto daba error al quedarse sin cuentas y el launcher no pasaba de "Conectando")
+            const avisar = () => { if (caducadas.length) new popup().openPopup({
+                title: 'Vuelve a iniciar sesión',
+                content: `La sesión de Microsoft de <b>${caducadas.join(', ')}</b> caducó. Es normal si llevabas tiempo sin entrar o cambiaste la contraseña.`,
+                color: 'var(--color)', options: true
+            }); };
+            if (!accounts.length) {
+                configClient.account_selected = null
+                await this.db.updateData('configClient', configClient);
+                popupRefresh.closePopup()
+                changePanel("login");
+                return avisar();
             }
 
-            if (!accounts.length) {
-                config.account_selected = null
-                await this.db.updateData('configClient', config);
-                popupRefresh.closePopup()
-                return changePanel("login");
+            if (!accounts.some(a => String(a.ID) === String(account_selected))) {
+                configClient.account_selected = accounts[0].ID
+                await this.db.updateData('configClient', configClient)
+                await accountSelect(accounts[0])
             }
 
             popupRefresh.closePopup()
             changePanel("home");
+            avisar();
         } else {
             popupRefresh.closePopup()
             changePanel('login');
@@ -310,4 +328,20 @@ class Launcher {
     }
 }
 
-new Launcher().init();
+// Copixts Co.: ¿Microsoft dice claramente que hay que volver a entrar? (contraseña cambiada, permiso retirado, meses sin usarla)
+function sesionCaducada(r) {
+    return r.errorType === 'oauth2' && /invalid_grant|interaction_required|login_required|consent_required/i.test(String(r.error));
+}
+function conTope(promesa, ms) {
+    return Promise.race([promesa, new Promise((_, no) => setTimeout(() => no(new Error('Microsoft tardó demasiado en responder')), ms))]);
+}
+
+// Si algo falla al arrancar, se ve un aviso en vez de una ventana trabada
+new Launcher().init().catch(e => {
+    console.error('Error al arrancar el launcher:', e);
+    new popup().openPopup({
+        title: 'El launcher no pudo abrir bien',
+        content: `Ciérralo y vuelve a abrirlo. Si sigue igual, descárgalo de nuevo en copixts-co.pages.dev o pide ayuda en el Discord.<br><br><small style="opacity:.75">${String(e?.message || e).replace(/[<>&]/g, '')}</small>`,
+        color: 'red', options: true, exit: true
+    });
+});

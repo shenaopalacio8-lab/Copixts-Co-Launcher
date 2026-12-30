@@ -25,10 +25,11 @@ export default class popup {
         if (info.options) this.popupOptions.style.display = 'flex';
 
         if (this.popupOptions.style.display !== 'none') {
-            this.popupButton.addEventListener('click', () => {
+            // un solo oyente: antes se sumaba otro por cada aviso, y tras uno de "salir" el siguiente también cerraba el launcher
+            this.popupButton.onclick = () => {
                 if (info.exit) return ipcRenderer.send('main-window-close');
                 this.closePopup();
-            })
+            }
         }
     }
 

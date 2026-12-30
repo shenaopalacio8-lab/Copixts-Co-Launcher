@@ -67,6 +67,14 @@ else app.whenReady().then(() => {
     UpdateWindow.createWindow()
 });
 
+// Copixts Co.: si ya está abierto y le dan otra vez al icono, se enseña la ventana que hay (antes no pasaba nada y parecía roto)
+app.on('second-instance', () => {
+    const v = MainWindow.getWindow() || UpdateWindow.getWindow();
+    if (!v || v.isDestroyed()) return;
+    if (v.isMinimized()) v.restore();
+    v.show(); v.focus();
+});
+
 ipcMain.on('main-window-open', () => MainWindow.createWindow())
 ipcMain.on('main-window-dev-tools', () => MainWindow.getWindow().webContents.openDevTools({ mode: 'detach' }))
 ipcMain.on('main-window-dev-tools-close', () => MainWindow.getWindow().webContents.closeDevTools())
@@ -190,8 +198,12 @@ autoUpdater.on('update-available', () => {
     if (updateWindow) updateWindow.webContents.send('updateAvailable');
 });
 
-ipcMain.on('start-update', () => {
-    autoUpdater.downloadUpdate();
+// ¿desde dónde se pidió? Si fue la pantalla de inicio y el launcher ya abrió (descarga lenta), no se reinicia en la cara del
+// jugador: se instala sola al cerrar el launcher.
+let pedidaDesdeInicio = false;
+ipcMain.on('start-update', e => {
+    pedidaDesdeInicio = !!UpdateWindow.getWindow() && e.sender === UpdateWindow.getWindow().webContents;
+    autoUpdater.downloadUpdate().catch(() => { });      // el error ya llega por el evento 'error'
 })
 
 autoUpdater.on('update-not-available', () => {
@@ -200,6 +212,7 @@ autoUpdater.on('update-not-available', () => {
 });
 
 autoUpdater.on('update-downloaded', () => {
+    if (pedidaDesdeInicio && MainWindow.getWindow()) return;
     autoUpdater.quitAndInstall(true, true); // instala en silencio y vuelve a abrir el launcher
 });
 

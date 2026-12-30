@@ -2,7 +2,7 @@
  * @author Luuxis
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
-import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
+import { config, database, logger, changePanel, appdata, setStatus, servidorEncendido, pkg, popup } from '../utils.js'
 import videoFondo from '../utils/videoBackground.js'
 import { subirSkinPendiente } from '../utils/skins.js'
 import { modoLigero, aplicarAjustesLigeros, aplicarRendimiento, arreglarHojasNegras, asegurarPaquetes, asegurarServidorEnLista, estadoEvento, textoFalta, fechaBonita, enviarInforme, RAM_TOTAL_GB } from '../utils/copixts.js'
@@ -161,6 +161,22 @@ class Home {
             options: true
         });
         return false;
+    }
+
+    // Copixts Co.: con el servidor apagado, el juego tardaba minutos en abrir para acabar en "conexión rechazada". Se avisa antes.
+    async seguirApagado() {
+        if (servidorEncendido() !== false) return true;
+        return new Promise(res => {
+            const p = new popup();
+            p.openPopup({
+                title: 'El servidor está apagado',
+                content: `<div style="text-align:left">Se enciende para el evento y las pruebas; los avisos salen en el Discord.<br><br>Si abres Minecraft ahora, no podrás entrar hasta que esté encendido.
+                    <div style="display:flex;margin-top:16px"><button id="abrir-igual" class="boton-informe" style="flex:1;cursor:pointer;padding:10px 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:700">Abrir Minecraft igual</button></div></div>`,
+                color: 'var(--color)', options: true
+            });
+            document.getElementById('abrir-igual').addEventListener('click', () => { p.closePopup(); res(true); });
+            document.querySelector('.popup-button').addEventListener('click', () => res(false), { once: true });
+        });
     }
 
     // Copixts Co.: muestra la versión instalada y si hay una más nueva en GitHub.
@@ -403,7 +419,7 @@ class Home {
                 instancePopup.style.display = 'flex'
             }
 
-            if (!e.target.classList.contains('instance-select') && await this.puedeJugar()) this.startGame()
+            if (!e.target.classList.contains('instance-select') && await this.puedeJugar() && await this.seguirApagado()) this.startGame()
         })
 
         instanceCloseBTN.addEventListener('click', () => instancePopup.style.display = 'none')
