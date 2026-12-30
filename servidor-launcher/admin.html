@@ -14,7 +14,7 @@
   header .brand small { font-weight:400; opacity:.7; letter-spacing:1px; }
   header .sp { flex:1; }
   .tabs { display:flex; gap:6px; overflow-x:auto; padding:12px 24px; border-bottom:1px solid var(--line); scrollbar-width:thin; }
-  .tabs button { border:1px solid var(--line); background:transparent; color:var(--muted); white-space:nowrap; }
+  .tabs button { flex:none; border:1px solid var(--line); background:transparent; color:var(--muted); white-space:nowrap; }   /* flex:none: en el móvil se montaban unas sobre otras */
   .tabs button.on { color:var(--bg); background:var(--text); border-color:var(--text); }
   main { max-width:980px; margin:0 auto; padding:24px 20px 80px; }
   section[data-tab] { display:none; } section[data-tab].on { display:block; }
@@ -44,7 +44,8 @@
   .preview .d { float:right; color:var(--muted); font-size:.8rem; }
   .preview p { margin:8px 0 0; color:#d8d8dc; white-space:pre-wrap; }
   .pill { display:inline-flex; align-items:center; gap:10px; padding:8px 14px; border-radius:999px; font-weight:800; letter-spacing:1px; font-size:.8rem; }
-  .pill::before { content:""; width:10px; height:10px; border-radius:50%; background:currentColor; box-shadow:0 0 12px currentColor; }
+  .pill::before { content:""; flex:none; width:10px; height:10px; border-radius:50%; background:currentColor; box-shadow:0 0 12px currentColor; }
+  .row > .pill { flex:none; min-width:0; }
   .pill.on { color:var(--ok); background:rgba(60,207,122,.12); } .pill.off { color:var(--bad); background:rgba(255,90,90,.12); } .pill.wait { color:var(--warn); background:rgba(245,192,74,.12); }
   .botones { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
   .botones button { flex:1; min-width:200px; min-height:52px; font-size:.8rem; }
@@ -76,6 +77,15 @@
   pre.informe { background:#0d0d10; border:1px solid var(--line); border-radius:10px; padding:14px; max-height:60vh; overflow:auto; font-size:12px; white-space:pre-wrap; word-break:break-word; }
   .tabs .num { display:inline-block; min-width:18px; padding:0 6px; margin-left:6px; border-radius:999px; background:var(--bad); color:#fff; font-size:.65rem; }
   .cuenta { font-size:2.2rem; font-weight:800; letter-spacing:2px; font-variant-numeric:tabular-nums; }
+  .lista { list-style:none; margin:0; padding:0; display:grid; }
+  .lista li { display:grid; grid-template-columns:26px 1fr auto; gap:4px 12px; align-items:center; padding:11px 0; border-top:1px solid var(--line); }
+  .lista li:first-child { border-top:0; }
+  .lista i { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-weight:800; font-size:.75rem; color:#0a0a0c; background:var(--muted); }
+  .lista .bien i { background:var(--ok); } .lista .ojo i { background:var(--warn); } .lista .mal i { background:var(--bad); color:#fff; }
+  .lista b { display:block; font-size:.95rem; } .lista span { color:var(--muted); font-size:.85rem; }
+  .guardar { position:sticky; bottom:12px; z-index:2; display:none; align-items:center; gap:12px; flex-wrap:wrap; background:#1c1c22; border:1px solid var(--warn); border-radius:12px; padding:12px 16px; margin-top:16px; }
+  .guardar.on { display:flex; } .guardar span { flex:1 1 220px; }
+  @media (max-width:560px){ .lista li { grid-template-columns:26px 1fr; } .lista li button { grid-column:2; justify-self:start; } header { padding:12px 14px; gap:10px; } header .brand { font-size:.9rem; letter-spacing:1px; white-space:nowrap; } header .brand small { display:none; } header .pill { font-size:.62rem; padding:6px 10px; white-space:nowrap; } header button { flex:none; } .tabs { padding:10px 14px; } main { padding:18px 14px 80px; } }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -112,6 +122,10 @@
 
     <!-- RESUMEN -->
     <section data-tab="resumen" class="on">
+      <div class="card">
+        <div class="row" style="align-items:center"><h2 style="margin:0">¿Está todo listo?</h2><span class="pill wait" id="lsPill" style="flex:none">Revisando…</span></div>
+        <ul class="lista" id="lsLista" style="margin-top:8px"></ul>
+      </div>
       <div class="grid2">
         <div class="card">
           <h2>Servidor de Minecraft</h2>
@@ -166,7 +180,7 @@
       <div class="muted" style="margin-bottom:12px">La primera de la lista es la que aparece arriba en el launcher. Los jugadores ven los cambios al abrir el launcher.</div>
       <div id="news"></div>
       <div class="tools" style="justify-content:space-between">
-        <button id="add">+ Nueva noticia</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="add">+ Nueva noticia</button><button id="addFecha">+ Anunciar la fecha del evento</button></div>
         <button class="primary" id="saveNews">Publicar noticias</button>
       </div>
     </section>
@@ -223,7 +237,7 @@
       <div class="card">
         <div class="muted">La página de descarga muestra la cuenta regresiva de arriba, el estado del servidor en vivo (sin enseñar la IP) y esto:</div>
         <label for="evDesc">Descripción del evento</label>
-        <textarea id="evDesc" placeholder="3 días de supervivencia en un apocalipsis zombi con más de 400 mods…"></textarea>
+        <textarea id="evDesc" placeholder="3 días de supervivencia en un apocalipsis zombi con más de 270 mods…"></textarea>
         <label for="evReglas">Reglas (una por línea)</label>
         <textarea id="evReglas" style="min-height:150px" placeholder="Nada de trampas: ni mods extra ni texturas de rayos X."></textarea>
         <div class="muted" style="margin-top:8px">Si dejas las reglas vacías, la página muestra unas reglas básicas (respeto, sin trampas, sin aprovechar fallos, hacer caso al staff).</div>
@@ -282,9 +296,10 @@
         <div class="tools"><button class="danger" id="bkUp">Restaurar</button></div>
       </div>
     </section>
+    <div class="guardar" id="sinGuardar"><span id="sinGuardarTxt"></span><button class="small" id="sinGuardarIr">Ir a guardar</button></div>
   </main>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 {
@@ -301,9 +316,21 @@ function toast(msg, bad) {
 async function api(name, method = 'GET', body) {
   const res = await fetch('/api/' + name, { method, headers: { 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || ('Error ' + res.status));
+  if (!res.ok) { const e = new Error(data.error || ('Error ' + res.status)); e.codigo = res.status; throw e; }
   return data;
 }
+/* ---------- cambios sin guardar: se avisa antes de perderlos ---------- */
+const SUCIO = {};
+const LUGAR = { noticias: 'Noticias', servidor: 'Servidor del evento', evento: 'Evento' };
+function sucio(tab, si) {
+  if (si) SUCIO[tab] = true; else delete SUCIO[tab];
+  const l = Object.keys(SUCIO);
+  $('#sinGuardar').classList.toggle('on', l.length > 0);
+  $('#sinGuardarTxt').textContent = l.length ? 'Tienes cambios sin guardar en: ' + l.map(t => LUGAR[t]).join(', ') : '';
+}
+$('#sinGuardarIr').onclick = () => go(Object.keys(SUCIO)[0]);
+window.addEventListener('beforeunload', e => { if (Object.keys(SUCIO).length) e.preventDefault(); });
+for (const t of ['servidor', 'evento']) $(`section[data-tab=${t}]`).addEventListener('input', e => { if (e.target.id !== 'iSel') sucio(t, true); });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toLocalInput = iso => { const d = iso ? new Date(iso) : new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -328,12 +355,15 @@ function pintarEstado() {
   const v = config.online === 'both' ? 'both' : String(config.online);
   $$('input[name=online]').forEach(r => r.checked = r.value === v);
 }
-async function guardarConfig(cambios, msg) {
-  const antes = { ...config };
-  Object.assign(config, cambios);
-  pintarEstado();
-  try { await api('config', 'PUT', config); toast(msg); }
-  catch (e) { config = antes; pintarEstado(); toast(e.message, true); }
+// Se parte SIEMPRE de lo que hay guardado ahora: con el panel abierto en el PC y en el móvil, uno pisaba lo del otro
+async function guardarConfig(cambios, msg, tab) {
+  try {
+    const nueva = { ...(await api('config')), ...cambios };
+    if (cambios.evento) nueva.evento = cambios.evento;
+    await api('config', 'PUT', nueva); config = nueva; pintarEstado(); toast(msg);
+    if (tab) sucio(tab, false);
+    revisarListo();
+  } catch (e) { pintarEstado(); toast(e.message, true); }
 }
 $('#abrir').onclick = () => guardarConfig({ maintenance: false }, 'Launcher abierto: ya pueden entrar');
 $('#cerrar').onclick = () => guardarConfig({ maintenance: true, maintenance_message: $('#maintMsg').value }, 'Launcher en mantenimiento');
@@ -366,7 +396,9 @@ function renderNews() {
       </div>`;
     el.addEventListener('input', e => {
       const f = e.target.dataset.f; if (!f) return;
-      news[i][f] = f === 'publish_date' ? new Date(e.target.value).toISOString() : e.target.value;
+      sucio('noticias', true);
+      if (f === 'publish_date') { const d = new Date(e.target.value); if (isNaN(d)) return; news[i][f] = d.toISOString(); }   // fecha a medio escribir: se espera
+      else news[i][f] = e.target.value;
       const pv = el.querySelector('.preview'); const dd = new Date(news[i].publish_date || Date.now());
       pv.querySelector('.t').textContent = news[i].title || 'Sin título';
       pv.querySelector('p').textContent = news[i].content;
@@ -374,7 +406,8 @@ function renderNews() {
     });
     el.addEventListener('click', e => {
       const a = e.target.dataset.a; if (!a) return;
-      if (a === 'del' && confirm('¿Borrar esta noticia?')) news.splice(i, 1);
+      if (a === 'del') { if (!confirm('¿Borrar esta noticia?')) return; news.splice(i, 1); }
+      sucio('noticias', true);
       if (a === 'up') [news[i - 1], news[i]] = [news[i], news[i - 1]];
       if (a === 'down') [news[i + 1], news[i]] = [news[i], news[i + 1]];
       renderNews();
@@ -382,9 +415,17 @@ function renderNews() {
     box.appendChild(el);
   });
 }
-$('#add').onclick = () => { news.unshift({ title: '', content: '', author: 'Copixts Co.', publish_date: new Date().toISOString() }); renderNews(); };
+$('#add').onclick = () => { news.unshift({ title: '', content: '', author: 'Copixts Co.', publish_date: new Date().toISOString() }); sucio('noticias', true); renderNews(); };
+$('#addFecha').onclick = () => {
+  const ev = config.evento;
+  if (!ev?.inicio) { toast('Primero pon la fecha en la pestaña Evento', true); return; }
+  const d = new Date(ev.inicio), h = d.toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit', hour12: true });
+  const f = d.toLocaleDateString('es-CO', { timeZone: 'America/Bogota', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  news.unshift({ title: `${ev.titulo || 'El evento'} ya tiene fecha`, content: `Empieza el ${f} a las ${h} (hora de Colombia).\nSon tres días sobreviviendo a los zombis. La inscripción es en nuestro Discord.`, author: 'Copixts Co.', publish_date: new Date().toISOString() });
+  sucio('noticias', true); renderNews(); toast('Revisa el texto y pulsa Publicar noticias');
+};
 $('#saveNews').onclick = async () => {
-  try { await api('noticias', 'PUT', news.filter(n => n.title.trim() || n.content.trim())); toast('Noticias publicadas'); }
+  try { await api('noticias', 'PUT', news.filter(n => n.title.trim() || n.content.trim())); sucio('noticias', false); toast('Noticias publicadas'); revisarListo(); }
   catch (e) { toast(e.message, true); }
 };
 
@@ -411,7 +452,7 @@ function fillInst() {
 }
 $('#iSel').onchange = fillInst;
 async function guardarInst(nuevo, msg) {
-  try { await api('instancias', 'PUT', nuevo); inst = nuevo; renderInst(); toast(msg); serverStatus(); }
+  try { await api('instancias', 'PUT', nuevo); inst = nuevo; renderInst(); sucio('servidor', false); toast(msg); serverStatus(); revisarListo(); }
   catch (e) { toast(e.message, true); }
 }
 $('#saveInst').onclick = () => {
@@ -427,7 +468,7 @@ $('#saveInst').onclick = () => {
   i.url = $('#iUrl').value.trim() || null;
   guardarInst(nuevo, 'Servidor del evento guardado');
 };
-$('#iJsonReload').onclick = () => { $('#iJson').value = JSON.stringify(inst, null, 4); toast('Cambios descartados'); };
+$('#iJsonReload').onclick = () => { $('#iJson').value = JSON.stringify(inst, null, 4); sucio('servidor', false); toast('Cambios descartados'); };
 $('#iJsonSave').onclick = () => {
   let nuevo;
   try { nuevo = JSON.parse($('#iJson').value); } catch (e) { return toast('El JSON tiene un error: ' + e.message, true); }
@@ -446,6 +487,7 @@ async function serverStatus() {
     const r = await fetch('https://api.mcsrvstat.us/3/' + encodeURIComponent(host));
     const d = await r.json();
     const on = !!d.online;
+    if (mcOnline !== on) { mcOnline = on; revisarListo(); }
     $('#mcPill').className = 'pill ' + (on ? 'on' : 'off');
     $('#mcPill').textContent = on ? 'EN LÍNEA' : 'APAGADO';
     $('#mcPlayers').textContent = on ? `${d.players?.online ?? 0} / ${d.players?.max ?? '?'}` : '0';
@@ -464,6 +506,7 @@ async function launcherInfo() {
     const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
     const d = await r.json();
     if (!d.tag_name) throw 0;
+    ultRelease = d; revisarListo();
     const total = (d.assets || []).filter(a => /\.(exe|dmg|AppImage)$/i.test(a.name)).reduce((s, a) => s + a.download_count, 0);
     $('#lVer').textContent = d.tag_name;
     $('#lInfo').innerHTML = [['Publicada', fmtDate(d.published_at)], ['Descargas de esta versión', total.toLocaleString('es')], ['Actualización', 'automática al abrir el launcher']]
@@ -496,28 +539,58 @@ function previewEvento() {
 }
 setInterval(() => { if ($('section[data-tab=evento]').classList.contains('on')) previewEvento(); }, 1000);
 ['#evActivo', '#evTitulo', '#evInicio', '#evBloquear'].forEach(s => $(s).addEventListener('input', previewEvento));
-$('#saveEvento').onclick = () => {
+// Los dos botones "Guardar" de esta pestaña guardan TODO lo que hay en ella
+const guardarEvento = () => {
   const v = $('#evInicio').value;
   if ($('#evActivo').checked && !v) return toast('Elige la fecha de inicio', true);
   guardarConfig({ evento: {
     ...(config.evento || {}),
+    descripcion: $('#evDesc').value.trim(),
+    reglas: $('#evReglas').value.split('\n').map(s => s.trim()).filter(Boolean),
+    participantes: leerGente(),
+    inscripcionCerrada: $('#evCerrada').checked,
     activo: $('#evActivo').checked,
     titulo: $('#evTitulo').value.trim() || 'El evento',
     inicio: v ? new Date(v).toISOString() : null,
     bloquear: $('#evBloquear').checked,
     exentos: $('#evExentos').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
-  } }, 'Evento guardado');
+  } }, 'Evento guardado', 'evento');
 };
 const leerGente = () => [...new Set($('#evGente').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean))].slice(0, 200);
 function contarGente() { const n = leerGente().length; $('#evGenteN').textContent = `${n} participante${n === 1 ? '' : 's'}`; }
 $('#evGente').addEventListener('input', contarGente);
-$('#saveEventoWeb').onclick = () => guardarConfig({ evento: {
-  ...(config.evento || {}),
-  descripcion: $('#evDesc').value.trim(),
-  reglas: $('#evReglas').value.split('\n').map(s => s.trim()).filter(Boolean),
-  participantes: leerGente(),
-  inscripcionCerrada: $('#evCerrada').checked
-} }, 'Texto de la página guardado');
+$('#saveEvento').onclick = $('#saveEventoWeb').onclick = guardarEvento;
+
+/* ---------- ¿está todo listo? ---------- */
+let mcOnline = null, ultRelease = null;
+async function revisarListo() {
+  const l = [], pon = (t, titulo, texto, tab, boton) => l.push({ t, titulo, texto, tab, boton });
+  const ev = config.evento || {}, ini = ev.inicio ? new Date(ev.inicio).getTime() : NaN, falta = ini - Date.now();
+  pon(config.maintenance ? 'mal' : 'bien', 'Launcher', config.maintenance ? 'En mantenimiento: nadie puede entrar.' : 'Abierto para todos.', 'mant', 'Cambiar');
+  if (!ev.activo || isNaN(ini)) pon('mal', 'Fecha del evento', 'No se está mostrando: falta ponerla.', 'evento', 'Poner fecha');
+  else if (falta < -3 * 86400000) pon('ojo', 'Fecha del evento', `Ya pasó (${fmtDate(ev.inicio)}).`, 'evento', 'Cambiar');
+  else pon('bien', 'Fecha del evento', `${fmtDate(ev.inicio)} · ${falta > 86400000 ? `faltan ${Math.floor(falta / 86400000)} días` : falta > 0 ? 'faltan menos de 24 horas' : 'está en marcha'}`, 'evento', 'Ver');
+  if (ev.activo && falta > 0) pon(ev.bloquear ? 'bien' : 'info', 'Botón JUGAR', ev.bloquear ? 'Bloqueado hasta la hora de inicio.' : 'Abierto: cualquiera puede entrar antes de la fecha si el servidor está encendido.', 'evento', 'Cambiar');
+  const viejas = news.filter(n => /(pronto|próximamente)[^.]{0,30}(anunciar|fecha)|fecha por anunciar/i.test(`${n.title} ${n.content}`));
+  pon(!news.length ? 'ojo' : viejas.length && ev.activo && !isNaN(ini) ? 'ojo' : 'bien', 'Noticias', !news.length ? 'No hay ninguna.' : viejas.length && ev.activo && !isNaN(ini) ? 'Una noticia todavía dice que la fecha se anunciará pronto, y ya está puesta.' : `${news.length} publicada${news.length === 1 ? '' : 's'}.`, 'noticias', 'Ver');
+  const g = (ev.participantes || []).length;
+  pon(!g ? 'info' : g > 50 ? 'ojo' : 'bien', 'Participantes', !g ? 'Aún no hay. La página dice "Se anunciarán pronto".' : g > 50 ? `${g}: el evento está pensado para 50 como máximo.` : `${g} de 50.`, 'evento', 'Editar');
+  try {
+    const r = await fetch(Object.values(inst)[0]?.url, { cache: 'no-store' }), a = await r.json();
+    if (!Array.isArray(a) || !a.length) throw 0;
+    pon('bien', 'Archivos del juego', `${a.length.toLocaleString('es')} archivos publicados (${(a.reduce((t, f) => t + (f.size || 0), 0) / 1e9).toFixed(1)} GB).`);
+  } catch { pon('mal', 'Archivos del juego', 'No se pudo leer la lista: nadie podría descargar los mods. Abre PUBLICAR-ARCHIVOS.bat.', 'servidor', 'Ver dirección'); }
+  if (ultRelease) {
+    const n = (ultRelease.assets || []).map(a => a.name), no = [['Windows', /Instalador\.exe$/], ['Mac', /mac-universal\.dmg$/], ['Linux', /\.AppImage$/]].filter(x => !n.some(a => x[1].test(a))).map(x => x[0]);
+    pon(no.length ? 'ojo' : 'bien', 'Versión del launcher', no.length ? `A la ${ultRelease.tag_name} le falta: ${no.join(', ')} (se compila sola; puede tardar).` : `${ultRelease.tag_name} para Windows, Mac y Linux.`);
+  }
+  const f24 = fallos.filter(x => Date.now() - x.fecha < 86400000).length;
+  pon(f24 >= 5 ? 'mal' : f24 ? 'ojo' : 'bien', 'Cierres inesperados', f24 ? `${f24} en las últimas 24 horas.` : 'Ninguno en las últimas 24 horas.', 'fallos', 'Ver');
+  if (mcOnline !== null) pon(mcOnline ? 'bien' : falta <= 0 && falta > -3 * 86400000 ? 'mal' : 'info', 'Servidor de Minecraft', mcOnline ? 'Encendido.' : falta <= 0 && falta > -3 * 86400000 ? 'APAGADO en pleno evento.' : 'Apagado (normal fuera del evento).');
+  const mal = l.filter(x => x.t === 'mal').length, ojo = l.filter(x => x.t === 'ojo').length, p = $('#lsPill');
+  p.className = 'pill ' + (mal ? 'off' : ojo ? 'wait' : 'on'); p.textContent = mal ? `${mal} cosa${mal === 1 ? '' : 's'} mal` : ojo ? `${ojo} por revisar` : 'Todo listo';
+  $('#lsLista').innerHTML = l.map(x => `<li class="${x.t}"><i aria-hidden="true">${{ bien: '✓', ojo: '!', mal: '✕', info: 'i' }[x.t]}</i><div><b>${esc(x.titulo)}</b><span>${esc(x.texto)}</span></div>${x.tab ? `<button class="small" data-go="${x.tab}">${esc(x.boton)}</button>` : ''}</li>`).join('');
+}
 
 /* ---------- fallos ---------- */
 let fallos = [], falloAbierto = null;
@@ -646,17 +719,19 @@ async function load() {
     [config, news, inst] = await Promise.all([api('config'), api('noticias'), api('instancias')]);
     $('#maintMsg').value = (config.maintenance_message || '').replace(/<br>/g, ' ');
     pintarEstado(); renderNews(); renderInst(); rellenarEvento();
-    api('fallos').then(l => { fallos = l; renderFallos(); }).catch(() => {});
+    revisarListo();
+    api('fallos').then(l => { fallos = l; renderFallos(); revisarListo(); }).catch(() => {});
     $('#login').style.display = 'none'; $('#app').style.display = 'block';
     $('#key').value = ''; // la clave ya está en la sesión: no se deja escrita en la página
     serverStatus(); launcherInfo();
   } catch (e) {
-    sessionStorage.removeItem('copixts-key'); KEY = '';
+    // solo se borra la clave si de verdad es mala; con un corte de internet se conserva
+    if (e.codigo === 401 || e.codigo === 429) { sessionStorage.removeItem('copixts-key'); KEY = ''; }
     $('#login').style.display = 'block'; $('#app').style.display = 'none';
-    if (e.message) toast(e.message, true);
+    toast(e.codigo ? e.message : 'No hay conexión con el servidor del launcher. Prueba otra vez.', true);
   }
 }
-$('#enter').onclick = () => { KEY = $('#key').value.trim(); sessionStorage.setItem('copixts-key', KEY); load(); };
+$('#enter').onclick = () => { KEY = $('#key').value.trim() || KEY; if (!KEY) return toast('Escribe la clave', true); sessionStorage.setItem('copixts-key', KEY); load(); };
 $('#key').addEventListener('keydown', e => { if (e.key === 'Enter') $('#enter').click(); });
 $('#logout').onclick = () => { sessionStorage.removeItem('copixts-key'); location.reload(); };
 if (KEY) load();

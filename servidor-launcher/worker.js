@@ -73,6 +73,29 @@ async function readDoc(env, name, origin) {
     return doc;
 }
 
+// Lo que piden el launcher y la página web. Si la base de datos de Cloudflare falla o se acaba su cupo diario, se entrega
+// la última copia buena en vez de un error (30/12/2026): el día del evento nadie se queda sin entrar por eso.
+// El panel NO usa esto: ahí un dato viejo se podría guardar encima del bueno.
+const COPIAS = {};
+async function docPublico(env, ctx, name, origin) {
+    const clave = new Request(`${origin}/_copia/${name}`);
+    try {
+        const doc = await readDoc(env, name, origin);
+        const texto = JSON.stringify(doc);
+        if (COPIAS[name]?.texto !== texto || Date.now() - COPIAS[name].ms > 3600000) {
+            COPIAS[name] = { texto, ms: Date.now() };
+            ctx.waitUntil(caches.default.put(clave, new Response(texto, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=604800' } })).catch(() => {}));
+        }
+        return doc;
+    } catch (e) {
+        console.error(`KV no respondió (${name}):`, e);
+        if (COPIAS[name]) return JSON.parse(COPIAS[name].texto);
+        const r = await caches.default.match(clave).catch(() => null);
+        if (r) return r.json();
+        throw e;                                                  // el launcher usa entonces su propia copia
+    }
+}
+
 function validDoc(name, doc) {
     if (name === 'noticias') {
         if (!Array.isArray(doc)) return 'Las noticias deben ser una lista.';
@@ -80,11 +103,22 @@ function validDoc(name, doc) {
         return null;
     }
     if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) return 'Formato no válido.';
+    if (name === 'config') {
+        if (!(doc.online === 'both' || typeof doc.online === 'boolean' || /^https?:\/\//.test(doc.online || ''))) return 'El tipo de cuentas no es válido.';
+        const ev = doc.evento;
+        if (ev !== undefined && ev !== null) {
+            if (typeof ev !== 'object' || Array.isArray(ev)) return 'Los datos del evento no son válidos.';
+            if (ev.inicio && isNaN(new Date(ev.inicio).getTime())) return 'La fecha del evento no es válida.';
+            if (ev.activo && !ev.inicio) return 'Falta la fecha del evento.';
+            for (const k of ['exentos', 'reglas', 'participantes']) if (ev[k] !== undefined && (!Array.isArray(ev[k]) || ev[k].some(x => typeof x !== 'string'))) return `La lista "${k}" del evento no es válida.`;
+        }
+    }
     if (name === 'instancias') {
         for (const [k, v] of Object.entries(doc)) {
             if (typeof v !== 'object' || !v) return `La instancia ${k} no es válida.`;
             if (!v.loader?.minecraft_version || !v.loader?.loader_type) return `A la instancia ${k} le falta la versión de Minecraft o el tipo de loader.`;
         }
+        if (!Object.keys(doc).length) return 'Tiene que haber al menos una instancia: sin ella nadie podría jugar.';
     }
     return null;
 }
@@ -109,12 +143,12 @@ async function skins(request, env, url) {
     if (request.method === 'GET') {
         if (m[2] === '.png') {
             const png = await env.DATOS.get(`png:${key}`, 'arrayBuffer');
-            if (!png) return new Response('No hay skin', { status: 404, headers: { 'Cache-Control': 'no-store' } });
-            return new Response(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=60' } });
+            if (!png) return new Response('No hay skin', { status: 404, headers: { 'Cache-Control': 'no-store', ...CORS } });
+            return new Response(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=60', 'X-Content-Type-Options': 'nosniff', ...CORS } });   // CORS: la web pinta las caras de los participantes
         }
         const meta = await env.DATOS.get(`meta:${key}`, 'json');
-        if (!meta) return json({ error: 'No hay skin' }, 404);
-        return json({ slim: !!meta.slim, updated: meta.updated });
+        if (!meta) return json({ error: 'No hay skin' }, 404, CORS);
+        return json({ slim: !!meta.slim, updated: meta.updated }, 200, CORS);
     }
     if (request.method === 'POST' && !m[2]) {
         let body;
@@ -133,8 +167,15 @@ async function skins(request, env, url) {
         const meta = await env.DATOS.get(`meta:${key}`, 'json');
         const hash = await sha256(body.token);
         if (meta && meta.tokenHash !== hash) return json({ error: 'Ese nombre ya tiene una skin guardada desde otro launcher (otra PC o una reinstalación). Pide al staff que la borre en el panel y vuelve a guardarla.' }, 403);
+        // la misma skin otra vez: no se escribe nada (el plan gratis de Cloudflare deja 1.000 escrituras al día para todo)
+        const huella = await sha256(String(body.png));
+        if (meta && meta.huella === huella && !!meta.slim === !!body.slim) return json({ ok: true, igual: true });
+        // tope de todos juntos (no por persona): si alguien subiera skins sin parar gastaría el cupo del día y el panel no podría guardar
+        const dia = `rl:skins:${Math.floor(Date.now() / 86400000)}`, hoy = parseInt(await env.DATOS.get(dia) || '0', 10);
+        if (hoy >= 250) return json({ error: 'Hoy ya se subieron muchas skins. Prueba otra vez mañana.' }, 429);
         await env.DATOS.put(`png:${key}`, bytes);
-        await env.DATOS.put(`meta:${key}`, JSON.stringify({ tokenHash: hash, slim: !!body.slim, updated: Date.now() }));
+        await env.DATOS.put(`meta:${key}`, JSON.stringify({ tokenHash: hash, slim: !!body.slim, updated: Date.now(), huella }));
+        await env.DATOS.put(dia, String(hoy + 1), { expirationTtl: 172800 });
         return json({ ok: true });
     }
     if (request.method === 'DELETE' && !m[2]) {
@@ -171,7 +212,7 @@ async function cacheado(request, ctx, segundos, generar) {
 // (el túnel de playit) SÍ es pública en /launcher/instancias.json porque el launcher la necesita para conectar a los
 // jugadores; es la misma que se reparte para jugar. Lo que nunca se publica es la IP de la casa (playit la oculta).
 async function estadoServidor(env, origin) {
-    const inst = await readDoc(env, 'instancias', origin);
+    const inst = await readDoc(env, 'instancias', origin).catch(() => COPIAS.instancias ? JSON.parse(COPIAS.instancias.texto) : {});
     const s = Object.values(inst)[0]?.status || {};
     if (!s.ip) return { online: false, configurado: false };
     const host = s.port && s.port != 25565 ? `${s.ip}:${s.port}` : s.ip;
@@ -200,7 +241,7 @@ export function parsearFeed(xml, max = 6) {
     return out;
 }
 async function videosYoutube(env, origin) {
-    const cfg = await readDoc(env, 'config', origin);
+    const cfg = await readDoc(env, 'config', origin).catch(() => ({}));
     const canal = /^UC[\w-]{22}$/.test(cfg.youtubeCanal || '') ? cfg.youtubeCanal : CANAL_YOUTUBE;
     try {
         const r = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${canal}`);
@@ -314,8 +355,18 @@ async function grande(sha, env, ctx, method) {
     return new Response(readable, { headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'public, max-age=86400' } });
 }
 
+// Cualquier fallo inesperado contesta un error claro en JSON (antes salía la página de error 1101 de Cloudflare)
 export default {
     async fetch(request, env, ctx) {
+        try { return await atender(request, env, ctx); }
+        catch (e) {
+            console.error('Error sin controlar:', e);
+            return json({ error: 'El servidor del launcher tuvo un problema. Prueba otra vez en un momento.' }, 503, { ...CORS, 'Retry-After': '30' });
+        }
+    }
+};
+
+async function atender(request, env, ctx) {
         const url = new URL(request.url);
         const path = url.pathname.replace(/\/+$/, '') || '/';
 
@@ -325,12 +376,16 @@ export default {
             'Cache-Control': 'no-store',
             'X-Content-Type-Options': 'nosniff',
             'X-Frame-Options': 'DENY',                                  // nadie puede meter el panel dentro de otra página
-            'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+            // solo puede hablar con lo que usa: aunque se colara código ajeno, no podría mandar la clave a otro sitio
+            'Content-Security-Policy': "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
+                "img-src 'self' data: blob: https://mc-heads.net; connect-src 'self' https://api.github.com https://api.mcsrvstat.us https://copixts-archivos.pages.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+            'Strict-Transport-Security': 'max-age=31536000',
+            'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
             'Referrer-Policy': 'no-referrer'
         } });
 
         const pub = path.match(/^\/launcher\/(config|instancias|noticias)\.json$/);
-        if (pub && request.method === 'GET') return json(await readDoc(env, pub[1], url.origin), 200, CORS);
+        if (pub && (request.method === 'GET' || request.method === 'HEAD')) return json(await docPublico(env, ctx, pub[1], url.origin), 200, CORS);
         if (path === '/launcher/estado.json' && request.method === 'GET') return cacheado(request, ctx, 60, () => estadoServidor(env, url.origin));
         if (path === '/launcher/youtube.json' && request.method === 'GET') return cacheado(request, ctx, 1800, () => videosYoutube(env, url.origin));
 
@@ -390,5 +445,4 @@ export default {
         const g = path.match(/^\/grande\/([0-9a-f]{40})$/);
         if (g && (request.method === 'GET' || request.method === 'HEAD')) return grande(g[1], env, ctx, request.method);
         return json({ error: 'No encontrado' }, 404);
-    }
-};
+}
