@@ -53,7 +53,7 @@ PlayerEvents.loggedIn(event => {
 
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands, Arguments = event.arguments
-  var ok4 = (ctx, f) => { try { f(ctx.source.server) } catch (e) { responder(ctx, 'Error: ' + e) } return 1 }
+  var ok4 = estOk
   var pedir = (ctx, s, texto) => {
     var n = quien(ctx)
     if (n) ayudaEnviar(s, n, texto); else console.info('[Copixts] /ayuda es para jugadores. Pendientes: /evento tickets')

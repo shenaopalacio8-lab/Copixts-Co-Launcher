@@ -833,7 +833,7 @@ EntityEvents.death(event => {
 
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands, Arguments = event.arguments
-  var ok2 = (ctx, f) => { try { f(ctx.source.server) } catch (e) { responder(ctx, 'Error: ' + e) } return 1 }
+  var ok2 = estOk
   var INT = (n) => Commands.argument(n, Arguments.INTEGER.create(event))
   var PORTON = { '0': 'sur', '90': 'oeste', '180': 'norte', '270': 'este' }
   var base = (ctx, rot, tipo) => ok2(ctx, s => {

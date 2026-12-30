@@ -150,7 +150,7 @@ function tablaFinal(server) {
 
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands
-  var ok6 = (ctx, f) => { try { f(ctx.source.server) } catch (e) { responder(ctx, 'Error: ' + e) } return 1 }
+  var ok6 = estOk
   event.register(Commands.literal('evento').requires(s => s.hasPermission(2))
     .then(Commands.literal('tabla').executes(ctx => ok6(ctx, s => {
       var f = tablaFilas(s); tablaGuardar(s); tablaArchivo(s, 'copixts-tabla')

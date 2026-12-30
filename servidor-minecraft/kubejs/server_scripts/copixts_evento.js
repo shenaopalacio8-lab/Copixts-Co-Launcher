@@ -75,6 +75,13 @@ function estado(server) { return leer(server, 'copixts_estado', 'espera') }
 function cmd(server, c) {
   try { return Number(server.runCommandSilent(c)) || 0 } catch (e) { console.error('[Copixts] Falló el comando: ' + c + ' -> ' + e); return 0 }
 }
+// Cuántas entidades hay cerca de un jugador. NO usar 'execute as X at @s if entity ...' para contar: con "as" o "at"
+// Minecraft devuelve 1 (o 0), no la cantidad, y todos los topes de zombis por jugador fallaban (30/12/2026).
+function cuentaCerca(server, n, sel, mover) {         // sel: '@e[...]'; mover: '~-44 ~-10 ~-44' si hace falta
+  var p = server.getPlayerList().getPlayerByName(n)
+  if (!p) return 0
+  return cmd(server, 'execute in ' + String(p.level.dimension) + ' positioned ' + Number(p.getX()).toFixed(2) + ' ' + Number(p.getY()).toFixed(2) + ' ' + Number(p.getZ()).toFixed(2) + (mover ? ' positioned ' + mover : '') + ' if entity ' + sel)
+}
 function jugadores(server) {
   var out = []
   var l = server.getPlayerList().getPlayers()
@@ -453,8 +460,8 @@ function probarOleada(ctx, server, n) {
 }
 function contarZombis(ctx, server, n, seg) {
   server.scheduleInTicks(seg * 20, () => {
-    var cerca = cmd(server, 'execute as ' + n + ' at @s if entity @e[type=#copixts:zombis,distance=..48]')
-    var lejos = cmd(server, 'execute as ' + n + ' at @s if entity @e[type=#copixts:zombis,distance=..128]')
+    var cerca = cuentaCerca(server, n, '@e[type=#copixts:zombis,distance=..48]')
+    var lejos = cuentaCerca(server, n, '@e[type=#copixts:zombis,distance=..128]')
     responder(ctx, seg + ' s después: ' + cerca + ' zombis a menos de 48 bloques de ' + n + ' y ' + lejos + ' a menos de 128.')
   })
 }
@@ -548,7 +555,7 @@ function finLuna(server, forzada) {
 function hordaLuna(server, n) {
   if (!servidorAguanta(server, 'de luna a ' + n)) return
   // límite por jugador: si ya tiene muchos zombis alrededor, esta vez no se le manda horda
-  var cerca = cmd(server, 'execute as ' + n + ' at @s if entity @e[type=#copixts:zombis,distance=..48]')
+  var cerca = cuentaCerca(server, n, '@e[type=#copixts:zombis,distance=..48]')
   if (cerca >= LUNA_TOPE_JUGADOR) { console.info('[Copixts] Horda de luna a ' + n + ' aplazada: ya tiene ' + cerca + ' zombis cerca'); return }
   if (cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS + ' hordes:copixts_luna') <= 0) cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS)
   cmd(server, 'execute as ' + n + ' at @s run playsound minecraft:entity.zombie.ambient master @s ~ ~ ~ 1 0.5')
@@ -699,7 +706,7 @@ function zombisDeDia(server, est) {
   var dia = diaActual(server), max = DIA_ZOMBIS_MAX[dia - 1], traidos = 0
   jugadores(server).forEach(n => {
     if (!elegible(server, n) || ciuDentro(server, n)) return      // en las ciudades los pone copixts_ciudades.js
-    var cerca = cmd(server, 'execute as ' + n + ' at @s if entity @e[type=#copixts:zombis,distance=..48]')
+    var cerca = cuentaCerca(server, n, '@e[type=#copixts:zombis,distance=..48]')
     var faltan = Math.min(2, max - cerca)
     for (var i = 0; i < faltan; i++) if (traerZombiDia(server, n, elegirZombiDia(dia)) > 0) traidos++
   })
@@ -715,7 +722,7 @@ function ponerBorde(server, tam) {
   cmd(server, 'execute in minecraft:overworld run worldborder warning distance 30')
   guardar(server, 'copixts_borde', tam)
 }
-var cierreId = 0
+var cierreId = 0, cierreEn = 0          // cuándo se apaga (0 = no hay cierre); lo enseña copixts_estado.js
 function avisoCierre(server, id, seg) {
   if (id != cierreId) return
   var m = seg >= 60 ? Math.round(seg / 60) + (seg >= 120 ? ' minutos' : ' minuto') : seg + ' segundos'
@@ -725,6 +732,7 @@ function avisoCierre(server, id, seg) {
 function cerrarSesion(server, minutos) {
   cierreId++
   var id = cierreId, total = Math.max(1, minutos) * 60
+  cierreEn = Date.now() + total * 1000
   var avisos = [600, 300, 120, 60, 30, 10]
   avisoCierre(server, id, total)
   for (var i = 0; i < avisos.length; i++) if (avisos[i] < total) programarAviso(server, id, total - avisos[i], avisos[i])
@@ -970,7 +978,7 @@ PlayerEvents.loggedIn(event => {
 // ---------------- comandos ----------------
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands, Arguments = event.arguments
-  var ok = (ctx, f) => { try { f(ctx.source.server) } catch (e) { responder(ctx, 'Error: ' + e) } return 1 }
+  var ok = estOk
 
   event.register(Commands.literal('evento')
     .requires(s => s.hasPermission(2))
@@ -1249,7 +1257,7 @@ ServerEvents.commandRegistry(event => {
       responder(ctx, 'El servidor se guarda y se apaga en ' + m + ' minuto(s), con avisos a todos. Para cancelar: /evento cerrar_cancelar')
     }))))
     .then(Commands.literal('cerrar_cancelar').executes(ctx => ok(ctx, s => {
-      cierreId++
+      cierreId++; cierreEn = 0
       titulo(s, '@a', 'Cierre cancelado', 'El servidor sigue abierto', 'green')
       responder(ctx, 'Cierre cancelado.')
     })))
@@ -1343,7 +1351,8 @@ function revisarTodo(ctx, server) {
   if (vehTerrenoEvento(server)) {
     mira(leer(server, 'copixts_pregen_fin', '') == 'si', 'mapa completo', 'El MAPA no está terminado: deja el servidor encendido sin jugadores hasta que la consola diga EL MAPA ESTÁ COMPLETO')
     var nv = leer(server, 'copixts_vehiculos', '')
-    mira(!isNaN(Number(nv)) && nv != '', nv + ' vehículos', 'Los vehículos no están repartidos (' + (nv || 'sin empezar') + '): se ponen solos al terminar el mapa, o /evento vehiculos')
+    var ev = vehEstadoTexto(server)
+    mira(ev[0] == 'bien' || ev[0] == 'info', nv + ' vehículos', 'Vehículos: ' + ev[1])
   }
   var fuera = Object.keys(muertesMapa(server)).filter(n => eliminado(server, n))
   if (fuera.length) mal.push('Eliminados (sin vidas): ' + fuera.join(', ') + '. Si es de una prueba: /evento revivir <jugador>')
@@ -1378,6 +1387,7 @@ function ayuda(ctx) {
     '/evento simular_dia <1-3>  - hace como si el evento fuera por ese día (pruebas)',
     '/evento intro  - muestra el video de intro a todos',
     '/evento revisar  - ANTES DE ABRIR: dice qué está listo y qué falta',
+    'TODOS los comandos se comprueban solos y contestan BIEN, MAL o ERROR. A mano: /evento <comando> estado  | todos de golpe: /evento estado todo',
     '/evento tickets  - problemas que mandan los jugadores con /ayuda | tickets listo <n> | tickets aviso',
     '/evento iniciar  - DÍA 1: cuenta regresiva y todos al mundo (vidas y suministros desde cero)',
     '/evento empezar_dia <2|3>  - DÍAS 2 Y 3: retoma el evento en ese día (vidas intactas) y da los suministros',
@@ -1418,7 +1428,7 @@ function ayuda(ctx) {
     '/evento cerrar <minutos>  - avisa a todos, guarda y apaga el servidor | /evento cerrar_cancelar',
     '/evento borde [tamaño]  - borde del mundo (5000 = zona pregenerada; se pone solo)',
     '/evento pregenerar [pausa|seguir|empezar]  - generar el terreno de antemano (Chunky)',
-    '/evento vehiculos [borrar]  - reparte vehículos abandonados por el mapa (se ponen solos al acabar de generarlo) | quitarlos',
+    '/evento vehiculos  - los reparte por el mapa | vehiculos estado  - mira si existen uno por uno | ir [n]  - te lleva al siguiente | rehacer | reponer | borrar',
     '/evento ciudades  - dónde están las ciudades y pueblos | ciudades zombis [n]  - prueba: zombis cerca de ti',
     '--- ÚTILES ---',
     '/evento jugadores  - dónde está cada uno, modo, staff y ping',

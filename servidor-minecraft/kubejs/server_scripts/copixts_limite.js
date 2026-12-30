@@ -53,7 +53,19 @@ function limCabe(server, dim, x, y, z) {
 }
 // quita entidades SIN botín (al vacío, debajo de su sitio). sel: selector; desde: 'execute in ...' o 'execute as X at @s'
 function limQuitar(server, desde, sel) {
-  return cmd(server, desde + ' as ' + sel + ' at @s run tp @s ~ ~-500 ~')
+  var n = cmd(server, desde + ' as ' + sel + ' at @s run tp @s ~ ~-500 ~')
+  if (n > 0) limVacio(server)
+  return n
+}
+// 30/12/2026: los que caen al vacío en un trozo de mapa quieto (sin nadie cerca) no terminaban de morir: seguían contando
+// como zombis vivos y frenaban las hordas. Ahora se borran en el momento (sin botín).
+function limVacio(server) {
+  try {
+    var it = server.overworld().getAllEntities().iterator(), l = []
+    while (it.hasNext()) { var e = it.next(); if (Number(e.getY()) < -300 && e.isLiving() && !e.isPlayer()) l.push(e) }
+    l.forEach(e => e.discard())
+    return l.length
+  } catch (e) { console.warn('[Copixts] Límite de zombis (vacío): ' + e); return 0 }
 }
 
 EntityEvents.spawned(event => {
@@ -79,7 +91,7 @@ ServerEvents.tick(event => {
     var tp = limTopes(server), sobrante = 6, quitados = 0
     jugadores(server).forEach(n => {
       var desde = 'execute as ' + n + ' at @s'
-      var c = cmd(server, desde + ' if entity @e[type=#copixts:zombis,tag=!copixts_jefe,distance=..' + tp.radio + ']')
+      var c = cuentaCerca(server, n, '@e[type=#copixts:zombis,tag=!copixts_jefe,distance=..' + tp.radio + ']')
       if (c > tp.cerca + sobrante) quitados += limQuitar(server, desde, '@e[type=#copixts:zombis,tag=!copixts_jefe,distance=..' + tp.radio + ',sort=furthest,limit=' + (c - tp.cerca) + ']')
     })
     if (quitados) console.info('[Copixts] Límite de zombis: ' + quitados + ' retirados (tope ' + tp.cerca + ' a ' + tp.radio + ' bloques' + (tp.luna ? ', luna de sangre' : '') + ')')

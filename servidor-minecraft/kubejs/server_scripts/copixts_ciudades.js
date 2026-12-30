@@ -77,7 +77,7 @@ function ciuRevisar(server) {
     var z = ciuZonaDe(server, Number(p.getX()), Number(p.getZ()))
     if (!z || Number(p.getY()) < 50 || !elegible(server, n)) return
     var meta = (CIU_ZOMBIS[z[0]] || CIU_ZOMBIS.gas_station)[dia - 1]
-    var cerca = cmd(server, 'execute as ' + n + ' at @s positioned ~-' + CIU_RADIO + ' ~-10 ~-' + CIU_RADIO + ' if entity @e[type=#copixts:zombis,dx=' + (CIU_RADIO * 2) + ',dy=26,dz=' + (CIU_RADIO * 2) + ']')   // sin contar los de las cuevas
+    var cerca = cuentaCerca(server, n, '@e[type=#copixts:zombis,dx=' + (CIU_RADIO * 2) + ',dy=26,dz=' + (CIU_RADIO * 2) + ']', '~-' + CIU_RADIO + ' ~-10 ~-' + CIU_RADIO)   // sin contar los de las cuevas
     var faltan = Math.min(CIU_POR_VEZ, meta - cerca, MAX_ZOMBIS - c.zombis - total)
     if (faltan > 0) total += ciuPoner(server, Number(p.getX()), Number(p.getY()), Number(p.getZ()), faltan, dia, p)
   })
@@ -90,7 +90,7 @@ ServerEvents.tick(event => {
 
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands, Arguments = event.arguments
-  var ok5 = (ctx, f) => { try { f(ctx.source.server) } catch (e) { responder(ctx, 'Error: ' + e) } return 1 }
+  var ok5 = estOk
   var probar = (ctx, s, n) => {
     var v = ctx.source.getPosition(), p = null
     try { p = ctx.source.getPlayer() } catch (e) { }

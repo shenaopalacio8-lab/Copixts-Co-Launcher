@@ -308,7 +308,7 @@ EntityEvents.spawned(event => {
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands, Arguments = event.arguments
   var OP = src => src.hasPermission(2)
-  var ok = (ctx, f) => { try { f(ctx.source.server) } catch (e) { responder(ctx, 'Error: ' + e) } return 1 }
+  var ok = estOk
   var esOpCtx = ctx => { try { return ctx.source.hasPermission(2) } catch (e) { return false } }
 
   var estadoCmd = ctx => ok(ctx, server => {

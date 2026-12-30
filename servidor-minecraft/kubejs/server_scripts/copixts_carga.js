@@ -125,7 +125,7 @@ EntityEvents.spawned(event => { if (CARGA) return; try { if (event.entity.getTag
 
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands, Arguments = event.arguments
-  var ok3 = (ctx, f) => { try { f(ctx.source.server) } catch (e) { responder(ctx, 'Error: ' + e) } return 1 }
+  var ok3 = estOk
   var empezar = (ctx, server, n) => {
     if (CARGA || cargaPuestos(server).length) { responder(ctx, 'Ya hay un ensayo en marcha (o limpiándose). Para cortarlo: /evento ensayo_carga parar'); return }
     if (jugadores(server).length > 3) { responder(ctx, 'Hay gente jugando: este ensayo puede dar mucho lag. Hazlo sin jugadores (máximo 3 conectados).'); return }

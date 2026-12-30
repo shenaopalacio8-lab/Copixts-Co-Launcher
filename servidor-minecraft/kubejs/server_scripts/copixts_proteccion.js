@@ -152,7 +152,7 @@ function protMuerte(server, p, n, fuente) {
 
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands, Arguments = event.arguments
-  var ok5 = (ctx, f) => { try { f(ctx.source.server) } catch (e) { responder(ctx, 'Error: ' + e) } return 1 }
+  var ok5 = estOk
   event.register(Commands.literal('evento').requires(s => s.hasPermission(2))
     .then(Commands.literal('proteccion').executes(ctx => ok5(ctx, s => {
       var l = []; try { l = JSON.parse(leer(s, 'copixts_prot_log', '') || '[]') || [] } catch (e) { }
