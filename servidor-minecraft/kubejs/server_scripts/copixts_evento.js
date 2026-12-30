@@ -23,6 +23,24 @@ var DIA_MS = 24 * 60 * 60 * 1000
 // El video va dentro de los archivos del evento (Archivos Launcher\video\intro.mp4): cada jugador ya lo tiene
 // en su PC (carpeta de la instancia\video) y se reproduce desde ahí, de cualquier tamaño y sin cortes.
 var URL_INTRO = 'water://local/video/intro.mp4'
+var INTRO_SEG = 198                      // lo que dura ese video (197,3 s). Si cambias intro.mp4, cambia este número
+var INTRO_MARGEN = 12                    // segundos de más: cada PC tarda distinto en abrir el video
+// NUNCA mandar "stopvideo" (30/12/2026): WaterVision quita la pantalla sin apagar el reproductor y a los pocos segundos
+// Minecraft se cierra de golpe, sin crash report. Lo mismo si se abre otro video encima. Por eso el video siempre termina solo.
+function introMs(server) { return num(server, 'copixts_intro_hasta', 0) - Date.now() }
+function introEnMarcha(server) { return introMs(server) > 0 }
+function introPoner(server, seg) {
+  var url = leer(server, 'copixts_intro_url', URL_INTRO)
+  if (url == URL_INTRO) seg = Math.max(seg, INTRO_SEG)
+  guardar(server, 'copixts_intro_hasta', Date.now() + (seg + INTRO_MARGEN) * 1000)
+  cmd(server, 'playvideo "' + url + '" @a 100 1.0 false 20 20 false false')
+  return seg + INTRO_MARGEN
+}
+function introOcupada(ctx, server) {
+  if (!introEnMarcha(server)) return false
+  responder(ctx, 'La intro todavía se está viendo (faltan ' + Math.ceil(introMs(server) / 1000) + ' segundos). Espera a que termine: cortarla puede cerrarles el juego.')
+  return true
+}
 
 var LUNA_CADA = 5                        // luna de sangre automática cada cuántas noches (durante el evento)
 var LUNA_HORDA_SEG = 120                 // en luna de sangre: una horda a cada jugador cada 2 minutos (antes 1,5 y se pisaban: dos hordas a la vez)
@@ -258,6 +276,7 @@ function continuar(server) {
   if (!d2(server).lunaFinal) soltarTiempo(server)
   guardar(server, 'copixts_oleada_ms', Date.now() + num(server, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000); guardar(server, 'copixts_avisado', '')
   jugadores(server).forEach(n => { if (!esStaff(server, n) || eliminado(server, n)) volverASuSitio(server, n) })
+  protGracia(server, 30)
   titulo(server, '@a', 'EL EVENTO CONTINÚA', 'Día ' + diaActual(server) + ' - vuelves donde estabas', 'gold')
   console.info('[Copixts] Evento retomado (día ' + diaActual(server) + ').')
   return true
@@ -276,6 +295,18 @@ function empezarDia(server, d) {
   return true
 }
 
+// el video termina SOLO en cada PC; cuando ya terminó en todas, cuenta regresiva de 10 s y al mundo
+function iniciarConIntro(ctx, server, seg) {
+  if (avisoPausa(ctx, server)) return
+  if (estado(server) == 'iniciado') { responder(ctx, 'El evento ya había empezado.'); return }
+  if (introOcupada(ctx, server)) return
+  var suya = leer(server, 'copixts_intro_url', URL_INTRO) != URL_INTRO
+  if (suya && seg <= 0) { responder(ctx, 'Tienes otro video puesto: escribe cuántos segundos dura. /evento iniciar_con_intro <segundos>'); return }
+  var total = introPoner(server, seg), marca = num(server, 'copixts_intro_hasta', 0)
+  server.scheduleInTicks(total * 20, () => { if (num(server, 'copixts_intro_hasta', 0) == marca) { guardar(server, 'copixts_intro_hasta', 0); iniciar(server) } })
+  if (!suya && seg > 0 && seg < INTRO_SEG) responder(ctx, 'El número son los segundos que dura el video, no la espera. Uso los ' + INTRO_SEG + ' que dura la intro.')
+  responder(ctx, 'Intro en pantalla. Dura ' + Math.floor(total / 60) + ' min ' + total % 60 + ' s; después sale sola la cuenta regresiva de 10 segundos.')
+}
 function iniciar(server) {
   if (estado(server) == 'iniciado' || enPausa(server)) return false
   if (estado(server) == 'cuenta' && Date.now() - num(server, 'copixts_cuenta_ms', 0) < 20000) return false     // ya hay una cuenta en marcha
@@ -296,6 +327,7 @@ function iniciar(server) {
     guardar(server, 'copixts_avisado', '')
     cmd(server, 'tag @a[tag=!copixts_staff,gamemode=!creative,gamemode=!spectator] add copixts_salida')
     salidaAlMundo(server, '@a[tag=copixts_salida]')
+    protGracia(server, 45)                                    // que nadie muera antes de ver el mundo
     cmd(server, 'tag @a remove copixts_salida')
     cmd(server, 'effect give @a[gamemode=survival] minecraft:blindness 4 0 true')
     cmd(server, 'effect give @a[gamemode=survival] minecraft:nausea 8 0 true')
@@ -956,7 +988,7 @@ ServerEvents.commandRegistry(event => {
         ' | avión: ' + leer(s, 'copixts_avion', 'no colocado'))
     })))
     .then(Commands.literal('iniciar').executes(ctx => ok(ctx, s => {
-      if (avisoPausa(ctx, s)) return
+      if (avisoPausa(ctx, s) || introOcupada(ctx, s)) return
       responder(ctx, iniciar(s) ? 'Cuenta regresiva iniciada.' : estado(s) == 'cuenta' ? 'La cuenta regresiva ya está en marcha.' : 'El evento ya había empezado (usa /evento lobby para volver a la sala de espera).')
     })))
     .then(Commands.literal('continuar').executes(ctx => ok(ctx, s => {
@@ -974,20 +1006,12 @@ ServerEvents.commandRegistry(event => {
       .then(Commands.literal('confirmar').executes(ctx => ok(ctx, s => { reiniciarTodo(s); responder(ctx, 'Evento como nuevo: todos en la sala y con ' + vidasMax(s) + ' vidas. Para empezar: /evento iniciar') }))))
     .then(Commands.literal('revisar').executes(ctx => ok(ctx, s => revisarTodo(ctx, s))))
     .then(Commands.literal('intro').executes(ctx => ok(ctx, s => {
-      var url = leer(s, 'copixts_intro_url', URL_INTRO)
-      cmd(s, 'playvideo "' + url + '" @a 100 1.0 false 20 20 false false')
-      responder(ctx, 'Video de intro enviado a todos: ' + url)
+      if (introOcupada(ctx, s)) return
+      introPoner(s, 0)
+      responder(ctx, 'Video de intro enviado a todos: ' + leer(s, 'copixts_intro_url', URL_INTRO))
     })))
-    .then(Commands.literal('iniciar_con_intro')
-      .then(Commands.argument('segundos_del_video', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
-        if (avisoPausa(ctx, s)) return
-        if (estado(s) == 'iniciado') { responder(ctx, 'El evento ya había empezado.'); return }
-        var seg = Arguments.INTEGER.getResult(ctx, 'segundos_del_video')
-        var url = leer(s, 'copixts_intro_url', URL_INTRO)
-        cmd(s, 'playvideo "' + url + '" @a 100 1.0 false 20 20 false false')
-        s.scheduleInTicks(Math.max(1, seg) * 20 + 20, () => { cmd(s, 'stopvideo @a'); iniciar(s) })
-        responder(ctx, 'Intro en pantalla. La cuenta regresiva empieza en ' + seg + ' segundos.')
-      }))))
+    .then(Commands.literal('iniciar_con_intro').executes(ctx => ok(ctx, s => iniciarConIntro(ctx, s, 0)))
+      .then(Commands.argument('segundos_del_video', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => iniciarConIntro(ctx, s, Arguments.INTEGER.getResult(ctx, 'segundos_del_video'))))))
     .then(Commands.literal('intro_url')
       .then(Commands.argument('url', Arguments.GREEDY_STRING.create(event)).executes(ctx => ok(ctx, s => {
         var url = String(Arguments.GREEDY_STRING.getResult(ctx, 'url')).trim()
@@ -1358,7 +1382,7 @@ function ayuda(ctx) {
     '/evento iniciar  - DÍA 1: cuenta regresiva y todos al mundo (vidas y suministros desde cero)',
     '/evento empezar_dia <2|3>  - DÍAS 2 Y 3: retoma el evento en ese día (vidas intactas) y da los suministros',
     '/evento continuar  - sigue después de /evento lobby, cada uno donde estaba | /evento reiniciar_todo  - borra el progreso (pide confirmar)',
-    '/evento iniciar_con_intro <segundos>  - video y luego inicia',
+    '/evento iniciar_con_intro  - video completo (3 min 18 s) y luego inicia solo. No hace falta poner segundos',
     '/evento intro_url <enlace>  - cambia el video',
     '/evento lobby  - PAUSA: todos a la sala (luego /evento continuar)',
     '/evento ir | volver  - tú al mundo como staff / de vuelta',

@@ -4,6 +4,7 @@
 //    - CONEXIÓN CORTADA: el juego de cada jugador manda un "latido" por segundo (kubejs/client_scripts/copixts_latido.js,
 //      Archivos Launcher\extras, llega con el launcher). Si pasan 3 s sin latidos, nada le hace daño hasta que vuelva + 5 s para reaccionar.
 //    - ENTRAR O VOLVER A ENTRAR: protegido mientras carga el mundo + 8 s.
+//    - AL EMPEZAR EL EVENTO: 45 s sin daño para todos (30 s con /evento continuar).
 //    - CONGELÓN DEL SERVIDOR (más de 1,5 s parado): todos protegidos 5 s.
 //    - Si el golpe mortal llegó con el servidor muy lento (TPS < 8) o con ping de 900 ms o más: no muere, se levanta con
 //      media vida, sin perder objetos ni vidas. Esto último, máximo 3 veces por jugador y día del evento.
@@ -36,6 +37,13 @@ function protMotivo(n, ahora) {
   if (ahora < s.hasta) return s.motivo
   return null
 }
+// al salir al mundo (inicio del evento o /evento continuar): nada hace daño a nadie durante estos segundos
+function protGracia(server, seg) {
+  if (!protActiva(server)) return
+  var t = Date.now() + seg * 1000
+  jugadores(server).forEach(n => { var s = protDe(n); s.inicio = t; s.hasta = t; s.motivo = 'acaba de salir al mundo' })
+  msg(server, '@a', 'Tienes ' + seg + ' segundos sin recibir daño. Aprovéchalos para ubicarte.', 'aqua')
+}
 // ¿va tan lento todo que un golpe ahora no es justo?
 function protLag(server, p) {
   if (tpsDe(server) < PROT_TPS) return 'servidor muy lento'
@@ -60,7 +68,7 @@ NetworkEvents.dataReceived('copixts_latido', event => {
   var n = String(event.player.getGameProfile().getName()), s = protDe(n), ahora = Date.now()
   if (s.prueba > ahora) return
   s.latido = ahora
-  if (s.entrando) { s.entrando = false; s.hasta = ahora + PROT_ENTRA_MS; s.motivo = 'acaba de entrar' }
+  if (s.entrando) { s.entrando = false; s.hasta = Math.max(s.inicio || 0, ahora + PROT_ENTRA_MS); s.motivo = 'acaba de entrar' }
 })
 PlayerEvents.loggedIn(event => {
   var n = String(event.player.getGameProfile().getName()), s = protDe(n)
@@ -85,7 +93,7 @@ function protVigilar(server, n, ahora) {
   var s = protDe(n), corte = s.prueba > ahora || s.latido > 0 && ahora - s.latido > PROT_SIN_LATIDO_MS && ahora >= protCongelon
   if (corte && !s.cortado) { s.cortado = true; s.parados = 0; console.info('[Copixts] Protección: ' + n + ' sin señal, queda protegido.') }
   else if (!corte && s.cortado) {
-    s.cortado = false; s.prueba = 0; s.hasta = ahora + PROT_VUELVE_MS; s.motivo = 'recuperó la conexión'
+    s.cortado = false; s.prueba = 0; s.hasta = Math.max(s.inicio || 0, ahora + PROT_VUELVE_MS); s.motivo = 'recuperó la conexión'
     if (s.parados > 0) {
       protAnotar(server, n, 'corte de conexión (' + s.parados + ' golpes parados)')
       msg(server, n, 'Se te cortó la conexión y estuviste protegido (' + s.parados + ' golpes no te hicieron daño). Tienes 5 segundos para reaccionar.', 'aqua')
