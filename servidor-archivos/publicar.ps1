@@ -2,7 +2,8 @@
 # - Mods y resource packs: se descargan directo de CurseForge/Modrinth (lista-cdn-<evento>.json)
 # - Config, kubejs, tacz, etc.: se copian de tu instancia de CurseForge y se suben a Cloudflare
 # - extras\<evento>\: archivos propios (pantalla de carga Copixts Co., skins...) que reemplazan a los del pack
-param([string]$Evento = 'biohazard', [string]$Instancia = '')
+# -SoloComprobar: solo mira si los mods se pueden descargar.   -Todo: los mira todos aunque ya se hayan comprobado hoy.
+param([string]$Evento = 'biohazard', [string]$Instancia = '', [switch]$SoloComprobar, [switch]$Todo)
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -36,21 +37,123 @@ $enCdn = @{}; foreach ($c in $cdn) { $enCdn[$c.path] = $true }
 $quitados = @{}; foreach ($q in @($cdnDoc.quitados)) { if ($q) { $quitados["mods/$q"] = $true } }
 
 # 1) Comprobar que los enlaces de CurseForge/Modrinth funcionan
-Paso "Comprobando $($cdn.Count) descargas directas (1-2 minutos)"
-$malos = @()
-foreach ($c in $cdn) {
-    $r = $null
-    try { $r = Invoke-WebRequest $c.url -Method Head -UseBasicParsing -TimeoutSec 30 -UserAgent 'CopixtsCoLauncher/1.0' }
-    catch {
-        try { $r = Invoke-WebRequest $c.url -UseBasicParsing -TimeoutSec 60 -UserAgent 'CopixtsCoLauncher/1.0' -Headers @{ Range = 'bytes=0-0' } } catch { }
-    }
-    if (-not $r) { $malos += $c.path; continue }
-    if ($r.StatusCode -eq 206) { continue }
-    $len = $r.Headers['Content-Length']
-    if ($len -and [int64]$len -ne [int64]$c.size) { $malos += "$($c.path) (tamaño distinto)" }
+# (31-dic-2026) Antes, un solo corte de internet o que CurseForge frenara las consultas tiraba la publicación entera.
+# Ahora: repite lo que falla, dice el motivo, recuerda lo ya comprobado y separa "el archivo ya no existe" (SÍ se para)
+# de "no pude preguntar" (si ya se había publicado bien antes, sigue y avisa).
+#   comprobado-<evento>.json     = memoria de los enlaces que ya respondieron bien (se puede borrar: se rehace sola)
+#   ultima-comprobacion.txt      = resultado de la última vez, con el motivo de cada fallo (para mandárselo a Claude)
+$memFile = Join-Path $dir "comprobado-$Evento.json"
+$logFile = Join-Path $dir 'ultima-comprobacion.txt'
+$sinBom  = New-Object System.Text.UTF8Encoding $false
+function Ahora { [int64]([DateTime]::UtcNow - [DateTime]'1970-01-01').TotalSeconds }
+function Pedir($url, $metodo) {
+    # Devuelve @{ codigo; largo; tipo; error }. Siempre cierra la conexión (si no, se atascan de 2 en 2).
+    $resp = $null
+    try {
+        $q = [Net.HttpWebRequest][Net.WebRequest]::Create($url)
+        $q.Method = $metodo; $q.Timeout = 20000; $q.ReadWriteTimeout = 20000
+        $q.UserAgent = 'CopixtsCoLauncher/1.0'; $q.AllowAutoRedirect = $true
+        if ($metodo -eq 'GET') { $q.AddRange(0, 0) }
+        $resp = $q.GetResponse()
+        return @{ codigo = [int]$resp.StatusCode; largo = [int64]$resp.ContentLength; tipo = "$($resp.ContentType)"; error = '' }
+    } catch {
+        $x = $_.Exception
+        while ($x -and -not ($x -is [Net.WebException]) -and $x.InnerException) { $x = $x.InnerException }
+        $cod = 0
+        if (($x -is [Net.WebException]) -and $x.Response) { $resp = $x.Response; $cod = [int]$resp.StatusCode }
+        return @{ codigo = $cod; largo = -1; tipo = ''; error = "$($x.Message)" }
+    } finally { if ($resp) { $resp.Close() } }
 }
-if ($malos.Count) { $malos | ForEach-Object { Write-Host "  X $_" -ForegroundColor Red }; Salir "Hay descargas que fallan. Mándale esta lista a Claude." }
-Write-Host "  todas bien" -ForegroundColor Green
+function Mirar($c) {
+    # '' = bien.  'NO EXISTE...' o 'CAMBIO...' = problema real del archivo.  Otra cosa = no se pudo preguntar.
+    $r = Pedir $c.url 'HEAD'
+    if ($r.codigo -ne 200 -and $r.codigo -ne 404 -and $r.codigo -ne 410 -and $r.codigo -ne 429 -and $r.codigo -ne 0) { $r = Pedir $c.url 'GET' }
+    if ($r.codigo -eq 206) { return '' }
+    if ($r.codigo -eq 200) {
+        if ($r.tipo -like 'text/html*') { return 'responde una página web en vez del archivo (antivirus, proxy o red que se mete en medio)' }
+        if ($r.largo -gt 1 -and $r.largo -ne [int64]$c.size) { return "CAMBIO de tamaño: esperaba $($c.size) y ahora pesa $($r.largo)" }
+        return ''
+    }
+    if ($r.codigo -eq 404 -or $r.codigo -eq 410) { return "NO EXISTE (error $($r.codigo)): lo quitaron de la página de mods" }
+    if ($r.codigo -eq 429 -or $r.codigo -eq 403) { return "la página de mods no deja preguntar ahora (error $($r.codigo))" }
+    if ($r.codigo -gt 0) { return "la página de mods falla ahora (error $($r.codigo))" }
+    return "no hubo conexión: $($r.error)"
+}
+function HayInternet {
+    foreach ($u in "$Worker/launcher/instancias.json", 'https://www.cloudflare.com/') {
+        if ((Pedir $u 'GET').codigo -gt 0) { return $true }
+    }
+    return $false
+}
+# Memoria: clave = huella + enlace  ->  cuándo respondió bien por última vez
+$memoria = @{}
+if (Test-Path $memFile) {
+    try { (Get-Content $memFile -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $memoria[$_.Name] = [int64]$_.Value } } catch { $memoria = @{} }
+}
+if (-not $memoria.Count) {
+    # Primera vez: lo que ya está en la última publicación pasó esta misma comprobación
+    $ant = Join-Path $dir "publico\$Evento\archivos.json"
+    if (Test-Path $ant) {
+        try {
+            $cuando = [int64]((Get-Item $ant).LastWriteTimeUtc - [DateTime]'1970-01-01').TotalSeconds
+            $viejos = Get-Content $ant -Raw -Encoding UTF8 | ConvertFrom-Json
+            foreach ($v in $viejos) { if ($v.url -match 'forgecdn\.net|modrinth\.com') { $memoria["$($v.hash)|$($v.url)"] = $cuando } }
+        } catch { }
+    }
+}
+function GuardarMemoria { [IO.File]::WriteAllText($memFile, ($memoria | ConvertTo-Json -Compress), $sinBom) }
+
+$hoy = Ahora
+$pend = @($cdn | Where-Object { $k = "$($_.hash)|$($_.url)"; $Todo -or -not $memoria.ContainsKey($k) -or ($hoy - $memoria[$k]) -gt 86400 })
+$yaBien = $cdn.Count - $pend.Count
+Paso "Comprobando $($cdn.Count) descargas directas (1-2 minutos)"
+if ($yaBien) { Write-Host "  $yaBien ya se comprobaron en las últimas 24 horas; faltan $($pend.Count)" }
+$motivos = @{}
+$esperas = 0, 15, 45, 90
+for ($ronda = 0; $ronda -lt $esperas.Count -and $pend.Count; $ronda++) {
+    if ($ronda) {
+        $graves = @($pend | Where-Object { $motivos[$_.path] -cmatch '^(NO EXISTE|CAMBIO)' })
+        if ($ronda -ge 2 -and $graves.Count -eq $pend.Count) { break }   # ya se confirmó dos veces: repetir no lo arregla
+        Write-Host "  $($pend.Count) sin respuesta. Espero $($esperas[$ronda]) segundos y las repito (intento $($ronda + 1) de $($esperas.Count))..." -ForegroundColor Yellow
+        Start-Sleep $esperas[$ronda]
+    }
+    $quedan = @(); $seguidos = 0; $i = 0
+    foreach ($c in $pend) {
+        $i++
+        if ($seguidos -ge 8) { $quedan += $c; if (-not $motivos[$c.path]) { $motivos[$c.path] = 'no se llegó a preguntar (la conexión ya estaba fallando)' }; continue }
+        $m = Mirar $c
+        if ($m) { $motivos[$c.path] = $m; $quedan += $c; if ($m -cmatch '^(NO EXISTE|CAMBIO)') { $seguidos = 0 } else { $seguidos++ } }
+        else { $memoria["$($c.hash)|$($c.url)"] = Ahora; $motivos.Remove($c.path); $seguidos = 0 }
+        if ($i % 50 -eq 0) { Write-Host "  $i de $($pend.Count)..." }
+    }
+    $pend = @($quedan)
+    GuardarMemoria
+}
+# Resultado
+$graves   = @($pend | Where-Object { $motivos[$_.path] -cmatch '^(NO EXISTE|CAMBIO)' })
+$dudosos  = @($pend | Where-Object { $motivos[$_.path] -cnotmatch '^(NO EXISTE|CAMBIO)' })
+$sinHist  = @($dudosos | Where-Object { -not $memoria.ContainsKey("$($_.hash)|$($_.url)") })
+$log = @("Comprobación de descargas del evento '$Evento' - $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')", "Bien: $($cdn.Count - $pend.Count) de $($cdn.Count)", "Con problema real: $($graves.Count)", "Sin poder preguntar: $($dudosos.Count)", '')
+foreach ($c in $pend) { $log += "X $($c.path)"; $log += "    $($motivos[$c.path])"; $log += "    $($c.url)" }
+[IO.File]::WriteAllLines($logFile, [string[]]$log, (New-Object System.Text.UTF8Encoding $true))
+
+if ($graves.Count) {
+    $graves | ForEach-Object { Write-Host "  X $($_.path)" -ForegroundColor Red; Write-Host "      $($motivos[$_.path])" -ForegroundColor Red }
+    Salir "ESTADO: MAL. Esos $($graves.Count) archivos ya no se pueden descargar. No se publicó nada (lo de antes sigue igual).`nMándale a Claude el archivo ultima-comprobacion.txt"
+}
+if ($dudosos.Count) {
+    Write-Host "  $($dudosos.Count) no respondieron. Motivos:" -ForegroundColor Yellow
+    $dudosos | Group-Object { $motivos[$_.path] } | Sort-Object Count -Descending | Select-Object -First 4 | ForEach-Object { Write-Host "    $($_.Count) x $($_.Name)" -ForegroundColor Yellow }
+    if (-not (HayInternet)) {
+        Salir "ESTADO: TU PC ESTÁ SIN INTERNET (o se corta). Los mods están bien. No se publicó nada (lo de antes sigue igual).`nRevisa el wifi o el cable y vuelve a abrir este .bat: seguirá donde quedó."
+    }
+    if ($sinHist.Count) {
+        $sinHist | Select-Object -First 15 | ForEach-Object { Write-Host "  ? $($_.path)" -ForegroundColor Yellow }
+        Salir "ESTADO: FALTA COMPROBAR. $($sinHist.Count) archivos nuevos no se han podido comprobar nunca. No se publicó nada (lo de antes sigue igual).`nEspera unos minutos y vuelve a abrir este .bat: seguirá donde quedó."
+    }
+    Write-Host "  AVISO: sigo adelante, porque esos $($dudosos.Count) ya se publicaron bien antes y no han cambiado." -ForegroundColor Yellow
+} else { Write-Host "  todas bien" -ForegroundColor Green }
+if ($SoloComprobar) { Write-Host "ESTADO: BIEN (solo comprobar, no se publicó nada)" -ForegroundColor Green; Read-Host "Enter para cerrar"; exit 0 }
 
 # 2) Preparar la carpeta que se sube
 Paso "Copiando archivos de la instancia"
@@ -139,8 +242,13 @@ Set-Content (Join-Path $pub '_headers') "/$Evento/*`n  Cache-Control: no-cache" 
 
 # 4) Subir
 Paso "Subiendo a Cloudflare (la primera vez tarda varios minutos)"
-npx --yes wrangler pages deploy $pub --project-name $Proyecto --branch main --commit-dirty=true
-if ($LASTEXITCODE -ne 0) { Salir "Falló la subida." }
+# Si se corta el internet a mitad, repite: lo que ya subió no se vuelve a subir
+for ($v = 1; $v -le 3; $v++) {
+    npx --yes wrangler pages deploy $pub --project-name $Proyecto --branch main --commit-dirty=true
+    if ($LASTEXITCODE -eq 0) { break }
+    if ($v -lt 3) { Write-Host "  La subida se cortó. Espero 20 segundos y sigo (intento $($v + 1) de 3)..." -ForegroundColor Yellow; Start-Sleep 20 }
+}
+if ($LASTEXITCODE -ne 0) { Salir "ESTADO: MAL. Falló la subida 3 veces. Lo publicado antes sigue igual. Vuelve a abrir este .bat: seguirá donde quedó." }
 
 # 5) Apuntar el launcher a la nueva lista, respetando lo que se haya cambiado en el panel
 $UrlLista = "$Base/$Evento/archivos.json"
@@ -148,8 +256,17 @@ $wk = Join-Path (Split-Path $dir -Parent) 'Servidor Launcher Copixts'
 $inst = Join-Path $wk 'predeterminado\instancias.json'
 Paso "Actualizando el servidor del launcher"
 $txt = $null
-try { $txt = (Invoke-WebRequest "$Worker/launcher/instancias.json" -UseBasicParsing -TimeoutSec 30).Content } catch { }
-if (-not $txt) { $txt = [IO.File]::ReadAllText($inst) }
+for ($v = 1; $v -le 3 -and -not $txt; $v++) {
+    try { $txt = (Invoke-WebRequest "$Worker/launcher/instancias.json" -UseBasicParsing -TimeoutSec 30).Content } catch { Start-Sleep 5 }
+}
+if (-not $txt) {
+    $txt = [IO.File]::ReadAllText($inst)
+    # Sin poder leer lo del panel no se sobrescribe: se perdería lo que hayas cambiado allí
+    if ($txt.Contains($UrlLista)) {
+        Write-Host "  AVISO: no pude leer el panel (internet). Los archivos SÍ se subieron y el launcher ya los ve; no toqué el panel." -ForegroundColor Yellow
+        Paso "LISTO"; Read-Host "Enter para cerrar"; exit 0
+    }
+}
 if ($txt -is [byte[]]) { $txt = [Text.Encoding]::UTF8.GetString($txt) }
 $nuevo = [regex]::Replace($txt, '"url"\s*:\s*("[^"]*"|null)', "`"url`": `"$UrlLista`"", 1)
 [IO.File]::WriteAllText($inst, $nuevo, (New-Object System.Text.UTF8Encoding $false))
@@ -174,7 +291,7 @@ if ($grandes.Count) {
     }
 }
 
-Paso "LISTO"
+Paso "LISTO - ESTADO: BIEN"
 Write-Host "  Lista de archivos: $UrlLista" -ForegroundColor Green
 Write-Host "  Abre el launcher y dale a JUGAR: descargará todo solo."
 Read-Host "Enter para cerrar"
