@@ -163,7 +163,8 @@ function senalCajas(server, s) {
   if (cmd(server, 'execute in minecraft:overworld if loaded ' + s.x + ' ' + s.y + ' ' + s.z) <= 0) return { total: total, abiertas: null }
   for (var i = 0; i < total; i++) {
     var p = 'block ' + (s.x + sitios[i][0]) + ' ' + s.y + ' ' + (s.z + sitios[i][1])
-    if (cmd(server, 'execute in minecraft:overworld if data ' + p + ' LootTable') > 0) cerradas++
+    // 31/12/2026: Lootr cambia estas cajas por las suyas (cada jugador tiene su contenido) y nunca quita LootTable: abierta = alguien en LootrOpeners
+    if (cmd(server, 'execute in minecraft:overworld if data ' + p + ' LootTable') > 0 && cmd(server, 'execute in minecraft:overworld if data ' + p + ' LootrOpeners[0]') <= 0) cerradas++
   }
   return { total: total, abiertas: total - cerradas }
 }

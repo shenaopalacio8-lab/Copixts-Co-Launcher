@@ -56,6 +56,13 @@ function estLejos(s, a, b) {                           // distancia entre dos ju
   return Math.round(Math.sqrt(Math.pow(p.getX() - q.getX(), 2) + Math.pow(p.getY() - q.getY(), 2) + Math.pow(p.getZ() - q.getZ(), 2)))
 }
 function estZombisDe(s, n, radio) { return cuentaCerca(s, n, '@e[type=#copixts:zombis,distance=..' + radio + ']') }
+function estZombisViejos(s) {                          // 31/12/2026: zombis que ya estaban antes de usar limpiar_zombis (-1 = no se pudo saber)
+  try {
+    var it = s.overworld().getAllEntities().iterator(), k = 0
+    while (it.hasNext()) { var e = it.next(); if (e.isLiving() && limEsZombi(String(e.getEncodeId())) && !e.getTags().contains('copixts_jefe') && !(Number(e.age) < 41)) k++ }
+    return k
+  } catch (x) { console.warn('[Copixts] Estado (zombis): ' + x); return -1 }
+}
 function estMin(ms) { return Math.max(0, Math.round(ms / 60000)) }
 
 function estEvento(s, a, n, auto) {
@@ -176,11 +183,12 @@ function estBase(s, a, n, auto) {
   if (tot && van < tot) return auto ? ['marcha', 'colocando la base: ' + van + ' de ' + tot + ' piezas. Avisa al terminar.'] : ['mal', 'la base va por ' + van + ' de ' + tot + ' piezas. Si ya no avanza: /evento dia2 borrar y ponla otra vez.']
   return ['bien', t.nombre + ' completa en ' + d2coords(x) + '.']
 }
+var EST_CAJAS = ['lootr:lootr_chest', 'lootr:lootr_barrel', 'minecraft:chest', 'minecraft:barrel']     // 31/12/2026: Lootr cambia los cofres normales por los suyos al momento
 function estCajas(s, a, n, auto) {
   var x = d2(s); if (!x.base) return ['mal', 'no hay base.']
   if (cmd(s, d2ow('execute if loaded ' + x.x + ' ' + x.y + ' ' + x.z)) <= 0) return ['info', 'el helipuerto no está cargado: ve con /evento dia2 ir y repite.']
   var k = 0
-  for (var i = -4; i <= 4; i++) for (var j = -4; j <= 4; j++) for (var h = -1; h <= 2; h++) ['chest', 'barrel', 'trapped_chest'].forEach(b => { if (cmd(s, d2ow('execute if block ' + (x.x + i) + ' ' + (x.y + h) + ' ' + (x.z + j) + ' minecraft:' + b)) > 0) k++ })
+  for (var i = -4; i <= 4; i++) for (var j = -4; j <= 4; j++) for (var h = -1; h <= 2; h++) EST_CAJAS.forEach(b => { if (cmd(s, d2ow('execute if block ' + (x.x + i) + ' ' + (x.y + h) + ' ' + (x.z + j) + ' ' + b)) > 0) k++ })
   return k ? ['bien', estPlural(k, 'caja', 'cajas') + ' en el helipuerto.'] : [auto ? 'mal' : 'info', 'no hay cajas en el helipuerto' + (auto ? ': repite /evento dia2 cajas' : ' (salen al caer los 3 jefes).')]
 }
 function estJefes(s, a, n, auto) {
@@ -231,7 +239,7 @@ var EST = {
   hora: { t: 20, f: (s, a, n, auto) => { var h = horaMC(s), q = { dia: 1000, mediodia: 6000, noche: 13000, medianoche: 18000 }[a[0]], t = 'son las ' + ((Math.floor(h / 1000) + 6) % 24) + ':' + ('0' + Math.floor((h % 1000) * 0.06)).slice(-2) + ' en el juego (' + (h < 12500 || h > 23500 ? 'de día' : 'de noche') + ').'; return auto && q !== undefined ? estB(Math.abs(h - q) < 600, t, 'no cambió: ' + t) : ['info', t] } },
   clima: { t: 40, f: (s, a, n, auto) => { var w = s.overworld(), c = w.isThundering() ? 'tormenta' : w.isRaining() ? 'lluvia' : 'despejado', d = w.getLevelData(), q = d.isThundering() && d.isRaining() ? 'tormenta' : d.isRaining() ? 'lluvia' : 'despejado'; return auto && a[0] ? estB(q == a[0], 'cielo: ' + q + (c == q ? '.' : ' (cambia poco a poco, unos segundos).'), 'el cielo sigue en ' + q + '.') : ['info', 'cielo: ' + c + '.'] } },
   pvp: { t: 10, f: estPvp }, congelar: { t: 20, f: estCongelado }, descongelar: { t: 20, f: estCongelado },
-  limpiar_zombis: { t: 40, f: (s, a, n, auto) => { var todos = a[0] == 'todos' || !n || !auto, k = todos ? cmd(s, 'execute in minecraft:overworld if entity @e[type=#copixts:zombis,tag=!copixts_jefe]') : cuentaCerca(s, n, '@e[type=#copixts:zombis,tag=!copixts_jefe,distance=..' + (Number(a[0]) || 64) + ']'), t = estPlural(k, 'zombi', 'zombis') + (todos ? ' en todo el mapa cargado' : ' cerca de ti') + '.'; return !auto ? estB(k < MAX_ZOMBIS, t, t + ' Son demasiados: /evento limpiar_zombis todos') : estB(k <= 15, (k ? 'solo queda' + (k == 1 ? ' ' : 'n ') + t : 'no queda ninguno' + (todos ? '.' : ' cerca de ti.')), 'todavía quedan ' + t + ' Repite el comando.') } },
+  limpiar_zombis: { t: 40, f: (s, a, n, auto) => { var todos = a[0] == 'todos' || !n || !auto, k = todos ? cmd(s, 'execute in minecraft:overworld if entity @e[type=#copixts:zombis,tag=!copixts_jefe]') : cuentaCerca(s, n, '@e[type=#copixts:zombis,tag=!copixts_jefe,distance=..' + (Number(a[0]) || 64) + ']'), t = estPlural(k, 'zombi', 'zombis') + (todos ? ' en todo el mapa cargado' : ' cerca de ti') + '.'; if (auto && todos && k > 15) { var q = estZombisViejos(s); if (q >= 0 && q <= 15) return ['bien', 'los que había ya no están. Los ' + k + ' que hay ahora los acaba de sacar el juego (de noche y en las cuevas salen al momento).'] } return !auto ? estB(k < MAX_ZOMBIS, t, t + ' Son demasiados: /evento limpiar_zombis todos') : estB(k <= 15, (k ? 'solo queda' + (k == 1 ? ' ' : 'n ') + t : 'no queda ninguno' + (todos ? '.' : ' cerca de ti.')), 'todavía quedan ' + t + ' Repite el comando.') } },
   ping: { t: 0, f: s => { var l = s.getPlayerList().getPlayers(), m = [], x = 0; for (var i = 0; i < l.size(); i++) { var p = pingDe(l.get(i)); x = Math.max(x, p); if (p >= 200) m.push(String(l.get(i).getGameProfile().getName()) + ' ' + p + ' ms') } return !l.size() ? ['info', 'nadie conectado.'] : estB(!m.length, estPlural(l.size(), 'jugador', 'jugadores') + ', el más alto ' + x + ' ms.', 'ping alto (es su conexión): ' + m.join(', ')) } },
   lag: { t: 0, f: estLag }, limpiar_suelo: { t: 30, f: estSuelo },
   jugadores: { t: 0, f: s => ['info', estPlural(jugadores(s).length, 'jugador conectado.', 'jugadores conectados.')] },
