@@ -232,6 +232,7 @@ function soltarTiempo(server) { cmd(server, 'gamerule doDaylightCycle true') }
 // deja el evento como nuevo: vidas, eliminados, días, suministros, lunas y día 2 (la base colocada se conserva)
 function reiniciarTodo(server) {
   try { if (senalEnCurso(d2(server)) || d2(server).lunaFinal) d2quitarTodo(server) } catch (e) { console.warn('[Copixts] reiniciar (día 2): ' + e) }
+  quitarCalma(server)
   if (lunaActiva(server)) finLuna(server, true)
   soltarTiempo(server)
   try { d2guardar(server, d2baseDe(d2(server))); d2barrasFuera(server) } catch (e) { console.warn('[Copixts] reiniciar (día 2): ' + e) }
@@ -560,7 +561,11 @@ function hordaLuna(server, n) {
   if (cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS + ' hordes:copixts_luna') <= 0) cmd(server, 'hordes start ' + n + ' ' + LUNA_HORDA_TICKS)
   cmd(server, 'execute as ' + n + ' at @s run playsound minecraft:entity.zombie.ambient master @s ~ ~ ~ 1 0.5')
 }
+// ratos sin zombis, hordas ni lunas (otro script puede pedirlos con calmaActiva)
+function enCalma(server) { return typeof calmaActiva == 'function' && calmaActiva(server) }
+function quitarCalma(server) { try { if (enCalma(server)) calmaFin(server) } catch (e) { console.warn('[Copixts] calma: ' + e) } }
 function relojLuna(server, est) {
+  if (enCalma(server)) return
   var h = horaMC(server)
   if (lunaActiva(server)) {
     if (h < 12900 || h >= 23000) { finLuna(server, false); return }
@@ -698,7 +703,7 @@ function traerZombiDia(server, n, id) {
     ' run summon ' + id + ' ~ ~ ~ {Tags:["copixts_dia"]}')
 }
 function zombisDeDia(server, est) {
-  if (est != 'iniciado' || lunaActiva(server)) return
+  if (est != 'iniciado' || lunaActiva(server) || enCalma(server)) return
   var h = horaMC(server)
   if (h >= 12300) return                                     // de noche ya salen solos
   var c = carga(server)
@@ -1099,6 +1104,7 @@ ServerEvents.commandRegistry(event => {
       })))))
     .then(Commands.literal('fin').executes(ctx => ok(ctx, s => {
       guardar(s, 'copixts_estado', 'fin'); guardar(s, 'copixts_luna_pedida', '')
+      quitarCalma(s)
       if (lunaActiva(s)) finLuna(s, true)
       soltarTiempo(s)
       try {                                                     // el día 2 también termina (antes la luna final programada salía igual)

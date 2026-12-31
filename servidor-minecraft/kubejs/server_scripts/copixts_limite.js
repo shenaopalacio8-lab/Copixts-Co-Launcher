@@ -68,7 +68,10 @@ function limVacio(server) {
   } catch (e) { console.warn('[Copixts] Límite de zombis (vacío): ' + e); return 0 }
 }
 
+// 31/12/2026: event.cancel() de KubeJS funciona LANZANDO una excepción. Dentro de un try/catch se la tragaba el catch y el
+// zombi aparecía igual: este límite nunca bloqueó nada (solo servía la limpieza de cada 10 s). Por eso cancel() va fuera.
 EntityEvents.spawned(event => {
+  var fuera = false
   try {
     var e = event.entity
     if (!e.isLiving()) return
@@ -78,9 +81,10 @@ EntityEvents.spawned(event => {
     if (pd.getBoolean('copixts_lim')) return                 // ya pasó la revisión (se está volviendo a cargar)
     if (e.getTags().contains('copixts_jefe')) { pd.putBoolean('copixts_lim', true); return }
     var server = event.server, dim = String(event.level.getDimension())
-    if (!limCabe(server, dim, e.getX(), e.getY(), e.getZ())) { event.cancel(); LIM_BLOQUEADOS++; return }
-    pd.putBoolean('copixts_lim', true)
+    if (!limCabe(server, dim, e.getX(), e.getY(), e.getZ())) { fuera = true; LIM_BLOQUEADOS++ }
+    else pd.putBoolean('copixts_lim', true)
   } catch (err) { }
+  if (fuera) event.cancel()
 })
 
 // cada 10 s: nadie con más zombis alrededor de la cuenta (zombis viejos que se cargan con el terreno)

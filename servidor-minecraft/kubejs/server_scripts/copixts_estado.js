@@ -25,8 +25,8 @@ function estRuta(ctx) {                                // "/evento pvp on" -> ['
 // envoltorio de TODOS los comandos: si falla lo dice en rojo, y si no, al rato comprueba cómo quedó
 function estOk(ctx, f) {
   var s = ctx.source.server, r = estRuta(ctx), n = quien(ctx)
-  var clave = r[0] == 'tabla' || r[0] == 'ayuda' ? '' : r[0] == 'senal' ? 'senal ' + (r[1] || '') : r[1] == 'dia2' ? 'dia2 ' + (r[2] || '') : r[1] || ''
-  var a = r[0] == 'senal' || r[1] != 'dia2' ? r.slice(2) : r.slice(3), nombre = '/' + r.slice(0, 5).join(' ')
+  var clave = r[0] == 'tabla' || r[0] == 'ayuda' ? '' : r[0] == 'senal' ? 'senal ' + (r[1] || '') : /^dia\d$/.test(r[1]) && r[2] ? r[1] + ' ' + r[2] : r[1] == 'dia2' ? 'dia2 ' : r[1] || ''
+  var a = r[0] == 'senal' || !/^dia\d$/.test(r[1]) ? r.slice(2) : r.slice(3), nombre = '/' + r.slice(0, 5).join(' ')
   try { f(s) } catch (e) {
     EST_ULT[clave] = { ms: Date.now(), quien: n || 'consola', error: String(e) }
     estPinta(s, n, nombre, ['error', String(e)]); console.error('[Copixts] ' + nombre + ' falló: ' + e)
@@ -284,7 +284,7 @@ function estNombre(k) { return k.indexOf('senal ') == 0 ? '/' + k : '/evento ' +
 function estTodo(ctx, server) {
   var n = quien(ctx), mal = 0, bien = 0, marcha = 0
   for (var k in EST) {
-    if (k == 'volver' || k == 'ir' || k.indexOf('dia2 ') == 0 && k != 'dia2 base' && k != 'dia2 luna_final' || k == 'iniciar_con_intro' || k == 'continuar' || k == 'empezar_dia') continue   // repiten lo de otros
+    if (/^dia[3-9] /.test(k) && !/ (empezar|eco)$/.test(k) || k == 'volver' || k == 'ir' || k.indexOf('dia2 ') == 0 && k != 'dia2 base' && k != 'dia2 luna_final' || k == 'iniciar_con_intro' || k == 'continuar' || k == 'empezar_dia') continue   // repiten lo de otros
     var r = estMira(server, k, [], n, false)
     if (r[0] == 'mal' || r[0] == 'error') { mal++; estPinta(server, n, estNombre(k), r) } else if (r[0] == 'marcha') { marcha++; estPinta(server, n, estNombre(k), r) } else bien++
   }
@@ -296,15 +296,18 @@ ServerEvents.commandRegistry(event => {
   var ver = k => ctx => estOk(ctx, s => estPinta(s, quien(ctx), estNombre(k), estMira(s, k, [], quien(ctx), false)))
   var ev = Commands.literal('evento').requires(s => s.hasPermission(2)), es = Commands.literal('estado'), d = Commands.literal('dia2'), ed = Commands.literal('dia2'), se = Commands.literal('senal'), esn = Commands.literal('senal')
   es.then(Commands.literal('todo').executes(ctx => estOk(ctx, s => estTodo(ctx, s))))
+  var otros = {}
   Object.keys(EST).forEach(k => {
     var p = k.split(' ')
     if (p[0] == 'senal') { se.then(Commands.literal(p[1]).requires(s => s.hasPermission(2)).then(Commands.literal('estado').executes(ver(k)))); esn.then(Commands.literal(p[1]).executes(ver(k))); return }
+    if (p[0] != 'dia2' && p[1]) { (otros[p[0]] = otros[p[0]] || [Commands.literal(p[0]), Commands.literal(p[0])])[0].then(Commands.literal(p[1]).then(Commands.literal('estado').executes(ver(k)))); otros[p[0]][1].then(Commands.literal(p[1]).executes(ver(k))); return }
     if (p[0] == 'dia2') { d.then(Commands.literal(p[1]).then(Commands.literal('estado').executes(ver(k)))); ed.then(Commands.literal(p[1]).executes(ver(k))); return }
     if (k != 'vehiculos') {                            // /evento vehiculos estado los mira uno por uno (copixts_vehiculos.js)
       if (!EST_TEXTO_LIBRE[k]) ev.then(Commands.literal(k).then(Commands.literal('estado').executes(ver(k))))
     }
     es.then(Commands.literal(k).executes(ver(k)))
   })
+  for (var q in otros) { ev.then(otros[q][0]); es.then(otros[q][1]) }
   event.register(ev.then(d).then(es.then(ed.executes(ver('dia2 base'))).then(esn.executes(ver('senal iniciar')))))
   event.register(se)
 })

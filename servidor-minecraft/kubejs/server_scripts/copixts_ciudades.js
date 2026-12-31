@@ -67,7 +67,7 @@ function ciuPoner(server, x, y, z, cuantos, dia, ent) {
   return puestos
 }
 function ciuRevisar(server) {
-  if (lunaActiva(server)) return
+  if (lunaActiva(server) || enCalma(server)) return
   var c = carga(server)
   if (c.tps < TPS_MINIMO || c.zombis >= MAX_ZOMBIS) return
   var dia = diaActual(server), total = 0

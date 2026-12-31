@@ -298,11 +298,13 @@ EntityEvents.death(event => {
 
 // tras finalizar: los zombis de la base que estaban en zonas sin cargar se borran al cargarse (no se acumulan)
 EntityEvents.spawned(event => {
+  var fuera = false
   try {
     var tg = event.entity.getTags()
     if (!tg.contains('copixts_base')) return
-    if (SENAL_LIMPIAR || (D2_RUN && !tg.contains(D2_RUN))) event.cancel()        // de una partida ya terminada
+    fuera = SENAL_LIMPIAR || (D2_RUN && !tg.contains(D2_RUN))        // de una partida ya terminada
   } catch (e) { }
+  if (fuera) event.cancel()                                                    // fuera del try: ver copixts_limite.js
 })
 
 // ---------------- comandos ----------------

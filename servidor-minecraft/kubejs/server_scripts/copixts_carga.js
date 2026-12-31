@@ -121,7 +121,7 @@ ServerEvents.loaded(event => {
     console.info('[Copixts] Terreno que quedó cargado de ensayos viejos: soltado.')
   })
 })
-EntityEvents.spawned(event => { if (CARGA) return; try { if (event.entity.getTags().contains('copixts_carga')) event.cancel() } catch (e) { } })
+EntityEvents.spawned(event => { if (CARGA) return; var fuera = false; try { fuera = event.entity.getTags().contains('copixts_carga') } catch (e) { } if (fuera) event.cancel() })   // cancel() nunca dentro de try: ver copixts_limite.js
 
 ServerEvents.commandRegistry(event => {
   var Commands = event.commands, Arguments = event.arguments
