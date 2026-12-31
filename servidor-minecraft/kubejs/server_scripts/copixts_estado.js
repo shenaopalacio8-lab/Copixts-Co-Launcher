@@ -187,9 +187,10 @@ var EST_CAJAS = ['lootr:lootr_chest', 'lootr:lootr_barrel', 'minecraft:chest', '
 function estCajas(s, a, n, auto) {
   var x = d2(s); if (!x.base) return ['mal', 'no hay base.']
   if (cmd(s, d2ow('execute if loaded ' + x.x + ' ' + x.y + ' ' + x.z)) <= 0) return ['info', 'el helipuerto no está cargado: ve con /evento dia2 ir y repite.']
-  var k = 0
-  for (var i = -4; i <= 4; i++) for (var j = -4; j <= 4; j++) for (var h = -1; h <= 2; h++) EST_CAJAS.forEach(b => { if (cmd(s, d2ow('execute if block ' + (x.x + i) + ' ' + (x.y + h) + ' ' + (x.z + j) + ' ' + b)) > 0) k++ })
-  return k ? ['bien', estPlural(k, 'caja', 'cajas') + ' en el helipuerto.'] : [auto ? 'mal' : 'info', 'no hay cajas en el helipuerto' + (auto ? ': repite /evento dia2 cajas' : ' (salen al caer los 3 jefes).')]
+  var k = 0, debe = (x.juegos || 0) * 3
+  d2sitiosCajas().slice(0, debe).forEach(p => { if (EST_CAJAS.some(b => cmd(s, d2ow('execute if block ' + (x.x + p[0]) + ' ' + x.y + ' ' + (x.z + p[1]) + ' ' + b)) > 0)) k++ })
+  if (!k) return [auto ? 'mal' : 'info', 'no hay cajas en el helipuerto' + (auto ? ': repite /evento dia2 cajas' : ' (salen al caer los 3 jefes).')]
+  return estB(k >= debe, k + ' de ' + debe + ' cajas en el helipuerto. Cada jugador tiene su propio contenido en cada una.', 'solo hay ' + k + ' de ' + debe + ' cajas: repite /evento dia2 cajas')
 }
 function estJefes(s, a, n, auto) {
   var x = d2(s), v = cmd(s, d2ow('execute if entity @e[tag=copixts_jefe]')), t = 'han salido ' + (x.jefes || []).length + ' de ' + D2_JEFES.length + ', caídos ' + (x.muertos || []).length + ', cargados ahora ' + v + '. ' + estD2(s)

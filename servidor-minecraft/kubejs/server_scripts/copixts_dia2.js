@@ -20,7 +20,10 @@ var D2_REFUERZOS_SEG = 45        // mientras vivan los jefes, llegan refuerzos c
 var D2_LUNA_MIN = 25             // duración por defecto de la luna de sangre final (minutos reales)
 var D2_LUNA_AVISO_SEG = 60       // alerta mundial 1 minuto antes de que empiece
 var D2_TOPE_ZOMBIS = 90          // nunca más de esto zombis de la base vivos a la vez (se cuenta lo cargado)
-var D2_JUEGOS_MAX = 34           // juegos de cajas máximos al asegurar (1 juego = 3 cajas por cada 3 jugadores: 34 = 100 jugadores)
+// 31/12/2026: con Lootr cada jugador tiene SU contenido en CADA caja (nadie se lleva lo de otro). 1 juego = 3 cajas (armas, equipo, médico)
+var D2_JUEGOS_MIN = 9            // siempre al menos 9 juegos = 27 cajas (con 50 jugadores también son 27)
+var D2_JUEGOS_MAX = 34           // tope: 102 cajas
+function d2juegos(jugando) { return Math.max(D2_JUEGOS_MIN, Math.min(D2_JUEGOS_MAX, Math.ceil(jugando / 6))) }
 var D2_TROZO_TICKS = 70          // las bases por piezas se colocan una pieza cada 3,5 s (200x200: 16 piezas ~1 min; 400x400: 25 ~1 min 30 s)
 
 // las dos bases. zonas: centro respecto al helipuerto (sin girar), n = zombis base, r = radio donde salen
@@ -646,11 +649,11 @@ function d2asegurar(server) {
   d2guardar(server, s)
   ganadores.forEach(n => cmd(server, 'tag ' + n + ' add copixts_dia2'))
   D2_JEFES.forEach(j => cmd(server, 'bossbar remove copixts:d2_' + j.k))
-  // se abre la jaula y aparecen las cajas: 1 juego (armas + equipo + médico) por cada 3 jugadores que estén JUGANDO
+  // se abre la jaula y aparecen las cajas: 1 juego (armas + equipo + médico) por cada 6 jugadores que estén JUGANDO, mínimo 9 juegos (27 cajas)
   // el evento (en supervivencia, no solo los de la base), para 50-100 personas: hasta D2_JUEGOS_MAX juegos, en filas
   // sobre el helipuerto (17 x 17). El helipuerto se carga a la fuerza antes (si no, las cajas no se ponían).
   var jugando = Math.max(ganadores.length, d2vivos(server).length)
-  var juegos = Math.max(1, Math.min(D2_JUEGOS_MAX, Math.ceil(jugando / 3)))
+  var juegos = d2juegos(jugando)
   s.juegos = juegos; s.jugandoAlAsegurar = jugando; d2guardar(server, s)
   cmd(server, 'forceload add ' + (x - 9) + ' ' + (z - 9) + ' ' + (x + 9) + ' ' + (z + 9))
   server.scheduleInTicks(40, () => d2ponerCajas(server, 1))
@@ -658,7 +661,7 @@ function d2asegurar(server) {
   d2voz(server, 'asegurado', 40)
   d2radio(server, '@a', 'Se ha confirmado actividad en la instalación. Los suministros han sido localizados. Buena suerte, supervivientes.')
   titulo(server, '@a', 'SUMINISTROS ASEGURADOS', ganadores.length ? 'Lo lograron: ' + ganadores.join(', ') : 'El contenedor está abierto', 'gold')
-  msg(server, '@a', 'El contenedor del helipuerto está abierto: ' + juegos + ' juego(s) de cajas (armas, equipo y médico, ' + juegos * 3 + ' cajas) para ' + jugando + ' jugador(es), en el helipuerto central. Uno por cabeza: repártanlo bien.', 'yellow')
+  msg(server, '@a', 'El contenedor del helipuerto está abierto: ' + juegos * 3 + ' cajas (armas, equipo y médico) en el helipuerto central. Hay para TODOS: en cada caja cada jugador tiene su propia recompensa, nadie le quita la suya a otro.', 'yellow')
   console.info('[Copixts] Día 2: suministros asegurados por ' + (ganadores.join(', ') || 'nadie (forzado)') + ', ' + juegos + ' juego(s) de cajas')
 }
 function d2ponerCajas(server, intento) {
@@ -920,7 +923,7 @@ ServerEvents.commandRegistry(event => {
       })))
       .then(Commands.literal('cajas').executes(ctx => ok2(ctx, s => {
         var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }
-        if (!st.juegos) { st.juegos = Math.max(1, Math.min(D2_JUEGOS_MAX, Math.ceil(d2vivos(s).length / 3))); d2guardar(s, st) }
+        if (!st.juegos) { st.juegos = d2juegos(d2vivos(s).length); d2guardar(s, st) }
         cmd(s, 'forceload add ' + (st.x - 9) + ' ' + (st.z - 9) + ' ' + (st.x + 9) + ' ' + (st.z + 9))
         s.scheduleInTicks(40, () => d2ponerCajas(s, 1))
         responder(ctx, 'Volviendo a poner las cajas de suministros en el helipuerto (' + st.juegos + ' juego(s)).')
