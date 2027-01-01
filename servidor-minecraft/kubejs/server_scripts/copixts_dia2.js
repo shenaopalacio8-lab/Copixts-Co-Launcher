@@ -736,6 +736,7 @@ function d2acabarLuna(server) {
     d2voz(server, 'fin')
     d2radio(server, '@a', 'Amanece. Si están escuchando esto... sobrevivieron al segundo día. Mañana será peor. Fin de la transmisión.')
     titulo(server, '@a', 'FIN DEL DÍA 2', g.length ? 'Los suministros fueron para: ' + g.join(', ') : 'Nadie aseguró los suministros', 'gold')
+    if (typeof d2despues == 'function') d2despues(server)      // por si otro script quiere añadir algo al cierre
   })
   console.info('[Copixts] Día 2 terminado. Ganadores de los suministros: ' + ((s.ganadores || []).join(', ') || 'ninguno'))
   server.scheduleInTicks(160, () => senalCerrar(server, 'completado'))
