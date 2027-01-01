@@ -92,6 +92,7 @@ ServerEvents.commandRegistry(event => {
   var Commands = event.commands, Arguments = event.arguments
   var ok5 = estOk
   var probar = (ctx, s, n) => {
+    if (estCalma(ctx, s)) return
     var v = ctx.source.getPosition(), p = null
     try { p = ctx.source.getPlayer() } catch (e) { }
     responder(ctx, 'Zombis puestos cerca: ' + ciuPoner(s, Number(v.x()), Number(v.y()), Number(v.z()), Math.max(1, Math.min(20, n)), diaActual(s), p) + ' de ' + n + ' (si hay muchos cerca, el límite contra el lag no deja más).')

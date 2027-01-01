@@ -31,6 +31,7 @@ function introMs(server) { return num(server, 'copixts_intro_hasta', 0) - Date.n
 function introEnMarcha(server) { return introMs(server) > 0 }
 function introPoner(server, seg) {
   var url = leer(server, 'copixts_intro_url', URL_INTRO)
+  guardar(server, 'copixts_intro_auto', '')              // iniciar_con_intro lo cambia a 'si': la cuenta sale sola al terminar
   if (url == URL_INTRO) seg = Math.max(seg, INTRO_SEG)
   guardar(server, 'copixts_intro_hasta', Date.now() + (seg + INTRO_MARGEN) * 1000)
   cmd(server, 'playvideo "' + url + '" @a 100 1.0 false 20 20 false false')
@@ -228,7 +229,14 @@ function programarCuenta(server, s) {
 // de cero: borraba las muertes, devolvía a los eliminados y el contador volvía al día 1)
 function enPausa(server) { return estado(server) == 'espera' && num(server, 'copixts_inicio_ms', 0) > 0 }
 // el tiempo corre (la luna final lo congela; si algo la cortó a medias se quedaba congelado para siempre)
-function soltarTiempo(server) { cmd(server, 'gamerule doDaylightCycle true') }
+// 31/12/2026: el mod TimeControl mueve el tiempo con SU regla (doDaylightCycle_tc) y no hace caso de la de Minecraft. Antes se cambiaba
+// solo la de Minecraft, así que el tiempo nunca se paraba (por ejemplo en la luna final).
+function tiempoCorre(server, si) {
+  var tc = Platform.isLoaded('timecontrol')
+  if (tc) cmd(server, 'gamerule doDaylightCycle_tc ' + (si ? 'true' : 'false'))
+  cmd(server, 'gamerule doDaylightCycle ' + (si && !tc ? 'true' : 'false'))
+}
+function soltarTiempo(server) { tiempoCorre(server, true) }
 // deja el evento como nuevo: vidas, eliminados, días, suministros, lunas y día 2 (la base colocada se conserva)
 function reiniciarTodo(server) {
   try { if (senalEnCurso(d2(server)) || d2(server).lunaFinal) d2quitarTodo(server) } catch (e) { console.warn('[Copixts] reiniciar (día 2): ' + e) }
@@ -279,9 +287,10 @@ function volverASuSitio(server, n) {
 }
 // sigue un evento en pausa: mismas vidas, mismo día, cada uno donde estaba
 function continuar(server) {
-  if (!enPausa(server)) return false
+  // también deshace un /evento fin hecho sin querer (31/12/2026): el progreso sigue guardado
+  if (!enPausa(server) && !(estado(server) == 'fin' && num(server, 'copixts_inicio_ms', 0) > 0)) return false
   guardar(server, 'copixts_estado', 'iniciado'); guardar(server, 'copixts_tabla_fin', '')
-  if (!d2(server).lunaFinal) soltarTiempo(server)
+  if (!d2(server).lunaFinal && !enCalma(server)) soltarTiempo(server)      // en la luna final el tiempo va parado
   guardar(server, 'copixts_oleada_ms', Date.now() + num(server, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000); guardar(server, 'copixts_avisado', '')
   jugadores(server).forEach(n => { if (!esStaff(server, n) || eliminado(server, n)) volverASuSitio(server, n) })
   protGracia(server, 30)
@@ -311,6 +320,7 @@ function iniciarConIntro(ctx, server, seg) {
   var suya = leer(server, 'copixts_intro_url', URL_INTRO) != URL_INTRO
   if (suya && seg <= 0) { responder(ctx, 'Tienes otro video puesto: escribe cuántos segundos dura. /evento iniciar_con_intro <segundos>'); return }
   var total = introPoner(server, seg), marca = num(server, 'copixts_intro_hasta', 0)
+  guardar(server, 'copixts_intro_auto', 'si')
   server.scheduleInTicks(total * 20, () => { if (num(server, 'copixts_intro_hasta', 0) == marca) { guardar(server, 'copixts_intro_hasta', 0); iniciar(server) } })
   if (!suya && seg > 0 && seg < INTRO_SEG) responder(ctx, 'El número son los segundos que dura el video, no la espera. Uso los ' + INTRO_SEG + ' que dura la intro.')
   responder(ctx, 'Intro en pantalla. Dura ' + Math.floor(total / 60) + ' min ' + total % 60 + ' s; después sale sola la cuenta regresiva de 10 segundos.')
@@ -450,6 +460,7 @@ function oleada(server, forzada) {
 
 // Prueba: manda una horda a UN jugador aunque sea staff o esté en creativo (solo necesita estar en el mundo)
 function probarOleada(ctx, server, n) {
+  if (estCalma(ctx, server)) return
   if (cmd(server, 'execute if entity @a[name=' + n + ']') <= 0) { responder(ctx, n + ' no está conectado.'); return }
   if (!enMundo(server, n)) { responder(ctx, n + ' no está en el mundo del evento (está en la sala de espera u otra dimensión). Usa /evento ir primero.'); return }
   var valido = lugarValido(server, n)
@@ -619,7 +630,8 @@ function despejarCuarto(server, n, zona, filtro) {
   cmd(server, 'execute as ' + n + ' at @s run fill ' + zona + ' minecraft:air replace ' + filtro)   // fill admite máx. 32768 bloques
 }
 function ponerAvion(ctx, server, rot) {
-  var n = quien(ctx)
+  var n = quien(ctx), hay = leer(server, 'copixts_avion', '')
+  if (hay && !estSeguro(ctx, 'avion', 'YA HAY UN AVIÓN en ' + hay + '. Esto pone OTRO donde estás (el viejo no se quita solo)' + (estado(server) == 'iniciado' ? ', encima de lo que haya, con el evento EN MARCHA' : '') + '. Si querías ir a verlo: /evento avion_ir.')) return
   if (!n) { responder(ctx, 'Este comando lo tiene que usar un jugador parado donde quiere el avión.'); return }
   var r = ROTACIONES[String(rot)]
   if (!r) { responder(ctx, 'Rotación no válida: usa 0, 90, 180 o 270.'); return }
@@ -923,6 +935,11 @@ ServerEvents.loaded(event => {
   // mundo de pruebas creado antes de que se pregenerara: generar terreno jugando es lo que más lag da
   if (MODO_PRUEBAS && leer(server, 'copixts_pregen', '').indexOf('sin pregenerar') >= 0) server.scheduleInTicks(200, () => empezarPregen(server))
   if (MODO_PRUEBAS) console.info('[Copixts] *** MODO PRUEBAS: mundo-pruebas, solo entran los OP ***')
+  // el tiempo: parado si la luna final (u otro rato con la hora fija) sigue en marcha; si no, corre (otro mod vuelve a poner las reglas al encender)
+  server.scheduleInTicks(60, () => { try { tiempoCorre(server, !(d2(server).lunaFinal || enCalma(server))) } catch (e) { console.warn('[Copixts] tiempo: ' + e) } })
+  // se apagó durante los 10 s de la cuenta o viendo la intro: se vuelve a la espera (nadie se queda en una cuenta que ya no existe)
+  if (estado(server) == 'cuenta') { guardar(server, 'copixts_estado', 'espera'); console.info('[Copixts] El servidor se apagó en plena cuenta regresiva: vuelve a escribir /evento iniciar') }
+  if (introMs(server) > 0) { guardar(server, 'copixts_intro_hasta', 0); guardar(server, 'copixts_intro_auto', ''); console.info('[Copixts] El servidor se apagó durante la intro: cuando vuelvan todos, /evento iniciar (o /evento iniciar_con_intro)') }
   console.info('[Copixts] Evento en estado: ' + estado(server))
 })
 
@@ -1010,6 +1027,7 @@ ServerEvents.commandRegistry(event => {
     })))
     .then(Commands.literal('empezar_dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
+      if (estCalma(ctx, s)) return
       if (!empezarDia(s, d)) { responder(ctx, 'El evento todavía no ha empezado: primero /evento iniciar.'); return }
       responder(ctx, 'Empieza el DÍA ' + d + ' (queda fijo en ese día): hordas y zombis del día ' + d + ' y suministros entregados.' + (d == 2 ? ' Para la señal de radio: /senal iniciar 15 (con la base ya puesta).' : ''))
     }))))
@@ -1085,6 +1103,7 @@ ServerEvents.commandRegistry(event => {
       responder(ctx, 'Los jugadores aparecerán alrededor de aquí al iniciar el evento.')
     })))
     .then(Commands.literal('oleada').executes(ctx => ok(ctx, s => {
+      if (estCalma(ctx, s)) return
       var n = oleada(s, true)
       responder(ctx, 'Oleada lanzada a ' + n + ' jugador(es).' + (n == 0 ? ' Solo les llega a quienes estén en el mundo, en SUPERVIVENCIA y sin ser staff. Para probarla contigo: /evento oleada_a ' + (quien(ctx) || '<jugador>') : ''))
     }))
@@ -1094,6 +1113,7 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('oleadas')
       .then(Commands.literal('pausar').executes(ctx => ok(ctx, s => { guardar(s, 'copixts_oleadas', 'no'); responder(ctx, 'Oleadas en pausa.') })))
       .then(Commands.literal('reanudar').executes(ctx => ok(ctx, s => {
+        if (estCalma(ctx, s)) return
         guardar(s, 'copixts_oleadas', 'si'); guardar(s, 'copixts_oleada_ms', Date.now() + num(s, 'copixts_oleada_min', MINUTOS_OLEADA) * 60000)
         responder(ctx, 'Oleadas activas. La próxima en ' + num(s, 'copixts_oleada_min', MINUTOS_OLEADA) + ' minutos.')
       })))
@@ -1103,6 +1123,7 @@ ServerEvents.commandRegistry(event => {
         responder(ctx, 'Oleadas cada ' + m + ' minutos (la próxima en ' + m + ').')
       })))))
     .then(Commands.literal('fin').executes(ctx => ok(ctx, s => {
+      if ((estado(s) == 'iniciado' || enPausa(s)) && !estSeguro(ctx, 'fin', 'ESTO ACABA EL EVENTO PARA TODOS (va por el día ' + diaActual(s) + ') y saca la tabla final.' + '')) return
       guardar(s, 'copixts_estado', 'fin'); guardar(s, 'copixts_luna_pedida', '')
       quitarCalma(s)
       if (lunaActiva(s)) finLuna(s, true)
@@ -1115,7 +1136,7 @@ ServerEvents.commandRegistry(event => {
       titulo(s, '@a', 'FIN DEL EVENTO', '¡Gracias por jugar Biohazard!', 'gold')
       cmd(s, 'execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1')
       tablaFinal(s)
-      responder(ctx, 'Evento terminado: en 5 segundos sale la tabla final en la pantalla de todos (otra vez: /evento tabla mostrar). Ya no hay oleadas ni lunas de sangre. (/evento lobby para volver a la sala.)')
+      responder(ctx, 'Evento terminado: en 5 segundos sale la tabla final en la pantalla de todos (otra vez: /evento tabla mostrar). Ya no hay oleadas ni lunas de sangre. (/evento lobby para volver a la sala. Si fue sin querer: /evento continuar)')
     })))
     .then(Commands.literal('avion').executes(ctx => ok(ctx, s => ponerAvion(ctx, s, 0)))
       .then(Commands.argument('rotacion', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => ponerAvion(ctx, s, Arguments.INTEGER.getResult(ctx, 'rotacion'))))))
@@ -1127,10 +1148,12 @@ ServerEvents.commandRegistry(event => {
       responder(ctx, 'Estás en el avión (como staff, para que no te muevan).')
     })))
     .then(Commands.literal('luna').executes(ctx => ok(ctx, s => {
+      if (estCalma(ctx, s)) return
       guardar(s, 'copixts_luna_pedida', 'si'); guardar(s, 'copixts_luna_revisada', -1)
       responder(ctx, 'La próxima noche habrá luna de sangre. Para ya mismo: /evento luna ahora')
     }))
       .then(Commands.literal('ahora').executes(ctx => ok(ctx, s => {
+        if (estCalma(ctx, s)) return
         cmd(s, 'time set 13000'); lunaSangre(s)
         responder(ctx, 'Luna de sangre YA (se hizo de noche). OJO: las hordas solo les llegan a jugadores en SUPERVIVENCIA en el mundo y sin ser staff; en creativo no vas a ver que te ataquen.')
       })))
@@ -1175,7 +1198,9 @@ ServerEvents.commandRegistry(event => {
       }))))
     .then(Commands.literal('anuncio').then(Commands.argument('texto', Arguments.GREEDY_STRING.create(event)).executes(ctx => ok(ctx, s => {
       var tx = String(Arguments.GREEDY_STRING.getResult(ctx, 'texto'))
-      titulo(s, '@a', tx, '', 'gold'); msg(s, '@a', tx, 'yellow')
+      // el título gigante solo admite unas 24 letras sin salirse de la pantalla; lo largo va debajo, en pequeño, y entero en el chat
+      if (tx.length <= 24) titulo(s, '@a', tx, '', 'gold'); else titulo(s, '@a', 'AVISO', tx.length <= 60 ? tx : 'Lee el chat', 'gold')
+      msg(s, '@a', tx, 'yellow')
       cmd(s, 'execute as @a at @s run playsound minecraft:block.note_block.pling master @s ~ ~ ~ 1 1')
     }))))
     .then(Commands.literal('hora')
@@ -1232,6 +1257,7 @@ ServerEvents.commandRegistry(event => {
     })))
     .then(Commands.literal('zombis').then(Commands.argument('cantidad', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var n = quien(ctx); if (!n) { responder(ctx, 'Úsalo como jugador.'); return }
+      if (estCalma(ctx, s)) return
       var k = Math.max(1, Math.min(30, Arguments.INTEGER.getResult(ctx, 'cantidad')))
       var hechos = 0
       for (var i = 0; i < k; i++) hechos += invocarZombi(s, n, i, k)
@@ -1255,7 +1281,7 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('mandar_mundo').then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
       var j = String(Arguments.WORD.getResult(ctx, 'jugador'))
       if (cmd(s, 'execute if entity @a[name=' + j + ']') <= 0) { responder(ctx, j + ' no está conectado.'); return }
-      salidaAlMundo(s, j); responder(ctx, j + ' enviado al mundo del evento (cerca del punto de salida).')
+      salidaAlMundo(s, j); responder(ctx, j + ' enviado al mundo del evento (cerca del punto de salida).' + (estado(s) == 'iniciado' ? '' : ' OJO: el evento no está en marcha, así que la sala lo recogerá en unos segundos (menos si es staff).'))
     }))))
     .then(Commands.literal('cerrar').then(Commands.argument('minutos', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var m = Math.max(1, Arguments.INTEGER.getResult(ctx, 'minutos'))
@@ -1269,7 +1295,11 @@ ServerEvents.commandRegistry(event => {
     })))
     .then(Commands.literal('borde').executes(ctx => ok(ctx, s => { ponerBorde(s, tamBorde()); responder(ctx, 'Borde del mundo: ' + tamBorde() + ' bloques de lado, centrado en 0 0 (la zona pregenerada).') }))
       .then(Commands.argument('tamano', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
-        var t = Math.max(200, Arguments.INTEGER.getResult(ctx, 'tamano')); ponerBorde(s, t)
+        var t = Math.max(200, Arguments.INTEGER.getResult(ctx, 'tamano'))
+        // el borde mata a quien queda fuera: no se achica con gente al otro lado
+        var fuera = jugadores(s).filter(n => { if (!enMundo(s, n)) return false; var p = posicionDe(s, n); return Math.max(Math.abs(p[0]), Math.abs(p[2])) > t / 2 - 5 })
+        if (fuera.length) { EST_CALLA = true; responder(ctx, 'No se cambia: con ' + t + ' bloques quedarían FUERA del borde, y el borde mata: ' + fuera.join(', ') + '. Tráelos antes al centro (/evento traer).'); return }
+        ponerBorde(s, t)
         responder(ctx, 'Borde del mundo: ' + t + ' bloques de lado' + (t > tamBorde() ? ' (OJO: más allá de ' + tamBorde() + ' el terreno no está generado y dará lag).' : '.'))
       }))))
     .then(Commands.literal('perfil').executes(ctx => ok(ctx, s => {
@@ -1341,19 +1371,22 @@ function revisarTodo(ctx, server) {
   mira(c.tps >= 19, 'TPS ' + c.tps.toFixed(1), 'TPS ' + c.tps.toFixed(1) + ' (debería ser 20): cierra juegos y programas en la PC del servidor; mira la RAM en el Administrador de tareas')
   mira(cmd(server, 'execute in ' + LOBBY + ' if entity @e[type=minecraft:glow_item_frame,tag=copixts_logo]') > 0 || leer(server, 'copixts_lobby', '') == LOBBY_VERSION, 'sala de espera', 'La sala de espera no está: /evento reconstruir_lobby')
   mira(leer(server, 'copixts_avion', '') != '', 'avión en ' + leer(server, 'copixts_avion', ''), 'Falta el avión: ve al sitio y /evento avion')
-  mira(leer(server, 'copixts_borde', '') != '', 'borde ' + leer(server, 'copixts_borde', ''), 'El mundo no tiene borde: /evento borde')
+  var bd = num(server, 'copixts_borde', 0)
+  mira(bd >= tamBorde(), 'borde ' + bd, bd ? 'El BORDE está en ' + bd + ' y debería estar en ' + tamBorde() + ' (las ciudades y la base quedan fuera): /evento borde' : 'El mundo no tiene borde: /evento borde')
   // gamerule sin valor devuelve el actual: 0 = tiempo congelado
   // el mod TimeControl mueve el tiempo con su propia regla y deja la de Minecraft en false al encender: eso NO es estar congelado
-  mira(cmd(server, 'gamerule doDaylightCycle') > 0 || cmd(server, 'gamerule doDaylightCycle_tc') > 0 || s.lunaFinal, 'el tiempo corre', 'El TIEMPO ESTÁ CONGELADO (no anochece): /gamerule doDaylightCycle true  (al iniciar o continuar el evento se arregla solo)')
+  mira(cmd(server, 'gamerule doDaylightCycle' + (Platform.isLoaded('timecontrol') ? '_tc' : '')) > 0  || s.lunaFinal || enCalma(server), enCalma(server) ? 'tiempo parado a propósito' : 'el tiempo corre', 'El TIEMPO ESTÁ CONGELADO (no anochece): /gamerule doDaylightCycle_tc true  (al iniciar o continuar el evento se arregla solo)')
   var piezas = t.piezas ? t.n * t.n : 0
   mira(s.base && (!piezas || (s.colocando || 0) >= piezas), 'base del día 2 en ' + d2coords(s), s.base ? 'La base del día 2 está a medias (' + (s.colocando || 0) + '/' + piezas + ' piezas): espera, o /evento dia2 borrar y ponla otra vez' : 'Falta la base del día 2: párate donde la quieras y /evento dia2 base (hazlo antes de abrir, sin gente)')
   if (est == 'espera' && !enPausa(server)) bien.push('listo para /evento iniciar')
   if (enPausa(server)) mal.push('Hay un evento EN PAUSA en el día ' + diaActual(server) + ': /evento continuar (sigue) o /evento reiniciar_todo confirmar (de cero)')
   if (est == 'iniciado') bien.push('evento en marcha, día ' + diaActual(server))
-  if (leer(server, 'copixts_oleadas', 'si') != 'si') mal.push('Las oleadas están en pausa: /evento oleadas reanudar')
+  if (leer(server, 'copixts_oleadas', 'si') != 'si' && !enCalma(server)) mal.push('Las oleadas están en pausa: /evento oleadas reanudar')
   if (leer(server, 'copixts_congelado', 'no') == 'si') mal.push('Los jugadores están congelados: /evento descongelar')
   mira(leer(server, 'copixts_pvp', 'no') != 'si', 'PvP apagado', 'El PvP está ENCENDIDO (los jugadores se pueden pegar): /evento pvp off')
   mira(leer(server, 'copixts_proteccion', 'si') == 'si', 'protección contra lag y desconexión', 'La protección contra lag y desconexión está APAGADA: /evento proteccion on')
+  var sinT = ['dia1', 'dia2', 'dia3', 'luna'].filter(k => { try { return !JsonIO.readJson('config/hordes/data/hordes/horde_data/tables/copixts_' + k + '.json') } catch (x) { return true } })
+  mira(!sinT.length, 'tablas de las hordas', 'Faltan las tablas de hordas (' + sinT.join(', ') + ') en config\\hordes\\data\\hordes\\horde_data\\tables: saldrían solo zombis normales')
   if (vehTerrenoEvento(server)) {
     mira(leer(server, 'copixts_pregen_fin', '') == 'si', 'mapa completo', 'El MAPA no está terminado: deja el servidor encendido sin jugadores hasta que la consola diga EL MAPA ESTÁ COMPLETO')
     var nv = leer(server, 'copixts_vehiculos', '')

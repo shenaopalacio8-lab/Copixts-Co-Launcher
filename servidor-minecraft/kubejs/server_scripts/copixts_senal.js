@@ -96,6 +96,8 @@ function senalSonido(server, sonido, vol, tono) {
   cmd(server, 'execute as @a at @s run playsound ' + sonido + ' master @s ~ ~ ~ ' + (vol || 1) + ' ' + (tono || 1))
 }
 function senalTitulo(server, t, sub, color) { if (senalCfg('titulos')) titulo(server, '@a', t, sub, color) }
+// a mitad de la misión, con gente jugando de verdad: los comandos que la borran piden confirmación (en PRUEBAS no)
+function senalAMedias(server) { var s = d2(server); return !MODO_PRUEBAS && estado(server) == 'iniciado' && senalEnCurso(s) && !s.asegurado }
 function senalEnCurso(s) { var f = s.fase || 'off'; return f == 'senal' || f == 'llegada' || f == 'asegurado' }
 // fase "humana" (la que piden las órdenes) a partir del estado guardado
 function senalFase(s) {
@@ -331,6 +333,7 @@ ServerEvents.commandRegistry(event => {
   })
 
   var iniciar = (ctx, minutos) => ok(ctx, server => {
+    if (estCalma(ctx, server)) return
     var s = d2(server)
     if (!s.base) { responder(ctx, 'No hay base colocada. Párate donde quieras el helipuerto y usa /evento dia2 base; cuando diga "Base lista", /senal iniciar.'); return }
     if (s.fase == 'programado' && s.tSenalProg) { responder(ctx, 'Ya está programada: empieza en ' + senalMMSS(s.tSenalProg - Date.now()) + '. Para cambiarla: /senal cancelar y vuelve a iniciar.'); return }
@@ -373,15 +376,16 @@ ServerEvents.commandRegistry(event => {
       if (s.fase == 'programado' && s.tSenalProg) { responder(ctx, 'Solo estaba programada: usa /senal cancelar.'); return }
       if (s.fase == 'terminado' && !s.lunaFinal) { responder(ctx, 'Ya estaba finalizado. /senal estadisticas para ver el resumen.'); return }
       if (!senalEnCurso(s) && !s.lunaFinal) { responder(ctx, 'No hay ningún evento en curso (fase ' + senalFase(s) + ').'); return }
-      if (s.lunaFinal) { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true); s = d2(server); s.lunaFinal = false; s.lunaHecha = true; d2guardar(server, s) }
-      cmd(server, 'gamerule doDaylightCycle true')
+      if (senalAMedias(server) && !estSeguro(ctx, 'finalizar', 'EL DÍA 2 ESTÁ EN MARCHA (fase ' + senalFase(s) + ') y todavía no han conseguido los suministros. Esto lo da por acabado.')) return
+      if (s.lunaFinal) { tiempoCorre(server, true); finLuna(server, true); s = d2(server); s.lunaFinal = false; s.lunaHecha = true; d2guardar(server, s) }
+      tiempoCorre(server, true)
       d2radio(server, '@a', 'Aquí el mando. La operación ha terminado. Repliéguense y busquen refugio. Fin de la transmisión.')
       senalTitulo(server, 'FIN DE LA OPERACIÓN', 'La señal de radio se ha apagado', 'gold')
       senalCerrar(server, 'finalizado')
       responder(ctx, 'Evento finalizado y limpiado (zombis y barras de la base retirados; la base sigue puesta).')
     })))
     .then(Commands.literal('reiniciar').requires(OP).executes(ctx => ok(ctx, server => {
-      var s = d2(server)
+      if (senalAMedias(server) && !estSeguro(ctx, 'dia2', 'EL DÍA 2 ESTÁ EN MARCHA (fase ' + senalFase(d2(server)) + '). Esto borra lo que llevan: jefes, zonas y cajas.')) return
       senalReiniciar(server)
       responder(ctx, 'Día 2 reiniciado: sin zombis, jefes, jaula ni cajas; la base y su respaldo del terreno se conservan. Para empezar: /senal iniciar [minutos]')
     })))
@@ -413,7 +417,7 @@ ServerEvents.commandRegistry(event => {
       .then(Commands.literal('final').executes(ctx => ok(ctx, server => {
         var s = d2(server)
         if (!senalEnCurso(s) && !s.lunaFinal) { responder(ctx, 'No hay ningún evento en curso (fase ' + senalFase(s) + ').'); return }
-        if (s.lunaFinal) { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true); s = d2(server); s.lunaFinal = false; s.lunaHecha = true; d2guardar(server, s) }
+        if (s.lunaFinal) { tiempoCorre(server, true); finLuna(server, true); s = d2(server); s.lunaFinal = false; s.lunaHecha = true; d2guardar(server, s) }
         senalCerrar(server, 'finalizado'); responder(ctx, 'Evento finalizado.')
       }))))
     .then(Commands.literal('luna').requires(OP)
@@ -437,13 +441,14 @@ ServerEvents.commandRegistry(event => {
 function senalReiniciar(server) {
   var s = d2(server)
   if (s.lunaFinal || lunaActiva(server)) finLuna(server, true)
-  cmd(server, 'gamerule doDaylightCycle true')
+  tiempoCorre(server, true)
   d2quitarTodo(server); d2barrasFuera(server)
   cmd(server, 'tag @a remove copixts_dia2')
   d2guardar(server, d2baseDe(s)); SENAL_LIMPIAR = false
   d2vaciarHelipuerto(server, s)                                  // jaula y cajas del helipuerto fuera (no se duplican)
 }
 function senalLunaYa(ctx, server, minutos) {
+  if (estCalma(ctx, server)) return
   var s = d2(server)
   if (s.lunaFinal) { responder(ctx, 'La luna de sangre final ya está en marcha (termina en ' + senalMMSS((s.tLunaFin || 0) - Date.now()) + ').'); return }
   if (lunaActiva(server)) { responder(ctx, 'Ya hay una luna de sangre normal activa. Termínala con /evento luna fin y vuelve a intentarlo.'); return }

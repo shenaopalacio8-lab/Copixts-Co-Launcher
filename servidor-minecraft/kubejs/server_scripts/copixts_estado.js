@@ -22,17 +22,36 @@ function estRuta(ctx) {                                // "/evento pvp on" -> ['
   var m = /(?:^|\/| run )\s*(evento|senal|tabla|ayuda)(?:\s+([\s\S]*))?$/.exec(t)
   return m ? [m[1]].concat(m[2] ? m[2].trim().split(/\s+/) : []) : []
 }
+// 31/12/2026 - COMANDOS PELIGROSOS: los que no tienen vuelta atrás piden repetirse. true = ya lo repitió, adelante
+//   if (!estSeguro(ctx, 'fin', 'ESTO ACABA EL EVENTO PARA TODOS.')) return
+var EST_CALLA = false, EST_SEGURO = {}
+function estSeguro(ctx, clave, aviso) {
+  var k = (quien(ctx) || 'consola') + '|' + clave + '|' + estRuta(ctx).join(' '), a = EST_SEGURO[k]      // vale solo para ese comando exacto
+  if (a && Date.now() - a < 30000) { delete EST_SEGURO[k]; return true }
+  EST_SEGURO[k] = Date.now(); EST_CALLA = true
+  responder(ctx, '\u26A0 ' + aviso + ' Si estás seguro, escribe EL MISMO comando otra vez en menos de 30 segundos. Si no, no hagas nada.')
+  return false
+}
+// true = hay un rato sin zombis en marcha y este comando los metería: no se hace (lo explica calmaAvisa, del script que lo pidió)
+function estCalma(ctx, server) {
+  if (!enCalma(server)) return false
+  EST_CALLA = true
+  if (typeof calmaAvisa == 'function') calmaAvisa(ctx, server); else responder(ctx, 'Ahora no se puede: es un rato sin zombis.')
+  return true
+}
 // envoltorio de TODOS los comandos: si falla lo dice en rojo, y si no, al rato comprueba cómo quedó
 function estOk(ctx, f) {
   var s = ctx.source.server, r = estRuta(ctx), n = quien(ctx)
   var clave = r[0] == 'tabla' || r[0] == 'ayuda' ? '' : r[0] == 'senal' ? 'senal ' + (r[1] || '') : /^dia\d$/.test(r[1]) && r[2] ? r[1] + ' ' + r[2] : r[1] == 'dia2' ? 'dia2 ' : r[1] || ''
   var a = r[0] == 'senal' || !/^dia\d$/.test(r[1]) ? r.slice(2) : r.slice(3), nombre = '/' + r.slice(0, 5).join(' ')
+  EST_CALLA = false
   try { f(s) } catch (e) {
     EST_ULT[clave] = { ms: Date.now(), quien: n || 'consola', error: String(e) }
     estPinta(s, n, nombre, ['error', String(e)]); console.error('[Copixts] ' + nombre + ' falló: ' + e)
     return 1
   }
   delete EST_ULT[clave]
+  if (EST_CALLA) { EST_CALLA = false; return 1 }       // no llegó a hacerse (falta confirmar o ahora no se puede): ya lo ha explicado él
   var v = EST[clave]
   if (!v || !v.t || r[r.length - 1] == 'estado' || (v.si && !v.si(a))) return 1
   s.scheduleInTicks(v.t, () => estPinta(s, n, nombre, estMira(s, clave, a, n, true)))
@@ -67,9 +86,9 @@ function estMin(ms) { return Math.max(0, Math.round(ms / 60000)) }
 
 function estEvento(s, a, n, auto) {
   var e = estado(s)
-  if (introEnMarcha(s) && e == 'espera') return ['marcha', 'se está viendo el video de intro: quedan ' + Math.round(introMs(s) / 1000) + ' s y empieza la cuenta sola.']
+  if (introEnMarcha(s) && e == 'espera') return ['marcha', 'se está viendo el video de intro: quedan ' + Math.round(introMs(s) / 1000) + ' s' + (leer(s, 'copixts_intro_auto', '') == 'si' ? ' y empieza la cuenta sola.' : '. Este era SOLO el video: al terminar, /evento iniciar.')]
   if (e == 'cuenta') return ['bien', 'cuenta regresiva en marcha para ' + estPlural(jugadores(s).length, 'jugador.', 'jugadores.')]
-  if (e == 'fin') return auto ? ['mal', 'el evento está TERMINADO. Para empezar de cero: /evento reiniciar_todo confirmar'] : ['info', 'el evento está terminado.']
+  if (e == 'fin') return auto ? ['mal', 'el evento está TERMINADO.' + (num(s, 'copixts_inicio_ms', 0) > 0 ? ' Si fue sin querer: /evento continuar (sigue donde iba, con sus vidas).' : '') + ' De cero: /evento reiniciar_todo confirmar'] : ['info', 'el evento está terminado.']
   if (e == 'iniciado') {
     var l = estNormales(s), sala = l.filter(x => enLobby(s, x))
     return estB(!sala.length, 'evento en marcha, día ' + diaActual(s) + ', ' + estPlural(l.length, 'jugador', 'jugadores') + ' en el mundo.', 'el evento está en marcha (día ' + diaActual(s) + ') pero siguen en la sala: ' + sala.join(', ') + '. Mándalos con /evento mandar_mundo <jugador>')
@@ -104,6 +123,7 @@ function estCongelado(s, a, n, auto) {
   return estB(!l.length, k ? estPlural(k, 'jugador congelado.', 'jugadores congelados.') + ' Soltar: /evento descongelar' : 'congelado, pero no hay a quién (el staff y los que están en creativo no se congelan).', 'se mueven todavía: ' + l.join(', ') + '. Repite /evento congelar')
 }
 function estOleadas(s, a, n, auto) {
+  if (enCalma(s) && !auto) return ['bien', 'ahora van sin oleadas a propósito (vuelven solas).']
   var on = leer(s, 'copixts_oleadas', 'si') == 'si', cada = num(s, 'copixts_oleada_min', MINUTOS_OLEADA), prox = num(s, 'copixts_oleada_ms', 0)
   var t = on ? 'oleadas activas cada ' + cada + ' min' + (estado(s) == 'iniciado' && prox ? ', la próxima en ' + estMin(prox - Date.now()) + ' min.' : ' (empiezan con el evento).') : 'oleadas en pausa.'
   if (!auto) return on ? ['bien', t] : ['mal', t + ' Volver a ponerlas: /evento oleadas reanudar']
@@ -247,7 +267,7 @@ var EST = {
   zombis: { t: 40, f: (s, a, n, auto) => { if (!n) return ['info', 'úsalo como jugador.']; var k = estZombisDe(s, n, 40); return auto ? estB(k > 0, estPlural(k, 'zombi', 'zombis') + ' a menos de 40 bloques' + (k < Number(a[0]) ? ' (pediste ' + a[0] + ': a los demás los quitó el límite contra el lag o se alejaron).' : '.'), 'no hay ninguno cerca: puede que no hubiera sitio, o el modo pacífico. Prueba al aire libre.') : ['info', estPlural(k, 'zombi', 'zombis') + ' a menos de 40 bloques de ti.'] } },
   suministros: { t: 10, f: (s, a, n, auto) => a[0] ? estB(estCon(s, a[0]), a[0] + ' está conectado y los recibió (si tenía el inventario lleno, están en el suelo).', a[0] + ' no está conectado: no recibió nada.') : estDia(s, a, n, false) },
   mandar_lobby: { t: 40, f: (s, a, n, auto) => a[0] ? estB(estCon(s, a[0]) && enLobby(s, a[0]), a[0] + ' está en la sala.', a[0] + (estCon(s, a[0]) ? ' no llegó a la sala.' : ' no está conectado.')) : ['info', 'en la sala: ' + (jugadores(s).filter(x => enLobby(s, x)).join(', ') || 'nadie')] },
-  mandar_mundo: { t: 60, f: (s, a, n, auto) => a[0] ? estB(estCon(s, a[0]) && enMundo(s, a[0]), a[0] + ' está en el mundo del evento.', a[0] + (estCon(s, a[0]) ? ' no llegó al mundo.' : ' no está conectado.')) : ['info', 'en el mundo: ' + (jugadores(s).filter(x => enMundo(s, x)).join(', ') || 'nadie')] },
+  mandar_mundo: { t: 60, f: (s, a, n, auto) => a[0] ? estB(estCon(s, a[0]) && enMundo(s, a[0]), a[0] + ' está en el mundo del evento.', a[0] + (estCon(s, a[0]) ? (estado(s) == 'iniciado' ? ' no llegó al mundo.' : ' volvió a la sala: el evento no está en marcha y la sala recoge a todos (menos al staff).') : ' no está conectado.')) : ['info', 'en el mundo: ' + (jugadores(s).filter(x => enMundo(s, x)).join(', ') || 'nadie')] },
   cerrar: { t: 10, f: (s, a, n, auto) => cierreEn > Date.now() ? ['marcha', 'el servidor se guarda y se apaga en ' + senalMMSS(cierreEn - Date.now()) + '. Cancelar: /evento cerrar_cancelar'] : [auto ? 'mal' : 'info', 'no hay ningún cierre programado.'] },
   cerrar_cancelar: { t: 10, f: (s, a, n, auto) => cierreEn > Date.now() ? ['mal', 'el cierre sigue programado: ' + senalMMSS(cierreEn - Date.now())] : ['bien', 'no hay ningún cierre programado: el servidor sigue abierto.'] },
   borde: { t: 10, f: estBorde }, perfil: { t: 0, f: estLag }, pregenerar: { t: 60, si: a => a.length > 0, f: estPregen },

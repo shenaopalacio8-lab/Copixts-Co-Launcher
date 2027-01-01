@@ -399,12 +399,14 @@ ServerEvents.commandRegistry(event => {
       responder(ctx, vehComprobar(s, quien(ctx), true) ? 'Mirando uno por uno y volviendo a poner los que falten. Tarda 1-2 minutos.' : 'No hay vehículos repartidos: /evento vehiculos')
     }))).then(Commands.literal('rehacer').executes(ctx => ok4(ctx, s => {
       if (ocupado(ctx, s)) return
+      if (estado(s) == 'iniciado' && !estSeguro(ctx, 'vehiculos', 'EL EVENTO ESTÁ EN MARCHA: se quitan los vehículos que nadie ha movido y se reparten otra vez (10 minutos con más carga).')) return
       guardar(s, 'copixts_vehiculos', 'a medias'); vehRepartir(s)      // si se apaga a mitad, sigue solo al volver a encender
       responder(ctx, 'Quitando los vehículos que nadie ha movido y repartiéndolos de nuevo, ahora en las calles. Tarda unos 10 minutos: no apagues el servidor hasta que avise.')
     }))).then(Commands.literal('ir').executes(ctx => ok4(ctx, s => vehIr(ctx, s, 0)))
       .then(Commands.argument('numero', event.arguments.INTEGER.create(event)).executes(ctx => ok4(ctx, s => vehIr(ctx, s, Math.max(1, event.arguments.INTEGER.getResult(ctx, 'numero'))))))
     ).then(Commands.literal('borrar').executes(ctx => ok4(ctx, s => {
       if (ocupado(ctx, s)) return
+      if (estado(s) == 'iniciado' && !estSeguro(ctx, 'vehiculos', 'EL EVENTO ESTÁ EN MARCHA: se quitan los vehículos que nadie ha movido y no quedan más.')) return
       vehBorrar(s); responder(ctx, 'Quitando los vehículos que nadie ha movido...')
     })))))
 })

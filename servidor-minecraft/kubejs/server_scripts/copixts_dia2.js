@@ -717,7 +717,7 @@ function d2empezarLuna(server, minutos) {
   d2guardar(server, s)
   // de noche y sin que avance el tiempo mientras dure (nadie puede dormir ni esperar a que amanezca)
   cmd(server, 'time set 13000')
-  cmd(server, 'gamerule doDaylightCycle false')
+  tiempoCorre(server, false)
   lunaSangre(server)                                  // de copixts_evento.js: cielo rojo, hordas a todos cada poco, zombis furiosos
   guardar(server, 'copixts_luna_horda_ms', Date.now() + 15000)
   msg(server, '@a', 'La luna de sangre durará unos ' + minutos + ' minutos. Las hordas te encuentran estés donde estés (cada 2 minutos).', 'red')
@@ -726,7 +726,7 @@ function d2empezarLuna(server, minutos) {
 function d2acabarLuna(server) {
   var s = d2(server)
   s.lunaFinal = false; s.lunaHecha = true; s.tFin = Date.now(); d2guardar(server, s)
-  cmd(server, 'gamerule doDaylightCycle true')
+  tiempoCorre(server, true)
   cmd(server, 'weather clear')
   cmd(server, 'enhancedcelestials setLunarEvent enhancedcelestials:default')
   cmd(server, 'time set 23200')                         // el reloj de la luna ve que amanece y la termina
@@ -858,6 +858,7 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('0').executes(ctx => base(ctx, '0', tipo))).then(Commands.literal('90').executes(ctx => base(ctx, '90', tipo)))
     .then(Commands.literal('180').executes(ctx => base(ctx, '180', tipo))).then(Commands.literal('270').executes(ctx => base(ctx, '270', tipo)))
   var lunaYa = (ctx, s, minutos) => {
+    if (estCalma(ctx, s)) return
     var st = d2(s); st.tLuna = Date.now() + D2_LUNA_AVISO_SEG * 1000; st.lunaAvisada = false; st.lunaEmpezada = false
     st.lunaMin = minutos || st.lunaMin || D2_LUNA_MIN
     d2guardar(s, st); responder(ctx, 'Alerta mundial ya; la luna de sangre final empieza en 1 minuto y dura ' + st.lunaMin + ' min.')
@@ -872,6 +873,7 @@ ServerEvents.commandRegistry(event => {
       .then(rotaciones(Commands.literal('base_grande'), 'grande'))
       .then(rotaciones(Commands.literal('base_chica'), 'chica'))
       .then(Commands.literal('base_auto').executes(ctx => ok2(ctx, s => {
+        if (d2(s).base) { EST_CALLA = true; responder(ctx, 'Ya hay una base en ' + d2coords(d2(s)) + '. Si pongo otra, la de ahora se quedaría abandonada en el mapa y no se podría borrar. Primero /evento dia2 borrar.'); return }
         responder(ctx, 'Buscando un sitio en tierra firme a ' + D2_TIPOS.media.dist[0] + '-' + D2_TIPOS.media.dist[1] + ' bloques del centro para la base de 200 x 200...')
         d2buscarSitio(s, 1, bien => responder(ctx, bien ? 'Base colocada en ' + d2coords(d2(s)) + '. Ve a verla con /evento dia2 ir' : 'No encontré sitio. Colócala tú con /evento dia2 base'), 'media')
       })))
@@ -887,20 +889,24 @@ ServerEvents.commandRegistry(event => {
         .then(INT('min_luna').executes(ctx => ok2(ctx, s => d2probar(ctx, s, Arguments.INTEGER.getResult(ctx, 'min_luna'), 5)))
           .then(INT('duracion_luna').executes(ctx => ok2(ctx, s => d2probar(ctx, s, Arguments.INTEGER.getResult(ctx, 'min_luna'), Arguments.INTEGER.getResult(ctx, 'duracion_luna')))))))
       .then(Commands.literal('senal').executes(ctx => ok2(ctx, s => {
+        if (estCalma(ctx, s)) return
         if (senalEnCurso(d2(s)) || d2(s).lunaFinal) { responder(ctx, 'El día 2 ya está en curso (fase ' + senalFase(d2(s)) + '). Para repetirlo: /senal reiniciar y luego /senal iniciar.'); return }
         if (!d2(s).base) { responder(ctx, 'No hay base colocada. Ponla primero donde estés con /evento dia2 base (buscar un sitio lejano genera mundo nuevo y da mucho lag) y luego /evento dia2 senal.'); return }
-        d2senal(s); responder(ctx, 'Señal de radio enviada.')
+        d2senal(s); responder(ctx, d2(s).fase == 'senal' ? 'Señal de radio enviada.' : 'La señal NO salió: la base todavía no está completa. Míralo con /evento dia2 base estado')
       })))
       .then(Commands.literal('programar').then(INT('min_senal').then(INT('min_luna')
         .executes(ctx => ok2(ctx, s => {
+          if (estCalma(ctx, s)) return
           d2programar(s, Arguments.INTEGER.getResult(ctx, 'min_senal'), Arguments.INTEGER.getResult(ctx, 'min_luna'), D2_LUNA_MIN)
           d2resumen(s).forEach(l => responder(ctx, l))
         }))
         .then(INT('duracion_luna').executes(ctx => ok2(ctx, s => {
+          if (estCalma(ctx, s)) return
           d2programar(s, Arguments.INTEGER.getResult(ctx, 'min_senal'), Arguments.INTEGER.getResult(ctx, 'min_luna'), Arguments.INTEGER.getResult(ctx, 'duracion_luna'))
           d2resumen(s).forEach(l => responder(ctx, l))
         }))))))
       .then(Commands.literal('sesion').then(INT('horas').executes(ctx => ok2(ctx, s => {
+        if (estCalma(ctx, s)) return
         var h = Math.max(2, Arguments.INTEGER.getResult(ctx, 'horas')), tot = h * 60
         d2programar(s, Math.round(tot / 2), tot - 45, D2_LUNA_MIN)
         responder(ctx, 'Sesión de ' + h + ' h: señal a la mitad (' + Math.round(tot / 2) + ' min), luna de sangre final a los ' + (tot - 45) + ' min (dura ' + D2_LUNA_MIN + ' min). Cierra después con /evento cerrar 10.')
@@ -908,12 +914,14 @@ ServerEvents.commandRegistry(event => {
       }))))
       .then(Commands.literal('jefes').executes(ctx => ok2(ctx, s => {
         var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }
+        if (estCalma(ctx, s)) return
         if (st.fase != 'llegada' && st.fase != 'senal') { st.fase = 'llegada'; st.tSenal = st.tSenal || Date.now(); st.m1 = true; st.m2 = true }
         st.llegada = true; st.proxRefuerzo = Date.now() + D2_REFUERZOS_SEG * 1000; d2guardar(s, st)
         responder(ctx, 'Jefes listos: cada uno aparece cuando alguien en supervivencia se acerca a su zona. El lanzamiento cae al acercarse al helipuerto.')
       })))
       .then(Commands.literal('jefes_ya').executes(ctx => ok2(ctx, s => {
         var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }
+        if (estCalma(ctx, s)) return
         if (st.fase != 'llegada') { st.fase = 'llegada'; st.llegada = true; st.tSenal = st.tSenal || Date.now(); st.m1 = true; st.m2 = true; st.proxRefuerzo = Date.now() + D2_REFUERZOS_SEG * 1000; d2guardar(s, st) }
         if (!d2(s).drop) d2caeLanzamiento(s)
         var hechos = d2(s).jefes || [], i = 0
@@ -932,7 +940,11 @@ ServerEvents.commandRegistry(event => {
       .then(Commands.literal('luna_final').executes(ctx => ok2(ctx, s => lunaYa(ctx, s, 0)))
         .then(INT('minutos').executes(ctx => ok2(ctx, s => lunaYa(ctx, s, Math.max(1, Arguments.INTEGER.getResult(ctx, 'minutos')))))))
       .then(Commands.literal('luna_fin').executes(ctx => ok2(ctx, s => { if (d2(s).lunaFinal) d2acabarLuna(s); else responder(ctx, 'La luna final no está activa.') })))
-      .then(Commands.literal('borrar').executes(ctx => ok2(ctx, s => d2borrar(s, l => responder(ctx, l)))))
+      .then(Commands.literal('borrar').executes(ctx => ok2(ctx, s => {
+        if (d2(s).base && enCalma(s)) { estCalma(ctx, s); return }                      // ahora mismo se está usando
+        if (d2(s).base && (estado(s) == 'iniciado' || enPausa(s)) && !estSeguro(ctx, 'base', 'ESTO QUITA LA BASE MILITAR ENTERA con el evento empezado, y hace falta hasta el final.')) return
+        d2borrar(s, l => responder(ctx, l))
+      })))
       .then(Commands.literal('limpiar').executes(ctx => ok2(ctx, s => {
         if (senalEnCurso(d2(s)) && !d2(s).asegurado && senalJefesVivos(d2(s)) > 0) { responder(ctx, 'Hay jefes vivos y la misión está en curso: limpiar los quitaría y se quedaría atascada. Usa /evento limpiar_zombis todos (respeta a los jefes) o /senal finalizar.'); return }
         var n = d2quitarTodo(s)
@@ -943,10 +955,11 @@ ServerEvents.commandRegistry(event => {
         st.fase = 'off'; st.tSenalProg = 0; st.tLuna = 0; st.lunaAvisada = false; st.lunaEmpezada = false; st.lunaFinal = false
         d2guardar(s, st)
         D2_JEFES.forEach(j => cmd(s, 'bossbar remove copixts:d2_' + j.k))
-        if (lunaIba) { cmd(s, 'gamerule doDaylightCycle true'); finLuna(s, true) }
+        if (lunaIba) { tiempoCorre(s, true); finLuna(s, true) }
         responder(ctx, 'Día 2 cancelado (la base y sus zombis siguen ahí; /evento dia2 limpiar para quitar los zombis).')
       })))
       .then(Commands.literal('reiniciar').executes(ctx => ok2(ctx, s => {
+        if (senalAMedias(s) && !estSeguro(ctx, 'dia2', 'EL DÍA 2 ESTÁ EN MARCHA (fase ' + senalFase(d2(s)) + '). Esto borra lo que llevan: jefes, zonas y cajas.')) return
         senalReiniciar(s)
         responder(ctx, 'Día 2 reiniciado (se conserva la base; fuera zombis, jefes, jaula y cajas). Para probar otra vez: /senal iniciar')
       })))
@@ -959,7 +972,7 @@ function d2borrar(server, aviso) {
   if (!s.base) { aviso('No hay base colocada.'); return }
   var t = d2tipo(s), x = s.x, y = s.y, z = s.z, m = Math.ceil(t.lado / 2) + 2
   d2quitarTodo(server)
-  if (s.lunaFinal) { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
+  if (s.lunaFinal) { tiempoCorre(server, true); finLuna(server, true) }
   cmd(server, 'tag @a remove copixts_dia2')
   d2barrasFuera(server)
   var resp = s.resp || []
@@ -998,6 +1011,8 @@ function d2borrarTrozoEn(server, ticks, tr, y, ultimo) {
 function d2probar(ctx, server, minLuna, durLuna) {
   var n = quien(ctx)
   if (!n) { responder(ctx, 'Usa /evento dia2 probar como jugador (en el juego).'); return }
+  if (estCalma(ctx, server)) return
+  if (senalAMedias(server) && !estSeguro(ctx, 'dia2', 'EL DÍA 2 ESTÁ EN MARCHA (fase ' + senalFase(d2(server)) + '). La prueba lo empieza de cero y borra lo que llevan.')) return
   if (!enMundo(server, n)) { responder(ctx, 'Ponte en el mundo (no en la sala de espera).'); return }
   var s = d2(server)
   if (!s.base) {
@@ -1013,7 +1028,7 @@ function d2empezarPrueba(server, n, minLuna, durLuna) {
   // todo como antes de empezar (la base se conserva): sin zombis de la base, sin jaula ni cajas, sin barras
   d2quitarTodo(server)
   d2vaciarHelipuerto(server, s)
-  if (lunaActiva(server) || s.lunaFinal) { cmd(server, 'gamerule doDaylightCycle true'); finLuna(server, true) }
+  if (lunaActiva(server) || s.lunaFinal) { tiempoCorre(server, true); finLuna(server, true) }
   // el evento tiene que estar EN MARCHA: si sigue en "espera" (sala), el reloj del evento manda a la sala a
   // todo el que no sea staff. Se pone en marcha como día 2 SIN mover a nadie (no es /evento iniciar: sin
   // cuenta atrás, sin teletransportes, sin repartir los suministros de los días 1 y 2).
