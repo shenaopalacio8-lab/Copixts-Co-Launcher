@@ -385,6 +385,7 @@ ServerEvents.commandRegistry(event => {
       responder(ctx, 'Evento finalizado y limpiado (zombis y barras de la base retirados; la base sigue puesta).')
     })))
     .then(Commands.literal('reiniciar').requires(OP).executes(ctx => ok(ctx, server => {
+      if (estCalma(ctx, server)) return
       if (senalAMedias(server) && !estSeguro(ctx, 'dia2', 'EL DÍA 2 ESTÁ EN MARCHA (fase ' + senalFase(d2(server)) + '). Esto borra lo que llevan: jefes, zonas y cajas.')) return
       senalReiniciar(server)
       responder(ctx, 'Día 2 reiniciado: sin zombis, jefes, jaula ni cajas; la base y su respaldo del terreno se conservan. Para empezar: /senal iniciar [minutos]')
@@ -409,6 +410,7 @@ ServerEvents.commandRegistry(event => {
         var s = d2(server)
         if (!senalEnCurso(s)) { responder(ctx, 'Primero tiene que salir la señal (fase ahora: ' + senalFase(s) + ').'); return }
         if (s.asegurado) { responder(ctx, 'Los suministros ya están asegurados. Si faltan cajas: /evento dia2 cajas'); return }
+        if (estCalma(ctx, server)) return
         cmd(server, d2ow('kill @e[tag=copixts_jefe]'))
         d2asegurar(server)
         responder(ctx, 'Suministros asegurados a la fuerza (jefes retirados, cajas en el helipuerto).')

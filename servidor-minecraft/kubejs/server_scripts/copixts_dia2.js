@@ -930,13 +930,14 @@ ServerEvents.commandRegistry(event => {
         responder(ctx, 'Lanzamiento y los jefes que faltaban aparecen ahora (uno cada 3 s), aunque nadie esté cerca. En el chat sale dónde está cada uno.')
       })))
       .then(Commands.literal('cajas').executes(ctx => ok2(ctx, s => {
+        if (estCalma(ctx, s)) return
         var st = d2(s); if (!st.base) { responder(ctx, 'No hay base.'); return }
         if (!st.juegos) { st.juegos = d2juegos(d2vivos(s).length); d2guardar(s, st) }
         cmd(s, 'forceload add ' + (st.x - 9) + ' ' + (st.z - 9) + ' ' + (st.x + 9) + ' ' + (st.z + 9))
         s.scheduleInTicks(40, () => d2ponerCajas(s, 1))
         responder(ctx, 'Volviendo a poner las cajas de suministros en el helipuerto (' + st.juegos + ' juego(s)).')
       })))
-      .then(Commands.literal('asegurar').executes(ctx => ok2(ctx, s => { d2asegurar(s); responder(ctx, 'Suministros abiertos a la fuerza.') })))
+      .then(Commands.literal('asegurar').executes(ctx => ok2(ctx, s => { if (estCalma(ctx, s)) return; d2asegurar(s); responder(ctx, 'Suministros abiertos a la fuerza.') })))
       .then(Commands.literal('luna_final').executes(ctx => ok2(ctx, s => lunaYa(ctx, s, 0)))
         .then(INT('minutos').executes(ctx => ok2(ctx, s => lunaYa(ctx, s, Math.max(1, Arguments.INTEGER.getResult(ctx, 'minutos')))))))
       .then(Commands.literal('luna_fin').executes(ctx => ok2(ctx, s => { if (d2(s).lunaFinal) d2acabarLuna(s); else responder(ctx, 'La luna final no está activa.') })))
@@ -959,6 +960,7 @@ ServerEvents.commandRegistry(event => {
         responder(ctx, 'Día 2 cancelado (la base y sus zombis siguen ahí; /evento dia2 limpiar para quitar los zombis).')
       })))
       .then(Commands.literal('reiniciar').executes(ctx => ok2(ctx, s => {
+        if (estCalma(ctx, s)) return
         if (senalAMedias(s) && !estSeguro(ctx, 'dia2', 'EL DÍA 2 ESTÁ EN MARCHA (fase ' + senalFase(d2(s)) + '). Esto borra lo que llevan: jefes, zonas y cajas.')) return
         senalReiniciar(s)
         responder(ctx, 'Día 2 reiniciado (se conserva la base; fuera zombis, jefes, jaula y cajas). Para probar otra vez: /senal iniciar')

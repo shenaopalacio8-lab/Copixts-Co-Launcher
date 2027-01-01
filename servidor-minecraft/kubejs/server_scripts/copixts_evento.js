@@ -212,7 +212,7 @@ function salidaAlMundo(server, sel) {
     cmd(server, 'execute in minecraft:overworld positioned ' + c[0] + ' 0 ' + c[1] + ' positioned over motion_blocking_no_leaves run tp ' + sel + ' ~ ~ ~')
   }
   cmd(server, 'gamemode survival ' + sel)
-  cmd(server, 'gamemode spectator @a[tag=copixts_eliminado]')
+  cmd(server, 'gamemode spectator @a[tag=copixts_eliminado,tag=!copixts_otro]')
   cmd(server, 'effect clear ' + sel)
   cmd(server, 'effect give ' + sel + ' minecraft:resistance 30 2 true')
   cmd(server, 'effect give ' + sel + ' minecraft:slow_falling 10 0 true')
@@ -645,6 +645,22 @@ function ponerAvion(ctx, server, rot) {
   responder(ctx, 'Avión estrellado colocado en ' + p.join(' ') + ' (rotación ' + rot + '). También quedó como punto de salida: al iniciar, todos aparecen alrededor de los restos. Si no te gusta: /evento avion otra vez en otro sitio (el anterior hay que quitarlo a mano o restaurar copia).')
 }
 
+// acaba el evento para todos: tabla final, sin hordas ni lunas. /evento continuar lo deshace
+function eventoFin(s) {
+  guardar(s, 'copixts_estado', 'fin'); guardar(s, 'copixts_luna_pedida', '')
+  quitarCalma(s)
+  if (lunaActiva(s)) finLuna(s, true)
+  soltarTiempo(s)
+  try {                                                     // el día 2 también termina (antes la luna final programada salía igual)
+    var sd = d2(s); sd.tLuna = 0; sd.tSenalProg = 0; sd.lunaFinal = false; if (sd.fase == 'programado') sd.fase = 'off'; d2guardar(s, sd)
+    cmd(s, 'bossbar remove copixts:senal_cuenta')
+    if (senalEnCurso(sd)) senalCerrar(s, 'finalizado')
+  } catch (e) { console.warn('[Copixts] fin (día 2): ' + e) }
+  titulo(s, '@a', 'FIN DEL EVENTO', '¡Gracias por jugar Biohazard!', 'gold')
+  cmd(s, 'execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1')
+  tablaFinal(s)
+}
+
 // ---------------- otros comandos del evento ----------------
 // PvP APAGADO DE FÁBRICA (29/12/2026): se pone al encender el servidor. Solo cambia con /evento pvp on, y queda guardado.
 function pvp(server, on) {
@@ -655,6 +671,10 @@ function pvp(server, on) {
   cmd(server, 'team modify copixts_jugadores nametagVisibility always')
   cmd(server, 'team join copixts_jugadores @a')
   guardar(server, 'copixts_pvp', on ? 'si' : 'no')
+}
+function pvpOcupado(ctx, server) {                          // ahora mismo el daño entre jugadores lo decide otro script
+  if (typeof otroBandoActivo != 'function' || !otroBandoActivo(server)) return false
+  EST_CALLA = true; responder(ctx, 'No se cambia: ahora hay dos bandos y el daño entre ellos hace falta. Entre compañeros sigue apagado. Al terminar esta parte vuelve solo a como estaba.'); return true
 }
 function curar(server, sel) {
   cmd(server, 'effect give ' + sel + ' minecraft:instant_health 1 10 true')
@@ -776,9 +796,13 @@ function guardarMuertes(server, m) { guardar(server, 'copixts_muertes', JSON.str
 function vidasMax(server) { return num(server, 'copixts_vidas_max', VIDAS) }
 function vidasDe(server, n) { return Math.max(0, vidasMax(server) - (muertesMapa(server)[n] || 0)) }
 function eliminado(server, n) { return vidasDe(server, n) <= 0 }
-function aEspectador(server, n) {
+// 31/12/2026: otro script puede hacer algo distinto con quien se queda sin vidas (otroBando), con quien reaparece (trasRevivir)
+// o con quien entra (alEntrarExtra). Si no existen, todo va como siempre.
+function aEspectador(server, n) {                          // true = lo ha recogido el otro script
+  if (typeof otroBando == 'function' && otroBando(server, n)) return true
   cmd(server, 'tag ' + n + ' add copixts_eliminado')
   cmd(server, 'gamemode spectator ' + n)
+  return false
 }
 function registrarMuerte(server, n) {
   if (estado(server) != 'iniciado') return
@@ -788,23 +812,24 @@ function registrarMuerte(server, n) {
   tablaMuerte(server, n)
   var quedan = vidasDe(server, n)
   console.info('[Copixts] ' + n + ' murió (' + m[n] + ' muertes, le quedan ' + quedan + ' vidas)')
-  if (quedan <= 0) msg(server, '@a', n + ' se quedó sin vidas y ya no puede jugar. Ahora observa como espectador.', 'dark_red')
+  if (quedan <= 0) msg(server, '@a', n + ' se quedó sin vidas' + (typeof otroBandoActivo == 'function' && otroBandoActivo(server) ? '.' : ' y ya no puede jugar. Ahora observa como espectador.'), 'dark_red')
   else msg(server, '@a', n + ' murió. Le queda' + (quedan == 1 ? ' 1 vida.' : 'n ' + quedan + ' vidas.'), 'red')
 }
 function despuesDeRevivir(server, n) {
   if (estado(server) == 'espera') return
   if (eliminado(server, n)) {
-    aEspectador(server, n)
+    if (aEspectador(server, n)) return
     titulo(server, n, 'ELIMINADO', 'Te quedaste sin vidas. Ahora eres espectador.', 'dark_red')
     cmd(server, 'execute as ' + n + ' at @s run playsound minecraft:entity.wither.death master @s ~ ~ ~ 0.6 0.6')
   } else if (estado(server) == 'iniciado') {
     var q = vidasDe(server, n)
     titulo(server, n, q == 1 ? 'ÚLTIMA VIDA' : 'Te quedan ' + q + ' vidas', q == 1 ? 'Si mueres otra vez, quedas fuera del evento' : '', q == 1 ? 'red' : 'gold')
+    if (typeof trasRevivir == 'function') trasRevivir(server, n)
   }
 }
 function revisarVidasAlEntrar(server, n) {
   if (estado(server) == 'espera') return
-  if (eliminado(server, n)) { aEspectador(server, n); msg(server, n, 'Te quedaste sin vidas en el evento: solo puedes mirar como espectador.', 'red') }
+  if (eliminado(server, n)) { if (!aEspectador(server, n)) msg(server, n, 'Te quedaste sin vidas en el evento: solo puedes mirar como espectador.', 'red') }
   else cmd(server, 'tag ' + n + ' remove copixts_eliminado')
 }
 // marca los objetos que caen donde murió un jugador para que ninguna limpieza se los borre
@@ -821,6 +846,7 @@ EntityEvents.death(event => {
   if (!esJugadorReal(e)) return
   var server = event.server || e.getServer()
   var n = String(e.getGameProfile().getName())
+  if (typeof otroBandoDe == 'function' && otroBandoDe(server, n)) return        // no gasta vidas: lo lleva otro script
   if (protMuerte(server, e, n, event.source)) { event.cancel(); return }        // murió por lag o por un corte (copixts_proteccion.js): se levanta donde estaba
   try { if (elegible(server, n)) registrarMuerte(server, n) } catch (err) { console.warn('[Copixts] vidas: ' + err) }
   try { marcarBotin(server, posicionDe(server, n)) } catch (err) { console.warn('[Copixts] botín de muerte: ' + err) }
@@ -918,6 +944,8 @@ ServerEvents.tick(event => {
 
 ServerEvents.loaded(event => {
   var server = event.server
+  // trozos de mapa que se quedaron cargados a la fuerza porque el servidor se cerró a mitad de algo: gastaban memoria para siempre
+  if (cmd(server, 'execute in minecraft:overworld run forceload query') > 0) { cmd(server, 'execute in minecraft:overworld run forceload remove all'); console.info('[Copixts] Trozos de mapa que se habían quedado cargados: soltados.') }
   pvp(server, leer(server, 'copixts_pvp', 'no') == 'si')
   if (leer(server, 'copixts_lobby', '') != LOBBY_VERSION) construirLobby(server, 1)
   // si el servidor estuvo apagado (entre sesiones del evento), la próxima horda no cae nada más abrir:
@@ -994,6 +1022,7 @@ PlayerEvents.loggedIn(event => {
     if (est == 'iniciado' && !esStaff(server, n) && enLobby(server, n)) volverASuSitio(server, n)
     cmd(server, 'team join copixts_jugadores ' + n)
     revisarVidasAlEntrar(server, n)
+    if (typeof alEntrarExtra == 'function') alEntrarExtra(server, n)
   })
 })
 
@@ -1124,18 +1153,7 @@ ServerEvents.commandRegistry(event => {
       })))))
     .then(Commands.literal('fin').executes(ctx => ok(ctx, s => {
       if ((estado(s) == 'iniciado' || enPausa(s)) && !estSeguro(ctx, 'fin', 'ESTO ACABA EL EVENTO PARA TODOS (va por el día ' + diaActual(s) + ') y saca la tabla final.' + '')) return
-      guardar(s, 'copixts_estado', 'fin'); guardar(s, 'copixts_luna_pedida', '')
-      quitarCalma(s)
-      if (lunaActiva(s)) finLuna(s, true)
-      soltarTiempo(s)
-      try {                                                     // el día 2 también termina (antes la luna final programada salía igual)
-        var sd = d2(s); sd.tLuna = 0; sd.tSenalProg = 0; sd.lunaFinal = false; if (sd.fase == 'programado') sd.fase = 'off'; d2guardar(s, sd)
-        cmd(s, 'bossbar remove copixts:senal_cuenta')
-        if (senalEnCurso(sd)) senalCerrar(s, 'finalizado')
-      } catch (e) { console.warn('[Copixts] fin (día 2): ' + e) }
-      titulo(s, '@a', 'FIN DEL EVENTO', '¡Gracias por jugar Biohazard!', 'gold')
-      cmd(s, 'execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1')
-      tablaFinal(s)
+      eventoFin(s)
       responder(ctx, 'Evento terminado: en 5 segundos sale la tabla final en la pantalla de todos (otra vez: /evento tabla mostrar). Ya no hay oleadas ni lunas de sangre. (/evento lobby para volver a la sala. Si fue sin querer: /evento continuar)')
     })))
     .then(Commands.literal('avion').executes(ctx => ok(ctx, s => ponerAvion(ctx, s, 0)))
@@ -1213,16 +1231,18 @@ ServerEvents.commandRegistry(event => {
       .then(Commands.literal('lluvia').executes(ctx => ok(ctx, s => { cmd(s, 'weather rain'); responder(ctx, 'Lluvia.') })))
       .then(Commands.literal('tormenta').executes(ctx => ok(ctx, s => { cmd(s, 'weather thunder'); responder(ctx, 'Tormenta.') }))))
     .then(Commands.literal('pvp')
-      .then(Commands.literal('on').executes(ctx => ok(ctx, s => { pvp(s, true); responder(ctx, 'PvP activado: los jugadores pueden hacerse daño.') })))
-      .then(Commands.literal('off').executes(ctx => ok(ctx, s => { pvp(s, false); responder(ctx, 'PvP desactivado: los jugadores no se pueden hacer daño entre ellos.') }))))
+      .then(Commands.literal('on').executes(ctx => ok(ctx, s => { if (pvpOcupado(ctx, s)) return; pvp(s, true); responder(ctx, 'PvP activado: los jugadores pueden hacerse daño.') })))
+      .then(Commands.literal('off').executes(ctx => ok(ctx, s => { if (pvpOcupado(ctx, s)) return; pvp(s, false); responder(ctx, 'PvP desactivado: los jugadores no se pueden hacer daño entre ellos.') }))))
     .then(Commands.literal('congelar').executes(ctx => ok(ctx, s => { congelar(s, true); responder(ctx, 'Jugadores congelados (menos staff). /evento descongelar para seguir.') })))
     .then(Commands.literal('descongelar').executes(ctx => ok(ctx, s => { congelar(s, false); responder(ctx, 'Jugadores descongelados.') })))
     .then(Commands.literal('limpiar_zombis').executes(ctx => ok(ctx, s => {
+      if (estCalma(ctx, s)) return
       var n = quien(ctx); if (!n) { responder(ctx, 'Úsalo como jugador (o /evento limpiar_zombis todos).'); return }
       responder(ctx, 'Zombis eliminados cerca de ti: ' + limQuitar(s, 'execute as ' + n + ' at @s', '@e[type=#copixts:zombis,tag=!copixts_jefe,distance=..64]'))
     }))
-      .then(Commands.literal('todos').executes(ctx => ok(ctx, s => { responder(ctx, 'Zombis eliminados en todo el mundo cargado: ' + limQuitar(s, 'execute in minecraft:overworld', '@e[type=#copixts:zombis,tag=!copixts_jefe]')) })))
+      .then(Commands.literal('todos').executes(ctx => ok(ctx, s => { if (estCalma(ctx, s)) return; responder(ctx, 'Zombis eliminados en todo el mundo cargado: ' + limQuitar(s, 'execute in minecraft:overworld', '@e[type=#copixts:zombis,tag=!copixts_jefe]')) })))
       .then(Commands.argument('radio', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
+        if (estCalma(ctx, s)) return
         var n = quien(ctx), r = Math.max(1, Arguments.INTEGER.getResult(ctx, 'radio')); if (!n) { responder(ctx, 'Úsalo como jugador.'); return }
         responder(ctx, 'Zombis eliminados a menos de ' + r + ' bloques: ' + limQuitar(s, 'execute as ' + n + ' at @s', '@e[type=#copixts:zombis,tag=!copixts_jefe,distance=..' + r + ']'))
       }))))
@@ -1276,7 +1296,7 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('mandar_lobby').then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
       var j = String(Arguments.WORD.getResult(ctx, 'jugador'))
       if (cmd(s, 'execute if entity @a[name=' + j + ']') <= 0) { responder(ctx, j + ' no está conectado.'); return }
-      aLobby(s, j); responder(ctx, j + ' enviado a la sala de espera.')
+      aLobby(s, j); responder(ctx, j + ' enviado a la sala de espera.' + (estado(s) == 'iniciado' && !esStaff(s, j) ? ' OJO: el evento está en marcha, así que en unos segundos vuelve solo a donde estaba.' : ''))
     }))))
     .then(Commands.literal('mandar_mundo').then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
       var j = String(Arguments.WORD.getResult(ctx, 'jugador'))
@@ -1327,15 +1347,16 @@ ServerEvents.commandRegistry(event => {
       .then(Commands.argument('jugador', Arguments.WORD.create(event)).then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
         var n = String(Arguments.WORD.getResult(ctx, 'jugador')), v = Math.max(0, Arguments.INTEGER.getResult(ctx, 'numero'))
         var m = muertesMapa(s); m[n] = Math.max(0, vidasMax(s) - v); guardarMuertes(s, m)
-        if (v <= 0) aEspectador(s, n)
+        if (v <= 0) aEspectador(s, n); else if (typeof quitaBando == 'function' && quitaBando(s, n)) { cmd(s, 'tag ' + n + ' remove copixts_eliminado'); cmd(s, 'gamemode survival ' + n); trasRevivir(s, n) }
         responder(ctx, n + ' ahora tiene ' + v + ' vida(s).' + (v > 0 ? ' Si estaba eliminado: /evento revivir ' + n : ''))
       })))))
     .then(Commands.literal('revivir').then(Commands.argument('jugador', Arguments.WORD.create(event)).executes(ctx => ok(ctx, s => {
       var n = String(Arguments.WORD.getResult(ctx, 'jugador'))
       var m = muertesMapa(s); m[n] = vidasMax(s) - 1; guardarMuertes(s, m)
       cmd(s, 'tag ' + n + ' remove copixts_eliminado')
+      if (typeof quitaBando == 'function') quitaBando(s, n)
       if (cmd(s, 'execute if entity @a[name=' + n + ']') > 0) {
-        salidaAlMundo(s, n)
+        salidaAlMundo(s, n); if (typeof trasRevivir == 'function') trasRevivir(s, n)
         titulo(s, n, 'REVIVISTE', 'Tienes 1 vida. No la desperdicies.', 'green')
         responder(ctx, n + ' revivió con 1 vida y volvió al mundo.')
       } else responder(ctx, n + ' tendrá 1 vida cuando vuelva a entrar.')
@@ -1345,6 +1366,7 @@ ServerEvents.commandRegistry(event => {
     .then(Commands.literal('simular_dia').then(Commands.argument('numero', Arguments.INTEGER.create(event)).executes(ctx => ok(ctx, s => {
       var d = Math.max(1, Math.min(3, Arguments.INTEGER.getResult(ctx, 'numero')))
       if (estado(s) != 'iniciado') { responder(ctx, 'Primero /evento iniciar (el día se cuenta desde el inicio).'); return }
+      if (estCalma(ctx, s)) return
       guardar(s, 'copixts_inicio_ms', Date.now() - (d - 1) * DIA_MS - 60000); guardar(s, 'copixts_dia_fijo', '')
       responder(ctx, 'Ahora el evento va por el DÍA ' + d + ': las hordas usan la tabla del día ' + d + ' y los zombis de día son los del día ' + d + '. Suministros: /evento dia ' + d)
     }))))
